@@ -39,17 +39,20 @@ use crate::graph::{FilterNode, VideoLabel};
 use super::Builder;
 use super::time::seconds;
 
+use self::frames::{Draw, Timing, draws};
 pub use self::moment::{Moment, moment};
 use self::motion::{Clock, Moving, moving};
 pub use self::pass::Pass;
 use self::place::place;
 pub use self::plan::{TextPlan, text_plan};
+use self::rounded::Options;
 pub use self::rounded::Rounded;
 pub(super) use self::stack::{Shown, layers};
 use self::style::{aligned, color, decorations};
 use self::typed::{Piece, pieces};
 
 mod dress;
+mod frames;
 mod moment;
 mod motion;
 mod pass;
@@ -87,7 +90,6 @@ impl Builder<'_> {
             end: seconds(shown.own.end())?,
         };
         let drawing = Drawing {
-            moving: moving(&plan.layer, &clock),
             layer: &plan.layer,
             file,
             passes: &plan.passes,
@@ -98,22 +100,35 @@ impl Builder<'_> {
                 seconds(shown.visible.end())?,
             ),
         };
+        let timing = Timing {
+            clock: &clock,
+            own: shown.own,
+            rate: self.settings.frame_rate(),
+        };
         let pieces = pieces(&plan.layer, shown.own, shown.visible)?;
-        let layers = drawing.boxes.len() + usize::from(plan.soft.is_some()) + drawing.passes.len();
+        let groups = draws(&plan.layer, pieces, &moving(&plan.layer, &clock), &timing)?;
+        let shaded = drawing.boxes.len() + usize::from(plan.soft.is_some());
+        let passes = drawing.passes.len();
         let mut chain = Chain {
             from: image,
             out,
-            left: pieces.len() * layers,
+            left: groups
+                .iter()
+                .map(|draws| shaded + draws.len() * passes)
+                .sum(),
         };
-        for piece in &pieces {
-            self.piece(&drawing, piece, &mut chain);
+        for draws in &groups {
+            self.piece(&drawing, draws, &mut chain);
         }
         Ok(())
     }
 
-    /// Les fonds arrondis puis les passes du morceau `piece`, à la suite
-    /// de `chain`.
-    fn piece(&mut self, drawing: &Drawing<'_>, piece: &Piece, chain: &mut Chain) {
+    /// Les fonds arrondis puis les passes d'un morceau, nœud après nœud
+    /// de `draws`, à la suite de `chain`.
+    ///
+    /// Un fond ou une ombre reste **une** branche par morceau, ses nœuds
+    /// dessinés l'un après l'autre sur sa toile (`frames.rs`).
+    fn piece(&mut self, drawing: &Drawing<'_>, draws: &[Draw], chain: &mut Chain) {
         let ghost = Face {
             file: drawing.file,
             pass: Pass {
@@ -123,29 +138,28 @@ impl Builder<'_> {
         };
         for boxed in drawing.boxes {
             let link = chain.next(self);
-            let options = options(drawing.layer, ghost, piece, &drawing.moving);
+            let options = every(drawing.layer, ghost, draws);
             let (start, end) = &drawing.window;
             self.rounded_box(link, *boxed, (options, (start, end)));
         }
-        self.soft_piece(drawing, piece, chain);
+        self.soft_piece(drawing, draws, chain);
         for pass in drawing.passes {
-            let (from, to) = chain.next(self);
             let face = Face {
                 file: drawing.file,
                 pass: *pass,
             };
-            self.graph.nodes.push(FilterNode::new(
-                "drawtext",
-                options(drawing.layer, face, piece, &drawing.moving),
-                [from.into()],
-                [to.into()],
-            ));
+            for options in every(drawing.layer, face, draws) {
+                let (from, to) = chain.next(self);
+                let node = FilterNode::new("drawtext", options, [from.into()], [to.into()]);
+                self.graph.nodes.push(node);
+            }
         }
     }
 
-    /// L'ombre douce du morceau `piece`, s'il en a une : la silhouette de
-    /// la première passe, contour compris, à la suite de `chain`.
-    fn soft_piece(&mut self, drawing: &Drawing<'_>, piece: &Piece, chain: &mut Chain) {
+    /// L'ombre douce d'un morceau, s'il en a une : la silhouette de la
+    /// première passe, contour compris, de chaque nœud de `draws`, à la
+    /// suite de `chain`.
+    fn soft_piece(&mut self, drawing: &Drawing<'_>, draws: &[Draw], chain: &mut Chain) {
         let (Some(shadow), Some(pass)) = (drawing.soft, drawing.passes.first()) else {
             return;
         };
@@ -157,19 +171,18 @@ impl Builder<'_> {
                 dressed: false,
             },
         };
-        let options = options(drawing.layer, face, piece, &drawing.moving);
+        let options = every(drawing.layer, face, draws);
         let (start, end) = &drawing.window;
         self.soft_shadow(link, shadow, (options, (start, end)));
     }
 }
 
 /// Ce qui dessine un calque, morceau après morceau : le calque tel qu'il
-/// se dessine, sa police, ses passes, ses gestes et ses fonds arrondis.
+/// se dessine, sa police, ses passes et ses fonds arrondis.
 struct Drawing<'a> {
     layer: &'a TextLayer,
     file: &'a str,
     passes: &'a [Pass],
-    moving: Moving,
     boxes: &'a [Rounded],
     /// L'ombre douce, posée à part sous le texte (SV-478).
     soft: Option<Shadow>,
@@ -204,6 +217,14 @@ impl Chain {
 struct Face<'a> {
     file: &'a str,
     pass: Pass,
+}
+
+/// Les options de `face` pour chaque nœud de `draws`, dans l'ordre.
+fn every(layer: &TextLayer, face: Face<'_>, draws: &[Draw]) -> Vec<Options> {
+    draws
+        .iter()
+        .map(|draw| options(layer, face, &draw.piece, &draw.moving))
+        .collect()
 }
 
 /// Les options du filtre, dans l'ordre d'écriture : le texte et ce qui le

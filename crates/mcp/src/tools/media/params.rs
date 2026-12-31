@@ -86,6 +86,11 @@ pub(super) struct ImportParams {
     /// pose ensuite ; rien n'entre au projet, aucun n'est requis.
     #[serde(default)]
     pub(super) sfx_library: Option<super::shelve::ShelfParams>,
+    /// Au lieu de `path` (SV-512) : un média généré par une extension
+    /// activée dans Réglages, posé comme une recette, ou réglé par son
+    /// `media_id`, puis généré en arrière-plan.
+    #[serde(default)]
+    pub(super) recipe: Option<super::recipe::RecipeParams>,
     /// Cadence d'une suite d'images, fraction `"num/den"` : `"24/1"`.
     /// Celle de la timeline sans elle ; refusée pour un fichier, qui porte
     /// la sienne.
@@ -218,7 +223,7 @@ fn resume(cursor: &str) -> Result<MediaId, ToolError> {
 }
 
 /// L'identifiant que porte `text`, forme décimale d'un entier.
-fn media_id(text: &str) -> Result<MediaId, ToolError> {
+pub(super) fn media_id(text: &str) -> Result<MediaId, ToolError> {
     decimal(text).and_then(identifier).ok_or_else(|| {
         refused(
             INVALID_ID,

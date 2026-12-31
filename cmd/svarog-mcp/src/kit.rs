@@ -13,6 +13,11 @@
 //!
 //! Les modèles sont dans `cmd/svarog-mcp/kit/`, compilés dans le binaire :
 //! `{{nom}}` y devient le nom, `{{titre}}` le titre qu'on en tire.
+//!
+//! Les autres sous-commandes, `install`, `list`, `update` et `remove`,
+//! sont dans `kit/manage.rs` (SV-511).
+
+pub(crate) mod manage;
 
 use std::ffi::OsString;
 use std::fs;

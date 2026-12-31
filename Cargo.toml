@@ -93,6 +93,14 @@ insta = { version = "=1.48.0", default-features = false }
 # tire, à cette version. MIT ou Apache-2.0.
 png = "=0.18.1"
 proptest = { version = "=1.11.0", default-features = false }
+# Un processus suivi (`platform::process`, `Command::start`) et tout ce
+# qu'il lance, arrêtés ensemble (SV-517) : un groupe de processus sous
+# Unix, un objet de tâche sous Windows, que `unsafe` interdit d'ouvrir à
+# la main. Le ffmpeg de Chocolatey n'est qu'un lanceur : tué seul, il
+# laisse le vrai ffmpeg écrire sa sortie. Déjà dans l'arbre par `rmcp`,
+# à cette version et avec ces features : aucun crate neuf. MIT OR
+# Apache-2.0.
+process-wrap = { version = "=10.0.1", default-features = false }
 # Client HTTP des adaptateurs distants (SV-100, SV-101). Sans TLS par défaut :
 # la pile rustls est assemblée dans l'adaptateur, avec `ring` et le
 # vérificateur de la plateforme, pour que ni OpenSSL ni aws-lc n'entrent
@@ -137,6 +145,15 @@ harfrust = { version = "=0.12.0", default-features = false }
 # prend dans le crate, `autohint_shaping` n'y sert à rien. MIT OR
 # Apache-2.0.
 skrifa = { version = "=0.44.0", default-features = false }
+# Le gzip d'une archive `.tar.gz` d'extension (SV-511). Déjà dans l'arbre
+# par `png`, à cette version et à ses features par défaut (miniz_oxide, en
+# Rust pur). MIT OR Apache-2.0.
+flate2 = "=1.1.10"
+# Les archives `.zip` d'une extension à installer (SV-511). Sans features
+# par défaut, qui tireraient aes, bzip2, lzma, zstd et `time` : seul le
+# deflate de `flate2`, déjà dans l'arbre, et le stockage sans compression.
+# MIT.
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2"] }
 # Les crates du workspace passent par ici aussi. La version est celle de
 # `[workspace.package]` et monte avec elle : sans elle, cargo-deny lit un
 # chemin nu comme un joker (`bans.wildcards`).
@@ -167,6 +184,11 @@ svarog-review = { path = "crates/review", version = "=0.0.0" }
 # dans `speech`. Sans features par défaut : `project` n'a que faire des
 # adaptateurs de parole, et un consommateur qui en veut les nomme.
 svarog-speech = { path = "crates/speech", version = "=0.0.0", default-features = false }
+# Les archives `.tar.gz` d'une extension à installer (SV-511), lues entrée
+# par entrée sans `unpack`, pour juger chaque chemin et borner chaque
+# taille avant d'écrire. Sans `xattr` : rien d'un attribut étendu n'est
+# repris. MIT OR Apache-2.0.
+tar = { version = "=0.4.47", default-features = false }
 thiserror = "=2.0.20"
 # La 1.54 corrige RUSTSEC-2026-0386 (SV-374) ; la 1.55 passe à
 # `windows-sys` 0.101 et doublerait `windows-link` dans l'arbre.
@@ -187,6 +209,11 @@ vello_cpu = { version = "=0.1.0", default-features = false }
 # Metal ni Vulkan, un GPU se choisit au build par qui l'active. Unlicense
 # (exception nommée dans deny.toml) ; whisper.cpp dessous est sous MIT.
 whisper-rs = "=0.16.0"
+# Le drapeau de création que l'objet de tâche de `process-wrap` reprend
+# (`CREATE_NEW_PROCESS_GROUP`, SV-517) : son type est celui de ce crate.
+# Déjà dans l'arbre par `process-wrap`, à cette version. MIT OR
+# Apache-2.0.
+windows = { version = "=0.62.2", default-features = false }
 # Les polices installées du poste, lues dans le registre par `render`
 # (SV-076) : fontconfig n'est pas utilisable sous Windows et `unsafe` est
 # interdit. La 0.6 plutôt que la dernière : elle demande les `windows-link`,

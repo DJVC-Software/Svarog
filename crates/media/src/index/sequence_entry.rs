@@ -90,7 +90,10 @@ impl MediaIndex {
         if let Some((id, entry)) = self
             .entries
             .iter_mut()
-            .find(|(_, entry)| entry.fingerprint == print)
+            // Un média généré n'est pas un fichier qu'on importe : un
+            // fichier du même contenu reste un média à lui, et ne prend
+            // pas le chemin de celui du cache.
+            .find(|(id, entry)| entry.fingerprint == print && !self.generated.contains_key(id))
         {
             entry.path = path.to_path_buf();
             return Ok(*id);

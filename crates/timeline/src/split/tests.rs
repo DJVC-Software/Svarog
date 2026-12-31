@@ -33,6 +33,7 @@ fn clip(seconds: i64, position: Timecode, speed: (i64, u32)) -> Result<Clip, Err
         video_effects: crate::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     })
 }
 

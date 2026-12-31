@@ -1,9 +1,9 @@
 //! Un réglage de l'image d'un clip : sa transformation (SV-396), sa
 //! couleur (SV-397), ses mouvements de caméra (SV-431), ses effets (SV-446) ou son
-//! sens (SV-428), chacun écrit
+//! sens (SV-428), ses effets d'extension (SV-510), chacun écrit
 //! entier, en un pas.
 
-use crate::clip::{Clip, ColorGrade, Motion, Transform, VideoEffects};
+use crate::clip::{Clip, ColorGrade, ExtensionEffect, Motion, Transform, VideoEffects};
 
 /// Ce qu'un réglage de l'image d'un clip écrit.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +18,8 @@ pub(crate) enum Look {
     VideoEffects(VideoEffects),
     /// Le sens de lecture (SV-428) : à l'envers ou non.
     Reverse(bool),
+    /// Les effets d'extension entiers, dans leur ordre (SV-510).
+    Extensions(Vec<ExtensionEffect>),
 }
 
 impl Look {
@@ -30,6 +32,7 @@ impl Look {
             Self::Motion(_) => Self::Motion(clip.motion.clone()),
             Self::VideoEffects(_) => Self::VideoEffects(clip.video_effects.clone()),
             Self::Reverse(_) => Self::Reverse(clip.reverse),
+            Self::Extensions(_) => Self::Extensions(clip.extension_effects.clone()),
         }
     }
 
@@ -44,6 +47,10 @@ impl Look {
                 ..clip
             },
             Self::Reverse(reverse) => Clip { reverse, ..clip },
+            Self::Extensions(extension_effects) => Clip {
+                extension_effects,
+                ..clip
+            },
         }
     }
 }

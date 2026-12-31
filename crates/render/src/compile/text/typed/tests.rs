@@ -30,6 +30,7 @@ fn a_layer_without_typewriter_is_one_piece_with_its_visibility() -> TestResult {
         [Piece {
             text: "abc".to_owned(),
             enable: "gte(t,0)*lt(t,2)".to_owned(),
+            span: (0, 2_000_000),
         }]
     );
     Ok(())

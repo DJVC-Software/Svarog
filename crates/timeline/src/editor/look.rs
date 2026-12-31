@@ -16,9 +16,9 @@ use crate::ids::ClipId;
 use crate::timeline::Timeline;
 
 /// [`Timeline::set_look`].
-struct SetLook {
-    clip: ClipId,
-    look: Look,
+pub(super) struct SetLook {
+    pub(super) clip: ClipId,
+    pub(super) look: Look,
 }
 
 impl Command for SetLook {

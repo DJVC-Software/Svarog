@@ -74,6 +74,7 @@ use crate::port::PathGuard;
 use crate::subtitles::SubtitleTrack;
 
 mod edit;
+mod generated;
 mod media;
 mod opening;
 mod persist;

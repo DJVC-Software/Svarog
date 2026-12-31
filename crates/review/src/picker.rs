@@ -40,6 +40,10 @@ pub(crate) enum Pick {
     Sounds,
     /// Le fichier de suivi d'un sujet, en JSON (SV-502).
     Track,
+    /// Le dossier d'une extension à installer (SV-511).
+    Extension,
+    /// L'archive d'une extension à installer (SV-511).
+    ExtensionArchive,
 }
 
 /// Le sélecteur, et le choix qu'il attend ; `T` dit quel champ le
@@ -150,12 +154,26 @@ const TRACK: [&str; 3] = [
     "--file-filter=Tous les fichiers | *",
 ];
 
+/// Une image ou une vidéo à publier.
+const MEDIA: [&str; 3] = [
+    "--title=Joindre un fichier",
+    "--file-filter=Images et vidéos | *.mp4 *.mov *.m4v *.webm *.mkv *.jpg *.jpeg *.png *.webp *.gif",
+    "--file-filter=Tous les fichiers | *",
+];
+
+const EXTENSION_ARCHIVE: [&str; 2] = [
+    "--title=Installer une extension depuis une archive",
+    "--file-filter=Archives | *.zip *.tar.gz *.tgz",
+];
+
 /// Les arguments de zenity pour `pick`.
 fn arguments(pick: Pick) -> Vec<&'static str> {
     let mut args = vec!["--file-selection"];
     match pick {
         Pick::Folder => args.extend(["--directory", "--title=Dossier du projet"]),
         Pick::Sounds => args.extend(["--directory", "--title=Dossier de bruitages"]),
+        Pick::Extension => args.extend(["--directory", "--title=Dossier de l'extension"]),
+        Pick::ExtensionArchive => args.extend(EXTENSION_ARCHIVE),
         Pick::Project => args.extend([
             "--title=Ouvrir un projet",
             "--file-filter=Projets Svarog | *.svarog",
@@ -185,11 +203,7 @@ fn arguments(pick: Pick) -> Vec<&'static str> {
         ]),
         Pick::Writing => args.extend(WRITING),
         Pick::Track => args.extend(TRACK),
-        Pick::Media => args.extend([
-            "--title=Joindre un fichier",
-            "--file-filter=Images et vidéos | *.mp4 *.mov *.m4v *.webm *.mkv *.jpg *.jpeg *.png *.webp *.gif",
-            "--file-filter=Tous les fichiers | *",
-        ]),
+        Pick::Media => args.extend(MEDIA),
     }
     args
 }

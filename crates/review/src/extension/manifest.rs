@@ -12,7 +12,11 @@
 //! ce qui est lancé.
 
 use serde::Deserialize;
+use svarog_render::EffectDef;
 
+use svarog_media::generated::{GeneratorSpec, WrittenGenerator};
+
+use super::generator;
 use super::pane::{self, Pane};
 use super::socket::{self, Socket};
 
@@ -38,7 +42,8 @@ pub struct Manifest {
     /// Ce qu'elle fait, en une phrase ou deux ; vide si l'auteur n'a rien
     /// écrit.
     pub description: String,
-    /// Le programme, puis ses arguments, lancés depuis le dossier.
+    /// Le programme, puis ses arguments, lancés depuis le dossier ; vide
+    /// pour une extension qui n'apporte que des effets.
     pub command: Vec<String>,
     /// Vrai si elle fournit des outils au montage : le défaut, quand
     /// `provides` manque.
@@ -49,6 +54,12 @@ pub struct Manifest {
     /// L'onglet ou la carte qu'elle remplit de blocs (SV-498), si
     /// `provides` le dit.
     pub pane: Option<Pane>,
+    /// Les générateurs de médias qu'elle fournit (SV-512), si `provides`
+    /// le dit ; aucun sinon.
+    pub generators: Vec<GeneratorSpec>,
+    /// Les effets qu'elle apporte aux clips (SV-510), si `provides` le
+    /// dit ; aucun sinon.
+    pub effects: Vec<EffectDef>,
 }
 
 /// Ce que le fichier porte, avant jugement.
@@ -59,6 +70,7 @@ struct Written {
     version: String,
     #[serde(default)]
     description: String,
+    #[serde(default)]
     command: Vec<String>,
     #[serde(default)]
     provides: Option<Vec<String>>,
@@ -66,10 +78,15 @@ struct Written {
     connector: Option<socket::Written>,
     #[serde(default)]
     panel: Option<pane::Written>,
+    #[serde(default)]
+    generator: Vec<WrittenGenerator>,
+    effects: Option<Vec<EffectDef>>,
 }
 
 /// Ce qu'une extension peut fournir, par son nom au manifeste.
-const PROVIDES: [&str; 3] = ["tools", "connector", "panel"];
+const PROVIDES: [&str; 5] = ["tools", "connector", "panel", "generator", "effect"];
+/// Le plus d'effets qu'une extension apporte.
+const EFFECTS_MAX: usize = 32;
 
 /// Pourquoi un manifeste est refusé : ce que Réglages montre.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -99,9 +116,16 @@ pub enum ManifestError {
     /// ou rien ; ou la section `[connector]` ou `[panel]` manque à qui le
     /// fournit, ou est là sans lui.
     #[error(
-        "provides : « tools », « connector », « panel », chacun des deux derniers avec sa section"
+        "provides : « tools », « connector », « panel », « generator », « effect », chacun des quatre derniers avec sa section"
     )]
     Provides,
+    /// `[[effects]]` vide, trop long, ou deux effets du même identifiant.
+    #[error("effets : de 1 à 32, aux identifiants distincts")]
+    Effects,
+    /// Un générateur de médias mal décrit, ou `generator` mêlé à ce
+    /// qu'une extension ne fournit qu'en restant lancée (SV-512).
+    #[error("{0}")]
+    Generator(String),
 }
 
 impl Manifest {
@@ -120,21 +144,24 @@ impl Manifest {
         if written.description.chars().count() > DESCRIPTION_MAX {
             return Err(ManifestError::Field("description"));
         }
-        judge_command(&written.command)?;
-        let provides = written.provides.unwrap_or_else(|| vec!["tools".to_owned()]);
-        let known = provides
-            .iter()
-            .all(|name| PROVIDES.contains(&name.as_str()));
-        if provides.is_empty() || !known {
-            return Err(ManifestError::Provides);
-        }
+        let provides = provided(written.provides)?;
         let wants = |name: &str| provides.iter().any(|given| given == name);
+        // Des effets seuls ne lancent aucun processus : leur extension
+        // peut n'avoir aucune commande (SV-510).
+        let runs = ["tools", "connector", "panel", "generator"]
+            .into_iter()
+            .any(wants);
+        if runs || !written.command.is_empty() {
+            judge_command(&written.command)?;
+        }
         let connector = section(
             wants("connector"),
             written.connector,
             socket::Written::judge,
         )?;
         let pane = section(wants("panel"), written.panel, pane::Written::judge)?;
+        let generators = generator::judged(&provides, written.generator)?;
+        let effects = section(wants("effect"), written.effects, judge_effects)?.unwrap_or_default();
         Ok(Self {
             name: written.name,
             title: written.title,
@@ -144,8 +171,23 @@ impl Manifest {
             tools: wants("tools"),
             connector,
             pane,
+            generators,
+            effects,
         })
     }
+}
+
+/// Ce que `provides` nomme, `["tools"]` s'il manque ; refusé vide ou
+/// nommant autre chose que [`PROVIDES`].
+fn provided(provides: Option<Vec<String>>) -> Result<Vec<String>, ManifestError> {
+    let provides = provides.unwrap_or_else(|| vec!["tools".to_owned()]);
+    let known = provides
+        .iter()
+        .all(|name| PROVIDES.contains(&name.as_str()));
+    if provides.is_empty() || !known {
+        return Err(ManifestError::Provides);
+    }
+    Ok(provides)
 }
 
 /// Le nom, s'il est fait de `[a-z0-9-]`, borné, et celui du dossier.
@@ -180,6 +222,18 @@ fn judge_command(command: &[String]) -> Result<(), ManifestError> {
         return Err(ManifestError::Command);
     }
     Ok(())
+}
+
+/// Les effets, s'ils sont de 1 à 32 aux identifiants distincts ; chacun
+/// est déjà jugé à la lecture (`svarog_render::EffectDef`).
+fn judge_effects(effects: Vec<EffectDef>) -> Result<Vec<EffectDef>, ManifestError> {
+    let mut ids: Vec<&str> = effects.iter().map(|effect| effect.id.as_str()).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    if effects.is_empty() || effects.len() > EFFECTS_MAX || ids.len() != effects.len() {
+        return Err(ManifestError::Effects);
+    }
+    Ok(effects)
 }
 
 /// La section d'un `provides` : jugée si `provides` la promet, refusée

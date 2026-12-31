@@ -51,6 +51,7 @@ use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 
 use crate::domain::{Error, RenderFile, RenderId, RenderJob};
+use crate::effect_book::EffectBook;
 use crate::fonts::FontIndex;
 use crate::hardware::HardwareEncoders;
 use crate::port::{Cancel, Launch, RenderHandle, Renderer};
@@ -84,6 +85,8 @@ pub struct FfmpegRenderer {
     binaries: FfmpegBinaries,
     hardware: HardwareEncoders,
     fonts: FontIndex,
+    /// Les effets des extensions actives (SV-510) ; aucun par défaut.
+    effects: EffectBook,
     handle: Handle,
     proxy_height: u32,
 }
@@ -131,9 +134,17 @@ impl FfmpegRenderer {
             binaries,
             hardware,
             fonts,
+            effects: EffectBook::new(),
             handle,
             proxy_height,
         }
+    }
+
+    /// Le même rendu, qui applique les effets d'extension de `effects`
+    /// (SV-510) au rendu comme à l'aperçu.
+    #[must_use]
+    pub fn with_effects(self, effects: EffectBook) -> Self {
+        Self { effects, ..self }
     }
 }
 
@@ -147,10 +158,11 @@ impl FfmpegRenderer {
         id: RenderId,
         cancel: &dyn Cancel,
     ) -> Result<Prepared, Error> {
-        let mut prepared = Prepared::new(job, &self.fonts, id)?;
+        let mut prepared = Prepared::new(job, (&self.fonts, &self.effects), id)?;
         let bench = Bench {
             job,
             fonts: &self.fonts,
+            effects: &self.effects,
             binaries: &self.binaries,
             dir: prepared.dir(),
         };

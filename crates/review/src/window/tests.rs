@@ -55,6 +55,7 @@ mod drawing;
 mod dressing;
 mod editing;
 mod export;
+mod extending;
 mod fades;
 mod fields;
 mod finding;

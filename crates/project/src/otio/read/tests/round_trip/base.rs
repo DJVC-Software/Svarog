@@ -45,6 +45,7 @@ fn rescaled() -> Result<Timeline, Box<dyn StdError>> {
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     };
     timeline.add_clip(video, tile)?;
     timeline.check_invariants()?;
@@ -184,6 +185,28 @@ fn a_clip_transform_comes_back_through_the_metadata() -> TestResult {
     let source = project(source);
     let mut resolver = Resolutions::default();
     let report = back(&exported(&source)?, &mut resolver)?;
+    assert_eq!(report.project.timeline.tracks(), source.timeline.tracks());
+    assert_eq!(report.dropped, Vec::new());
+    Ok(())
+}
+
+/// Les effets d'extension d'un clip (SV-510), qu'OTIO ne nomme pas,
+/// traversent par la métadonnée, par leur nom et leurs valeurs, sans que
+/// l'extension soit là.
+///
+/// Tombe sur : la liste oubliée à l'export, ou relue vide.
+#[test]
+fn a_clip_extension_effect_comes_back_by_its_name() -> TestResult {
+    let mut source = rescaled()?;
+    let track = source.tracks().first().ok_or("aucune piste")?.id();
+    let first = source.tracks()[0].clips().values().next();
+    let placed = first.ok_or("aucun clip")?.id;
+    let mut clip = source.remove_clip(placed).ok_or("clip absent")?;
+    let grain = json!({ "extension": "retro", "effect": "grain", "values": { "amount": 40 } });
+    clip.extension_effects.push(serde_json::from_value(grain)?);
+    source.add_clip(track, clip)?;
+    let source = project(source);
+    let report = back(&exported(&source)?, &mut Resolutions::default())?;
     assert_eq!(report.project.timeline.tracks(), source.timeline.tracks());
     assert_eq!(report.dropped, Vec::new());
     Ok(())

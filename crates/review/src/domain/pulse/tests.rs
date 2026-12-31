@@ -37,6 +37,7 @@ fn music(speed: Option<Ratio>) -> Result<Block, Box<dyn StdError>> {
         video_effects: None,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
         enabled: true,
     })
 }

@@ -150,6 +150,7 @@ pub(super) fn rendered(
         Assets {
             media: &media,
             fonts,
+            effects: svarog_render::EffectBook::none(),
         },
         None,
         None,

@@ -4,8 +4,8 @@
 //! petites énumérations dans `kinds.rs`.
 
 use svarog_timeline::{
-    ClipSound, ColorGrade, Edge, Key, Mask, Motion, Ratio, SpeedRamp, TimeRange, Timecode,
-    TrackKind, Transform, TransitionKind, VideoEffects,
+    ClipSound, ColorGrade, Edge, ExtensionEffect, Key, Mask, Motion, Ratio, SpeedRamp, TimeRange,
+    Timecode, TrackKind, Transform, TransitionKind, VideoEffects,
 };
 
 use super::Seen;
@@ -195,6 +195,8 @@ pub enum Op {
         /// Ses effets nouveaux, en boîte : une opération reste petite.
         effects: Box<VideoEffects>,
     },
+    /// `set_clip` : le clip, et la liste de ses effets d'extension (SV-510).
+    Added(ItemId, Vec<ExtensionEffect>),
     /// `set_clip` : l'incrustation d'un clip (SV-447), ou son retrait.
     Key {
         /// Le clip réglé.

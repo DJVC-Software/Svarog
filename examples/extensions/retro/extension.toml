@@ -1,0 +1,115 @@
+# Rétro : des effets d'image et de son façon pellicule et vieille radio
+# (SV-510). Aucune commande : une extension qui n'apporte que des effets
+# ne lance aucun programme, Svarog lit ces données et les rend par ffmpeg.
+name = "retro"
+title = "Rétro"
+version = "0.1.0"
+description = "Grain, vignette, voile coloré et écho, réglables clip par clip."
+provides = ["effect"]
+
+[[effects]]
+id = "grain"
+title = "Grain"
+kind = "video"
+
+[[effects.params]]
+name = "amount"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 25
+unit = "%"
+
+[[effects.params]]
+name = "texture"
+title = "Texture"
+type = "choice"
+default = "fine"
+options = [
+  { id = "fine", title = "Fin", value = "t" },
+  { id = "heavy", title = "Appuyé", value = "t+u" },
+]
+
+[[effects.filters]]
+name = "noise"
+options = { alls = "{amount}", allf = "{texture}" }
+
+[[effects]]
+id = "vignette"
+title = "Vignette"
+kind = "video"
+
+[[effects.params]]
+name = "amount"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 50
+unit = "%"
+
+[[effects.params]]
+name = "inverse"
+title = "Bords éclaircis"
+type = "switch"
+default = false
+on = "backward"
+off = "forward"
+
+[[effects.filters]]
+name = "vignette"
+options = { angle = "{amount}*PI/200", mode = "{inverse}" }
+
+[[effects]]
+id = "veil"
+title = "Voile coloré"
+kind = "video"
+
+[[effects.params]]
+name = "tint"
+title = "Teinte"
+type = "color"
+default = "#704214"
+
+[[effects.params]]
+name = "strength"
+title = "Opacité"
+type = "number"
+min = 0
+max = 100
+default = 30
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "drawbox"
+options = { x = "0", y = "0", w = "iw", h = "ih", color = "{tint}@{strength}", t = "fill" }
+
+[[effects]]
+id = "echo"
+title = "Écho"
+kind = "audio"
+
+[[effects.params]]
+name = "delay"
+title = "Retard"
+type = "number"
+min = 50
+max = 1000
+default = 300
+unit = "ms"
+
+[[effects.params]]
+name = "decay"
+title = "Retour"
+type = "number"
+min = 0
+max = 90
+default = 40
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "aecho"
+options = { in_gain = "0.8", out_gain = "0.9", delays = "{delay}", decays = "{decay}" }

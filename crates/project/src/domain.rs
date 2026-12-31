@@ -30,7 +30,7 @@ use crate::subtitles::SubtitleTrack;
 /// qu'il vient d'écrire. Monte quand la forme écrite change, avec la
 /// migration qui lit la précédente (`migrations.rs`) et la fixture de la
 /// nouvelle (`tests/fixtures/`).
-pub const CURRENT_SCHEMA: u32 = 2;
+pub const CURRENT_SCHEMA: u32 = 3;
 
 /// Le premier schéma : la version compte à partir de 1 (ADR 0005). En
 /// dessous, ce n'est pas un fichier ancien à migrer, c'est un fichier qui

@@ -88,6 +88,24 @@ pub(super) fn quiet(shown: &Shown) -> bool {
         .is_err()
 }
 
+/// Une image après chaque réveil, jusqu'à ce qu'aucun n'arrive plus en
+/// 200 ms : ce que la fenêtre a demandé jusque-là est répondu, et
+/// [`quiet`] ne lit ensuite que ce qu'un geste aura envoyé.
+///
+/// Sans cela, une réponse lente à une demande d'avant le geste sonne
+/// après lui, et passe pour un envoi. C'est la lecture retenue de
+/// l'échec du runner macOS (SV-517) : un réveil y a été vu, sans que
+/// l'épreuve dise ce qui l'avait causé.
+pub(super) fn idle(shown: &mut Shown) -> Result<(), String> {
+    for _ in 0..50 {
+        shown.harness.step();
+        if quiet(shown) {
+            return Ok(());
+        }
+    }
+    Err("la fenêtre ne se repose jamais".to_owned())
+}
+
 /// Ce que `svarog-mcp` rend sur `main`, `timeline_edit` et `project_save`
 /// aboutis : la relecture rend le projet inchangé.
 pub(super) fn accepts(method: &str, params: &Value) -> Reply {

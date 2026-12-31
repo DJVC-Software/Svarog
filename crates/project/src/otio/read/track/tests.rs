@@ -192,6 +192,7 @@ fn the_place_a_clip_takes_is_the_one_the_domain_computes() -> TestResult {
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     };
     let after = rapide.timeline_range()?.end();
     let next = after.checked_add(Timecode::new(1, 1)?)?;

@@ -26,6 +26,10 @@ const SUBTITLES_DIR: &str = "subtitles";
 /// la fenêtre (SV-366) : `<projet>.svarog.d/playback/`.
 const PLAYBACK_DIR: &str = "playback";
 
+/// Le répertoire du répertoire frère où vivent les fichiers des médias
+/// générés (SV-512) : `<projet>.svarog.d/generated/`.
+const GENERATED_DIR: &str = "generated";
+
 /// Ce qui suit le nom d'une langue : `sr-Latn.srt`.
 const SRT_EXTENSION: &str = "srt";
 
@@ -57,6 +61,13 @@ pub(crate) fn playback_dir(project: &Path) -> PathBuf {
     project
         .with_added_extension(SIBLING_EXTENSION)
         .join(PLAYBACK_DIR)
+}
+
+/// Le cache des médias générés du projet écrit en `project`.
+pub(crate) fn generated_dir(project: &Path) -> PathBuf {
+    project
+        .with_added_extension(SIBLING_EXTENSION)
+        .join(GENERATED_DIR)
 }
 
 #[cfg(test)]

@@ -19,10 +19,12 @@ command = ["python3", "main.py"]
 | `title` | oui | non vide, 200 caractères au plus | le nom montré dans Réglages et l'onglet Extensions |
 | `version` | oui | non vide, 200 caractères au plus | montrée après le titre, telle que l'auteur l'écrit |
 | `description` | non | 1 000 caractères au plus | la phrase sous le titre dans Réglages |
-| `command` | oui | de 1 à 32 arguments, chacun non vide, sans caractère nul, 200 caractères au plus | le programme, puis ses arguments |
-| `provides` | non | non vide, parmi `tools`, `connector` et `panel` ; absent, `["tools"]` | ce que l'extension fournit : des outils au montage, un connecteur de publication, un onglet ou une carte |
+| `command` | oui, sauf pour une extension qui n'apporte que des effets | de 1 à 32 arguments, chacun non vide, sans caractère nul, 200 caractères au plus | le programme, puis ses arguments |
+| `provides` | non | non vide, parmi `tools`, `connector`, `panel`, `generator` et `effect` ; absent, `["tools"]` ; `generator` ne se mêle ni à `tools`, ni à `connector`, ni à `panel` | ce que l'extension fournit : des outils au montage, un connecteur de publication, un onglet ou une carte, des générateurs de médias, des effets pour les clips |
 | `[connector]` | si `provides` dit `connector` | voir [`connecteur.md`](connecteur.md) | la fiche du connecteur : nom, logo, page des clés, capacités |
 | `[panel]` | si `provides` dit `panel` | voir [`blocs.md`](blocs.md) | l'onglet ou la carte : titre, pastille, emplacement |
+| `[[generator]]` | si `provides` dit `generator`, au moins une | voir [`generateurs.md`](generateurs.md) | chaque générateur : sortie, durée, cadence, taille, paramètres typés |
+| `[[effects]]` | si `provides` dit `effect` | de 1 à 32, voir [`effets.md`](effets.md) | chaque effet : identifiant, titre, nature, paramètres, chaîne de filtres |
 
 ## La commande
 
@@ -46,3 +48,21 @@ manifeste. Un manifeste modifié, d'un caractère, redevient inactif, et
 Réglages le dit : « Manifeste modifié depuis son activation ». Le code de
 l'extension, lui, peut changer sans la désactiver : **Recharger** la relance
 avec son nouveau code.
+
+## La provenance, `.svarog-origin.json`
+
+Une extension installée par Réglages ou par `svarog-mcp extension install`
+(SV-511) porte, à côté de son manifeste, un fichier `.svarog-origin.json`
+que Svarog écrit : d'où elle vient, pour la mettre à jour et pour la montrer
+avant de l'activer.
+
+```json
+{ "kind": "git", "source": "https://exemple.org/miniatures.git" }
+```
+
+`kind` vaut `folder`, `archive`, `git` ou `example`, et `source` le chemin
+absolu, l'adresse ou le nom de l'exemple. **Ce n'est pas un champ du
+manifeste** : l'auteur n'a rien à écrire, et l'empreinte qui retient
+l'activation ne porte que sur `extension.toml`. Un fichier de ce nom livré
+par l'auteur est remplacé à l'installation. Sans lui, l'extension a été
+posée à la main, et rien ne dit d'où la mettre à jour.

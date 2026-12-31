@@ -18,8 +18,8 @@ use crate::format::tests::{MINIMAL, TestResult, reference, refused};
 #[test]
 fn from_json_refuses_a_duplicate_key_at_the_root_and_in_a_nested_object() {
     let root = MINIMAL.replacen(
-        r#""schema_version":2"#,
-        r#""schema_version":2,"schema_version":2"#,
+        r#""schema_version":3"#,
+        r#""schema_version":3,"schema_version":3"#,
         1,
     );
     assert_ne!(root, MINIMAL);

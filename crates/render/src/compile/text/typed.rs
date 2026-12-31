@@ -27,6 +27,9 @@ pub(super) struct Piece {
     pub(super) text: String,
     /// L'expression `enable` du nœud.
     pub(super) enable: String,
+    /// Les bornes de cet `enable`, en microsecondes du flux rendu : ce
+    /// qu'une image du geste croise (`frames.rs`).
+    pub(super) span: (i64, i64),
 }
 
 /// Les morceaux de `layer`, visible pendant `when` dans le flux rendu, ses
@@ -41,6 +44,7 @@ pub(super) fn pieces(
     when: TimeRange,
 ) -> Result<Vec<Piece>, Error> {
     let shown = visible(when)?;
+    let seen = (micros(when.start())?, micros(when.end())?);
     let typing = |side: Option<svarog_timeline::Animation>| {
         side.filter(|animation| animation.kind == AnimationKind::Typewriter)
     };
@@ -49,6 +53,7 @@ pub(super) fn pieces(
         return Ok(vec![Piece {
             text: layer.content().to_owned(),
             enable: shown,
+            span: seen,
         }]);
     }
     let chars: Vec<char> = layer.content().chars().collect();
@@ -72,6 +77,7 @@ pub(super) fn pieces(
             Ok(Piece {
                 text,
                 enable: format!("{shown}*{window}"),
+                span: (from.max(seen.0), to.min(seen.1)),
             })
         })
         .collect()
@@ -107,7 +113,7 @@ pub(super) fn visible(range: TimeRange) -> Result<String, Error> {
 }
 
 /// `time` en microsecondes entières.
-fn micros(time: Timecode) -> Result<i64, Error> {
+pub(super) fn micros(time: Timecode) -> Result<i64, Error> {
     Ok(time
         .rescale_round(MICROS_PER_SECOND)
         .map_err(super::super::overflow)?
@@ -115,7 +121,7 @@ fn micros(time: Timecode) -> Result<i64, Error> {
 }
 
 /// `micros` microsecondes en secondes écrites.
-fn written(micros: i64) -> Result<String, Error> {
+pub(super) fn written(micros: i64) -> Result<String, Error> {
     let time = Timecode::new(micros, MICROS_PER_SECOND.get()).map_err(super::super::overflow)?;
     seconds(time)
 }

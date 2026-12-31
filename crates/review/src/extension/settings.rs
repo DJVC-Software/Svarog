@@ -1,8 +1,12 @@
 //! La section Extensions de Réglages (SV-407, ADR 0019) : chaque dossier
-//! trouvé, sa commande exacte, et la case qui l'active.
+//! trouvé, sa commande exacte, et la case qui l'active ; depuis SV-511, de
+//! quoi les installer, les mettre à jour, les retirer, et la galerie des
+//! exemples livrés.
 //!
 //! **La commande se montre telle qu'elle sera lancée**, un argument par
-//! bloc, sans rien recoller : c'est ce que l'utilisateur approuve.
+//! bloc, sans rien recoller : c'est ce que l'utilisateur approuve. Cocher
+//! une extension ouvre d'abord ce qu'elle apporte et d'où elle vient
+//! (`settings/review.rs`) ; l'activation ne part que de là.
 //!
 //! **L'activation prend effet à l'ouverture d'un projet** : c'est là que la
 //! fenêtre choisit de servir son projet en HTTP et lance les extensions.
@@ -13,15 +17,27 @@
 //! son code le voit sans relancer la fenêtre ; un connecteur activé se
 //! branche à Diffusion, un désactivé s'en va (SV-507). Un manifeste modifié reste
 //! inactif jusqu'à ce qu'on le réactive, comme partout (ADR 0019).
+//!
+//! **Désinstaller passe par Recharger** (SV-511) : l'extension est
+//! désactivée, la fenêtre reçoit les actives sans elle et arrête son
+//! processus, et son dossier ne s'efface qu'à l'image suivante.
+
+mod gallery;
+mod manage;
+mod review;
+mod row;
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use egui::{Checkbox, Frame, Margin, RichText, Ui};
+use egui::{RichText, Ui};
 
 use super::catalog::{Found, scan};
+use super::install::{Git, Installer, Origin};
 use super::trust::Trust;
-use crate::look::ACCENT;
 use crate::window::style;
+use manage::Manager;
+use review::Asking;
 
 /// Le bouton qui relit le dossier et relance les extensions.
 pub(crate) const RELOAD: &str = "Recharger";
@@ -31,6 +47,8 @@ pub(crate) const RELOAD: &str = "Recharger";
 pub struct Catalog {
     root: PathBuf,
     found: Vec<Found>,
+    /// La provenance de chaque extension de `found`, au même rang.
+    origins: Vec<Option<Origin>>,
     trust: Trust,
     /// Vrai si la confiance a changé depuis qu'elle a été rendue à écrire.
     changed: bool,
@@ -38,22 +56,36 @@ pub struct Catalog {
     reloaded: bool,
     /// Combien d'extensions étaient actives au dernier Recharger.
     relaunched: Option<usize>,
+    /// Les installations et mises à jour, et ce qu'elles ont dit.
+    manager: Manager,
+    /// La confirmation ouverte : activer ou désinstaller.
+    asking: Option<Asking>,
+    /// Les extensions désinstallées dont la fenêtre doit d'abord arrêter
+    /// le processus ; vrai dans le second champ une fois les actives
+    /// rendues sans elles.
+    doomed: (Vec<String>, bool),
 }
 
 impl Catalog {
     /// Les extensions du dossier `root`, et la confiance `trust` que le
-    /// fichier gardait.
+    /// fichier gardait ; on y installe par le git du poste.
     #[must_use]
     pub fn new(root: PathBuf, trust: Trust) -> Self {
-        let found = scan(&root);
-        Self {
+        let installer = Installer::new(root.clone(), Arc::new(Git::system()));
+        let mut catalog = Self {
             root,
-            found,
+            found: Vec::new(),
+            origins: Vec::new(),
             trust,
             changed: false,
             reloaded: false,
             relaunched: None,
-        }
+            manager: Manager::new(installer),
+            asking: None,
+            doomed: (Vec::new(), false),
+        };
+        catalog.rescan();
+        catalog
     }
 
     /// Les extensions valides et activées sous leur manifeste actuel.
@@ -72,13 +104,18 @@ impl Catalog {
     }
 
     /// Les extensions actives à relancer, si Recharger a été cliqué depuis
-    /// la dernière fois.
+    /// la dernière fois ; une extension désinstallée n'en est plus, et son
+    /// dossier peut tomber dès que la fenêtre a relancé sans elle.
     pub fn take_reload(&mut self) -> Option<Vec<Found>> {
-        std::mem::take(&mut self.reloaded).then(|| self.actives())
+        let reloaded = std::mem::take(&mut self.reloaded);
+        self.doomed.1 |= reloaded && !self.doomed.0.is_empty();
+        reloaded.then(|| self.actives())
     }
 
     /// La section, dans une carte de Réglages.
     pub fn settings(&mut self, ui: &mut Ui) {
+        self.sweep();
+        self.settle();
         style::heading(ui, "Extensions");
         ui.label(
             RichText::new(
@@ -94,29 +131,25 @@ impl Catalog {
                 .small(),
         );
         ui.add_space(8.0);
-        if self.found.is_empty() {
-            ui.label("Aucune extension dans ce dossier.");
-        }
-        let mut toggled = None;
-        for (index, found) in self.found.iter().enumerate() {
-            let active = self.trust.active(found);
-            if row(ui, found, active) {
-                toggled = Some((index, !active));
-            }
-            if self.trust.outdated(found) {
-                let told = "Manifeste modifié depuis son activation : relis sa commande \
-                            avant de la réactiver.";
-                ui.label(RichText::new(told).color(style::TOLD));
-            }
-            ui.add_space(6.0);
-        }
-        if let Some((index, active)) = toggled
-            && let Some(found) = self.found.get(index)
-        {
-            self.trust.set(found, active);
-            self.changed = true;
-        }
+        self.manager.bar(ui);
+        ui.add_space(8.0);
+        self.rows(ui);
+        ui.add_space(8.0);
+        self.gallery(ui);
+        ui.add_space(8.0);
         self.footer(ui);
+    }
+}
+
+impl Catalog {
+    /// Le dossier relu, et la provenance de chaque extension.
+    fn rescan(&mut self) {
+        self.found = scan(&self.root);
+        self.origins = self
+            .found
+            .iter()
+            .map(|found| Origin::read(&found.dir))
+            .collect();
     }
 
     /// Ce qui prend effet quand, et de quoi relire le dossier et relancer.
@@ -133,14 +166,19 @@ impl Catalog {
                         et les connecteurs, leur code relu, sans relancer la fenêtre ; \
                         branche les connecteurs activés et retire les désactivés.";
             if ui.button(RELOAD).on_hover_text(help).clicked() {
-                self.found = scan(&self.root);
-                self.reloaded = true;
-                self.relaunched = Some(self.actives().len());
+                self.reload();
             }
             if let Some(count) = self.relaunched {
                 ui.label(RichText::new(relaunched(count)).color(style::MUTED));
             }
         });
+    }
+
+    /// Le dossier relu, et la demande de relancer les actives.
+    fn reload(&mut self) {
+        self.rescan();
+        self.reloaded = true;
+        self.relaunched = Some(self.actives().len());
     }
 }
 
@@ -153,64 +191,4 @@ fn relaunched(count: usize) -> String {
         1 => "Dossier relu : 1 extension active.".to_owned(),
         _ => format!("Dossier relu : {count} extensions actives."),
     }
-}
-
-/// La ligne de `found`, sa case cochée si `active` ; vrai si on l'a
-/// cliquée.
-fn row(ui: &mut Ui, found: &Found, active: bool) -> bool {
-    Frame::new()
-        .inner_margin(Margin::same(8))
-        .fill(egui::Color32::from_gray(30))
-        .corner_radius(6.0)
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            match &found.manifest {
-                Ok(manifest) => {
-                    let mut checked = active;
-                    let label = format!("{} {}", manifest.title, manifest.version);
-                    let clicked = ui.add(Checkbox::new(&mut checked, label)).changed();
-                    if !manifest.description.is_empty() {
-                        ui.label(RichText::new(&manifest.description).color(style::MUTED));
-                    }
-                    ui.label(RichText::new(provides(manifest)).color(style::MUTED));
-                    command(ui, &manifest.command);
-                    clicked
-                }
-                Err(reason) => {
-                    ui.label(RichText::new(&found.folder).strong());
-                    ui.label(RichText::new(format!("Refusée : {reason}")).color(style::TOLD));
-                    false
-                }
-            }
-        })
-        .inner
-}
-
-/// Ce que l'extension fournit (SV-498), en une ligne.
-fn provides(manifest: &super::manifest::Manifest) -> String {
-    let mut parts = Vec::new();
-    if manifest.tools {
-        parts.push("outils de montage".to_owned());
-    }
-    if let Some(socket) = &manifest.connector {
-        parts.push(format!("connecteur de publication « {} »", socket.name));
-    }
-    if let Some(pane) = &manifest.pane {
-        let place = match pane.place {
-            super::pane::Place::Tab => "onglet",
-            super::pane::Place::Card => "carte",
-        };
-        parts.push(format!("{place} « {} »", pane.title));
-    }
-    format!("Fournit : {}", parts.join(" · "))
-}
-
-/// La commande, un argument par bloc, sans rien recoller.
-fn command(ui: &mut Ui, command: &[String]) {
-    ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new("Commande :").color(style::MUTED));
-        for arg in command {
-            ui.label(RichText::new(arg).monospace().color(ACCENT));
-        }
-    });
 }

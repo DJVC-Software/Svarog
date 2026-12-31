@@ -103,6 +103,7 @@
 
 mod compile;
 mod domain;
+mod effect_book;
 mod ffmpeg;
 #[cfg(any(test, feature = "fixtures"))]
 pub mod fixtures;
@@ -125,6 +126,10 @@ pub use domain::{
     RenderId, RenderJob, RenderOutput, RenderResult, RenderStatus, Spot, SrtDefect, Stem, Streams,
     SubtitleMode, Subtitles, Unsupported, VideoCodec, caption_plan, check_cube, srt_cues,
     srt_to_ass, srt_to_ass_measured,
+};
+pub use effect_book::{
+    Choice, DefinitionError, EffectBook, EffectDef, EffectKind, EffectRefusal, Param, ParamError,
+    Shape, TemplateError, ValueError,
 };
 pub use ffmpeg::{FfmpegFrameEncoder, FfmpegRenderer};
 pub use fonts::FontIndex;

@@ -75,12 +75,51 @@ async fn a_started_process_keeps_its_streams_and_stops_when_the_caller_kills_it(
     // qui décide quand le processus s'arrête.
     let mut child = sleeper(10, Duration::from_millis(1)).start()?;
     let pid = child.id().ok_or("enfant sans identifiant")?;
-    assert!(child.stdout.is_some(), "stdout n'est pas ouvert");
-    assert!(child.stderr.is_some(), "stderr n'est pas ouvert");
+    // Gardés : un flux lâché fermerait le tuyau sous l'enfant.
+    let stdout = child.take_stdout();
+    let stderr = child.take_stderr();
+    assert!(stdout.is_some(), "stdout n'est pas ouvert");
+    assert!(stderr.is_some(), "stderr n'est pas ouvert");
     tokio::time::sleep(Duration::from_millis(400)).await;
     assert!(is_running(pid).await?, "le processus {pid} ne tourne plus");
     child.kill().await?;
     assert!(!is_running(pid).await?, "le processus {pid} tourne encore");
+    Ok(())
+}
+
+/// Un lanceur qui démarre `sleep` (ou `ping`) et l'attend, comme le
+/// `ffmpeg.exe` de Chocolatey démarre le vrai ffmpeg. Un shell, en test
+/// seulement : c'est le lanceur le plus simple qui existe sur chaque
+/// système de la CI, et `; :` l'empêche de céder sa place à `sleep`.
+fn launcher() -> Command {
+    let timeout = Duration::from_millis(1);
+    if cfg!(windows) {
+        Command::new("cmd", ["/C", "ping", "-n", "31", "127.0.0.1"], timeout)
+    } else {
+        Command::new("sh", ["-c", "sleep 30; :"], timeout)
+    }
+}
+
+/// Arrêter un processus suivi arrête aussi ce qu'il a lancé (SV-517).
+///
+/// L'oracle se passe des identifiants des descendants : le petit-enfant
+/// hérite de la sortie standard, et elle n'atteint sa fin que lorsque plus
+/// personne ne la tient ouverte. Tuer le lanceur seul la laisse ouverte
+/// trente secondes.
+#[tokio::test]
+async fn killing_a_started_process_stops_what_it_launched() -> TestResult {
+    use tokio::io::AsyncReadExt;
+    let mut child = launcher().start()?;
+    let mut stdout = child.take_stdout().ok_or("stdout n'est pas ouvert")?;
+    // Le temps que le lanceur ait démarré son enfant.
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    child.kill().await?;
+    let mut rest = Vec::new();
+    let ended = tokio::time::timeout(Duration::from_secs(10), stdout.read_to_end(&mut rest)).await;
+    assert!(
+        ended.is_ok(),
+        "un descendant tient encore la sortie ouverte"
+    );
     Ok(())
 }
 

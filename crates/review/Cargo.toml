@@ -14,6 +14,8 @@ publish = false
 # Le bloc image de `preview`, en base64 sur le fil (SV-357). Déjà dans
 # l'arbre par `svarog-mcp`.
 base64 = { workspace = true, features = ["std"] }
+# Le gzip d'une archive `.tar.gz` d'extension (SV-511, `extension/install/`).
+flate2.workspace = true
 # L'interface, dessinée sans savoir quelle fenêtre l'accueille : `eframe`
 # n'est pris que par le binaire `cmd/svarog-review`, pour que ce crate
 # reste dans `just lint` et `just test` sans feature.
@@ -79,6 +81,8 @@ svarog-render.workspace = true
 # seule écriture de la convention. Le domaine pur, pas le serveur ; déjà
 # dans l'arbre par `svarog-render`.
 svarog-timeline.workspace = true
+# Les archives `.tar.gz` d'extension à installer (SV-511).
+tar.workspace = true
 thiserror.workspace = true
 # Le manifeste `extension.toml` d'une extension (SV-407, ADR 0019). Déjà
 # dans l'arbre par `svarog-platform`, aux mêmes features.
@@ -97,6 +101,8 @@ tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "proce
 # en texture (`tabs/network/glyph.rs`) : `kurbo`, qu'il réexporte, lit le
 # tracé. Les features qu'epaint lui donne déjà.
 vello_cpu = { workspace = true, features = ["std", "u8_pipeline", "f32_pipeline"] }
+# Les archives `.zip` d'extension à installer (SV-511).
+zip.workspace = true
 
 [dev-dependencies]
 # La fenêtre menée image par image, lue par son arbre d'accessibilité.

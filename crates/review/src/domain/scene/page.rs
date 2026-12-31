@@ -220,6 +220,7 @@ impl TryFrom<LayerWire> for LayerEntry {
                 video_effects: None,
                 reverse: false,
                 freeze: false,
+                extension_effects: Vec::new(),
                 enabled: true,
             },
         })

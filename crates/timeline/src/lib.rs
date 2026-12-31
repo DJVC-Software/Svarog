@@ -192,8 +192,9 @@ pub use animated::{Animated, Ease, Keyframe, Keys, KeysError};
 pub use catalog::{MediaCatalog, MediaLookup};
 pub use chapters::{Chapter, ChapterWarning, Chapters, youtube_chapters};
 pub use clip::{
-    Amount, Band, Clip, ClipEffects, ClipSound, ColorGrade, Key, Lut, Mask, Motion, Pose, Pulse,
-    Punch, Rgb, Shake, Shape, Share, Strength, Transform, VideoEffects,
+    Amount, Band, Clip, ClipEffects, ClipSound, ColorGrade, EffectToken, EffectValue,
+    ExtensionEffect, Key, Lut, Mask, Motion, Pose, Pulse, Punch, Rgb, Shake, Shape, Share,
+    Strength, TokenError, Transform, VideoEffects,
 };
 pub use color::Rgba;
 pub use display::FrameDisplay;

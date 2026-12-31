@@ -70,19 +70,31 @@ fn neither_a_root_nor_its_sibling_is_a_valid_tool_path() -> TestResult {
 #[test]
 fn a_drive_relative_path_is_refused_even_under_the_current_directory() -> TestResult {
     let courant = std::env::current_dir()?;
-    // L'oracle : le répertoire courant est sur le lecteur dont `C:x.txt`
-    // suivrait le répertoire courant caché.
-    assert!(courant.starts_with(r"C:\"), "{}", courant.display());
+    // Le lecteur est celui du répertoire courant, quel qu'il soit : le
+    // runner de la CI publique travaille sur `D:` (SV-517), et `C:x.txt`
+    // y suivrait le répertoire caché d'un autre lecteur, hors de la
+    // racine, si bien que le refus tomberait pour la mauvaise raison.
+    let Some(std::path::Component::Prefix(prefix)) = courant.components().next() else {
+        return Err(format!("répertoire courant sans lecteur : {}", courant.display()).into());
+    };
+    let std::path::Prefix::Disk(letter) = prefix.kind() else {
+        return Err(format!(
+            "répertoire courant hors d'un lecteur : {}",
+            courant.display()
+        )
+        .into());
+    };
+    let relatif = format!("{}:x.txt", char::from(letter));
+    // L'oracle : la forme que le système résout tombe sous la racine.
+    assert!(
+        std::path::absolute(&relatif)?.starts_with(&courant),
+        "{relatif}"
+    );
     let roots = Roots::declare(std::slice::from_ref(&courant))?;
-    let relatif = Path::new("C:x.txt");
-    assert!(!relatif.is_absolute());
-    let refused = checked(
-        &ToolPath(relatif.to_string_lossy().into_owned()),
-        &roots,
-        "path",
-    )
-    .err()
-    .ok_or("forme relative au lecteur acceptée")?;
+    assert!(!Path::new(&relatif).is_absolute());
+    let refused = checked(&ToolPath(relatif), &roots, "path")
+        .err()
+        .ok_or("forme relative au lecteur acceptée")?;
     assert_eq!(refused.code, "path_outside_roots");
     Ok(())
 }

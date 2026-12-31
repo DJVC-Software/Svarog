@@ -32,6 +32,7 @@ mod hushing;
 mod importing;
 mod listing;
 mod placing;
+mod recipes;
 mod sequencing;
 mod shelving;
 mod snapping;

@@ -36,6 +36,9 @@ use crate::graph::{FilterNode, VideoLabel};
 use super::super::Builder;
 use super::style::color;
 
+/// Les options d'un `drawtext`, dans l'ordre d'écriture.
+pub(super) type Options = Vec<(String, String)>;
+
 /// Un fond à poser : sa couleur, sa marge autour du texte et son rayon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rounded {
@@ -77,21 +80,23 @@ pub(super) fn rounded(style: &TextStyle) -> Vec<Rounded> {
 }
 
 impl Builder<'_> {
-    /// Pose sur `from` le fond `boxed`, que dessine le `drawtext` d'options
-    /// `drawn` (celles du texte, ses glyphes à rendre transparents), la
-    /// branche coupée à la fenêtre `(start, end)` où le calque se montre ;
-    /// écrit `to`.
+    /// Pose sur `from` le fond `boxed`, que dessinent les `drawtext`
+    /// d'options `drawn` (celles du texte, ses glyphes à rendre
+    /// transparents ; une par image d'un geste qui change le corps,
+    /// `frames.rs`), la branche coupée à la fenêtre `(start, end)` où le
+    /// calque se montre ; écrit `to`.
     pub(super) fn rounded_box(
         &mut self,
         (from, to): (VideoLabel, VideoLabel),
         boxed: Rounded,
-        (drawn, (start, end)): (Vec<(String, String)>, (&str, &str)),
+        (drawn, (start, end)): (Vec<Options>, (&str, &str)),
     ) {
         let [kept, base, cut] = [(); 3].map(|()| self.labels.video());
         self.node("split", Vec::new(), (&[from], &[kept, base]));
         let window = vec![pair("start", start), pair("end", end)];
         self.node("trim", window, (&[base], &[cut]));
-        let painted = self.painted(cut, boxed_options(drawn, boxed));
+        let ghosts = drawn.into_iter().map(|one| boxed_options(one, boxed));
+        let painted = self.painted(cut, ghosts.collect());
         let shaped = if boxed.radius == 0 {
             painted
         } else {
@@ -105,14 +110,10 @@ impl Builder<'_> {
         self.node("overlay", laid, (&[kept, shaped], &[to]));
     }
 
-    /// Le fond seul, que le `drawtext` d'options `options` dessine sur une
-    /// toile transparente de la taille de `base`.
-    pub(super) fn painted(
-        &mut self,
-        base: VideoLabel,
-        options: Vec<(String, String)>,
-    ) -> VideoLabel {
-        let [canvas, blanked, painted] = [(); 3].map(|()| self.labels.video());
+    /// Le fond seul, que les `drawtext` d'options `options` dessinent l'un
+    /// après l'autre sur une toile transparente de la taille de `base`.
+    pub(super) fn painted(&mut self, base: VideoLabel, options: Vec<Options>) -> VideoLabel {
+        let [canvas, blanked] = [(); 2].map(|()| self.labels.video());
         let format = vec![pair("pix_fmts", "yuva420p")];
         self.node("format", format, (&[base], &[canvas]));
         let blank = vec![
@@ -123,7 +124,12 @@ impl Builder<'_> {
             pair("replace", "1"),
         ];
         self.node("drawbox", blank, (&[canvas], &[blanked]));
-        self.node("drawtext", options, (&[blanked], &[painted]));
+        let mut painted = blanked;
+        for one in options {
+            let next = self.labels.video();
+            self.node("drawtext", one, (&[painted], &[next]));
+            painted = next;
+        }
         painted
     }
 

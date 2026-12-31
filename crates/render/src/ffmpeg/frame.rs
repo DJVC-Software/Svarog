@@ -154,6 +154,7 @@ impl FfmpegRenderer {
         let assets = Assets {
             media: presented.index(),
             fonts: &self.fonts,
+            effects: &self.effects,
         };
         let window = Some(wanted.single.window);
         let mut graph = compile(timeline, assets, window, None)?;

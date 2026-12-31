@@ -20,9 +20,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use svarog_platform::process::Followed;
 use svarog_timeline::Timecode;
 use tokio::io::AsyncReadExt;
-use tokio::process::Child;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 
@@ -45,8 +45,8 @@ const POLL: Duration = Duration::from_millis(200);
 pub(super) struct Render {
     /// Identifiant du rendu, celui que porte chaque ligne du journal.
     pub(super) id: RenderId,
-    /// Le processus ffmpeg.
-    pub(super) child: Child,
+    /// Le processus ffmpeg, et ce qu'il a lancé.
+    pub(super) child: Followed,
     /// Ce qui a été posé sur le disque avant le lancement.
     pub(super) prepared: Prepared,
     /// La tâche, pour la sortie à écrire et la durée à atteindre.
@@ -74,7 +74,7 @@ impl Render {
 
     async fn follow(&mut self) -> Result<RenderResult, Error> {
         let started = Instant::now();
-        let mut stderr = self.child.stderr.take().ok_or(Error::Follow {
+        let mut stderr = self.child.take_stderr().ok_or(Error::Follow {
             kind: io::ErrorKind::BrokenPipe,
         })?;
         let mut parser = ProgressParser::new(Some(self.expected()));
@@ -130,10 +130,12 @@ impl Render {
     /// Arrête le processus, efface ce que le rendu a écrit, et rend
     /// `error`.
     async fn stopped(&mut self, error: Error) -> Result<RenderResult, Error> {
-        // `TerminateProcess` sous Windows, `SIGKILL` ailleurs : tokio
-        // n'offre pas le `SIGTERM` que le ticket nomme, et il ne
-        // changerait rien ici — ce que ffmpeg aurait clos proprement est
-        // effacé juste après.
+        // L'objet de tâche terminé sous Windows, `SIGKILL` au groupe
+        // ailleurs, et l'attente de tout l'arbre : le `ffmpeg` du `PATH`
+        // peut n'être qu'un lanceur (SV-517), et l'effacement qui suit
+        // ne tient que si plus rien n'a la sortie ouverte. Pas de
+        // `SIGTERM` : ce que ffmpeg aurait clos proprement est effacé
+        // juste après.
         if let Err(source) = self.child.kill().await {
             tracing::warn!(render = self.id.0, error = %source, "processus non arrêté");
         }

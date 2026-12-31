@@ -90,6 +90,8 @@ mod author;
 mod bare;
 #[path = "review/capture.rs"]
 mod capture;
+#[path = "review/capture_added.rs"]
+mod capture_added;
 #[path = "review/capture_analysis.rs"]
 mod capture_analysis;
 #[path = "review/capture_beats.rs"]
@@ -124,6 +126,8 @@ mod capture_hand;
 mod capture_hush;
 #[path = "review/capture_keys.rs"]
 mod capture_keys;
+#[path = "review/capture_manager.rs"]
+mod capture_manager;
 #[path = "review/capture_master.rs"]
 mod capture_master;
 #[path = "review/capture_mix.rs"]

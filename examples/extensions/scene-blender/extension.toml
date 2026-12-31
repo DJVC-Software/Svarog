@@ -1,0 +1,221 @@
+# L'exemple Blender des médias générés (SV-514, ADR 0021, point 4) : une
+# scène 3D rendue par `blender -b`, réglable depuis Svarog. Le contrat est
+# dans docs/extensions/generateurs.md ; le README dit comment trouver
+# Blender et ce que chaque réglage touche.
+name = "scene-blender"
+title = "Scène Blender"
+version = "0.1.0"
+description = "Une scène 3D rendue par Blender : un fichier .blend, un script de scène, ou un titre 3D de démonstration."
+command = ["python3", "main.py"]
+provides = ["generator"]
+
+[[generator]]
+id = "scene"
+title = "Scène 3D"
+description = "Rend une scène Blender image par image. Sans fichier, un titre 3D sur un sol, qu'une caméra contourne."
+output = "video_alpha"
+duration = "4"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "scene"
+title = "Fichier de scène"
+description = "Un .blend, ou un script Python qui construit la scène en partant d'une scène vide. Sans fichier : la scène de démonstration."
+kind = "file"
+extensions = ["blend", "py"]
+group = "Scène"
+
+[[generator.param]]
+name = "frame_start"
+title = "Image de début"
+description = "La première image de la scène à rendre."
+kind = "number"
+min = 0
+max = 100000
+step = 1
+default = 1
+group = "Scène"
+
+[[generator.param]]
+name = "frame_end"
+title = "Image de fin"
+description = "La dernière image de la scène ; l'intervalle est étiré sur la durée du média. 0 : une image de la scène par image du média."
+kind = "number"
+min = 0
+max = 100000
+step = 1
+default = 0
+group = "Scène"
+
+[[generator.param]]
+name = "text"
+title = "Texte"
+description = "Le texte de l'objet texte. Vide : le fichier garde le sien."
+kind = "text"
+default = "SVAROG"
+max_length = 200
+group = "Texte"
+
+[[generator.param]]
+name = "text_object"
+title = "Objet texte"
+description = "Le nom de l'objet texte à changer. Vide : le premier, par ordre de nom."
+kind = "text"
+default = ""
+max_length = 63
+group = "Texte"
+
+[[generator.param]]
+name = "camera_from_scene"
+title = "Garder la caméra du fichier"
+description = "Coché, la caméra de la scène et son animation restent ; position, cible, focale et tour ne servent plus."
+kind = "bool"
+default = false
+group = "Caméra"
+
+[[generator.param]]
+name = "camera_x"
+title = "Position X"
+kind = "number"
+min = -100
+max = 100
+step = 0.1
+default = 0
+group = "Caméra"
+
+[[generator.param]]
+name = "camera_y"
+title = "Position Y"
+kind = "number"
+min = -100
+max = 100
+step = 0.1
+default = -12
+group = "Caméra"
+
+[[generator.param]]
+name = "camera_z"
+title = "Position Z"
+kind = "number"
+min = -100
+max = 100
+step = 0.1
+default = 3
+group = "Caméra"
+
+[[generator.param]]
+name = "target_x"
+title = "Cible X"
+kind = "number"
+min = -100
+max = 100
+step = 0.1
+default = 0
+group = "Caméra"
+
+[[generator.param]]
+name = "target_y"
+title = "Cible Y"
+kind = "number"
+min = -100
+max = 100
+step = 0.1
+default = 0
+group = "Caméra"
+
+[[generator.param]]
+name = "target_z"
+title = "Cible Z"
+kind = "number"
+min = -100
+max = 100
+step = 0.1
+default = 0.8
+group = "Caméra"
+
+[[generator.param]]
+name = "focal"
+title = "Focale"
+description = "En millimètres, pour un capteur de 36 mm."
+kind = "number"
+min = 8
+max = 300
+step = 1
+default = 50
+group = "Caméra"
+
+[[generator.param]]
+name = "orbit"
+title = "Tour de caméra"
+description = "Les degrés que la caméra parcourt autour de la cible sur la durée du média. 0 : caméra fixe."
+kind = "number"
+min = -720
+max = 720
+step = 1
+default = 60
+group = "Caméra"
+
+[[generator.param]]
+name = "light_from_scene"
+title = "Garder la lumière du fichier"
+description = "Coché, la couleur et l'intensité de la lumière ne sont pas changées."
+kind = "bool"
+default = false
+group = "Lumière"
+
+[[generator.param]]
+name = "light_object"
+title = "Lumière"
+description = "Le nom de la lumière à régler. Vide : la première, par ordre de nom."
+kind = "text"
+default = ""
+max_length = 63
+group = "Lumière"
+
+[[generator.param]]
+name = "light_color"
+title = "Couleur"
+kind = "color"
+default = "#fff1dc"
+group = "Lumière"
+
+[[generator.param]]
+name = "light_power"
+title = "Intensité"
+description = "En watts ; en W/m² pour un soleil."
+kind = "number"
+min = 0
+max = 100000
+step = 0.1
+default = 1500
+group = "Lumière"
+
+[[generator.param]]
+name = "engine"
+title = "Moteur"
+description = "Eevee rend en quelques secondes ; Cycles, plus lent, suit la lumière pour de vrai."
+kind = "choice"
+choices = ["eevee", "cycles"]
+default = "eevee"
+group = "Rendu"
+
+[[generator.param]]
+name = "samples"
+title = "Échantillons"
+description = "Plus d'échantillons, moins de bruit, plus de temps."
+kind = "number"
+min = 1
+max = 4096
+step = 1
+default = 16
+group = "Rendu"
+
+[[generator.param]]
+name = "transparent"
+title = "Fond transparent"
+description = "Le ciel de la scène devient transparent, pour poser le rendu sur une vidéo."
+kind = "bool"
+default = true
+group = "Rendu"

@@ -66,6 +66,7 @@ pub(super) fn seconds_at(timeline: &mut Timeline, at: i64, seconds: i64) -> Resu
         video_effects: crate::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     })
 }
 

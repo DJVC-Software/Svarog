@@ -39,6 +39,7 @@ fn at_24() -> Result<Timeline, Box<dyn StdError>> {
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     };
     timeline.add_clip(track, clip)?;
     Ok(timeline)

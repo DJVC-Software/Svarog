@@ -65,6 +65,7 @@ use crate::server::SvarogServer;
 use crate::tools::paths::{self, ToolPath};
 
 use self::analyze::AnalyzeParams;
+use self::describe::{IMPORT_DESCRIPTION, INFO_DESCRIPTION, LIST_DESCRIPTION};
 use self::params::{ImportParams, InfoParams, ListParams};
 
 // Le type MIME d'une image, qu'annoncent aussi les blocs de `preview`.
@@ -73,10 +74,12 @@ pub(in crate::tools) use self::thumbnail::mime;
 
 mod analyze;
 mod beats;
+mod describe;
 mod generate;
 mod import;
 mod params;
 mod placed;
+mod recipe;
 mod report;
 mod sfx;
 mod shelve;
@@ -100,39 +103,6 @@ type Answer<'a> = Pin<Box<dyn Future<Output = Result<CallToolResult, ToolFailure
 /// réponse ») : 64 Kio d'UTF-8. Les blocs image ne comptent pas, ils ont
 /// leur propre plafond (`thumbnail.rs`).
 const MAX_RESPONSE_BYTES: usize = 64 * 1024;
-
-// Les descriptions sont en français, comme celles des champs, que la doc
-// rustdoc donne : l'agent lit un seul schéma, pas deux langues.
-const IMPORT_DESCRIPTION: &str = "Importe un fichier dans le projet ouvert : le sonde, \
-    l'identifie par son contenu, l'inscrit à l'index, et produit son proxy de travail et sa \
-    vignette. Une suite d'images (rendu Blender) s'importe comme une vidéo, sans encodage \
-    préalable : path = son motif …/frames/%05d.png ou son dossier, frame_rate sa cadence \
-    (celle de la timeline par défaut) ; une image manquante est refusée (sequence_gap). Le même contenu importé deux fois garde son identifiant et n'est pas réencodé. \
-    Rend media_id et info — durée exacte et lisible, flux, dimensions, cadence — : media_info \
-    est inutile juste après. Pour poser le fichier, timeline_edit prend aussi source.path, sans \
-    import préalable. Avec track (nom exact d'une piste), le média est aussi posé à at (0 par \
-    défaut) par un lot de timeline_edit, un pas d'historique, et la réponse porte aussi ce que ce \
-    lot rend (created_clip_ids…) ; cuts, une liste d'instants de la source ou le chemin d'un \
-    cuts.json, le coupe en ses plans, un clip par plan, bout à bout, où poser ensuite des \
-    transitions ; snap frame arrondit la pose et les coupes à la trame. Une pose refusée l'est \
-    par batch_failed (index 0 la pose, 1 les coupes), le média restant importé. Lance ffprobe \
-    puis ffmpeg. Refusé si aucun projet n'est ouvert. Au lieu de path, generate {kind voice|effect|music, \
-    prompt, provider, reference?, duration?, voice?} fait générer le son par un fournisseur branché et \
-    confirmé dans la fenêtre (provider_unplugged, provider_unconfirmed sinon ; example_unsupported, \
-    generation_failed), le range dans generer/ à côté du projet, puis l'importe ; la réponse porte \
-    aussi generated {provider, kind, file_name, cost}. Au lieu de path, sfx_library {dir, name} \
-    range chaque son du dossier dans la bibliothèque de bruitages comme une variante de name \
-    (silences de bord coupés à -60 dB sous la crête, crête ramenée à -1 dBFS, numérotée à la suite \
-    sans rien écraser, le dossier seulement lu), sans projet ouvert ni import ; rend shelved \
-    [{variant, file_name, source_file, duration, source_peak_db}] et declined [{source_file, \
-    reason}], un fichier refusé n'arrêtant pas le lot ; add_sfx {name, variant} les pose ensuite.";
-const LIST_DESCRIPTION: &str = "Liste les médias du projet ouvert, par identifiant croissant, \
-    une page à la fois. Ne lance aucun processus. Refusé si aucun projet n'est ouvert. Avec \
-    library: \"sfx\", liste plutôt les bruitages que timeline_edit add_sfx pose par leur nom, \
-    chacun avec ses variantes, sans projet ouvert.";
-const INFO_DESCRIPTION: &str = "Décrit un média du projet ouvert — conteneur, durée, flux — et \
-    joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La \
-    vignette est refaite si le cache l'a évincée. Refusé si aucun projet n'est ouvert.";
 
 /// Les quatre routes du domaine `media`.
 ///
@@ -199,6 +169,9 @@ impl SvarogServer {
             if params.sfx_library.is_some() {
                 return Ok(structured(self.sfx_shelved(&mut params).await?)?);
             }
+            if let Some(answer) = self.recipe_asked(&mut params) {
+                return Ok(structured(answer?)?);
+            }
             let made = match (params.generate.take(), &params.path) {
                 (Some(_), Some(_)) => {
                     return Err(import::exclusive("path et generate : l'un ou l'autre"));
@@ -262,15 +235,31 @@ impl SvarogServer {
         let id = params.id()?;
         let mut service = self.project()?;
         service.editor().map_err(ToolError::from)?;
+        let generated = service.media().index().generated(id).cloned();
+        if generated.is_some() && service.media().info(id).is_err() {
+            // Une recette jamais générée n'a ni fichier ni image : sa
+            // recette et son état sont tout ce qu'il y a à dire (SV-512).
+            drop(service);
+            let generation = generated.map(|known| self.generation_of(id, &known));
+            let described = json!({
+                "file_name": null, "info": null, "has_proxy": false,
+                "thumbnail": "no_image", "generated": generation,
+            });
+            return Ok(structured(described)?);
+        }
         let found = service.media_thumbnail(id).map_err(ToolError::from)?;
         let thumbnail = thumbnail::read(id, found)?;
         let entry = service.media().info(id).map_err(ToolError::from)?;
-        let described = json!({
+        let mut described = json!({
             "file_name": report::file_name(entry),
             "info": report::described(&entry.info),
             "has_proxy": entry.proxy.is_some(),
             "thumbnail": thumbnail.state(),
         });
+        drop(service);
+        if let Some(known) = generated {
+            described["generated"] = self.generation_of(id, &known);
+        }
         let mut result = structured(described)?;
         result.content.extend(thumbnail.block());
         Ok(result)

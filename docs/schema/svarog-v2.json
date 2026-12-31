@@ -383,6 +383,13 @@
           "description": "Désactivé, le clip garde sa place sur la piste sans sortir au rendu.",
           "type": "boolean"
         },
+        "extension_effects": {
+          "description": "Les effets qu'apportent des extensions (SV-510), dans l'ordre où\nils s'appliquent ; aucun, la liste ne s'écrit pas.",
+          "items": {
+            "$ref": "#/$defs/ExtensionEffect"
+          },
+          "type": "array"
+        },
         "fade_in": {
           "$ref": "#/$defs/Timecode",
           "description": "Durée du fondu d'entrée du son, en temps de piste, depuis le début\ndu clip ; nulle sans fondu."
@@ -636,6 +643,33 @@
       ],
       "type": "object"
     },
+    "EffectToken": {
+      "description": "Un mot court : un nom d'extension, d'effet, de paramètre ou de choix.\n\nDe 1 à 40 caractères parmi `a-z`, `0-9`, `_` et `-`.",
+      "pattern": "^[a-z0-9_-]{1,40}$",
+      "type": "string"
+    },
+    "EffectValue": {
+      "anyOf": [
+        {
+          "description": "Un entier, que le manifeste borne et met à l'échelle.",
+          "format": "int32",
+          "type": "integer"
+        },
+        {
+          "description": "Un booléen.",
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/Rgb",
+          "description": "Une couleur sans opacité."
+        },
+        {
+          "$ref": "#/$defs/EffectToken",
+          "description": "L'identifiant d'un choix."
+        }
+      ],
+      "description": "La valeur d'un paramètre d'effet.\n\nÉcrite en JSON comme sa nature le dit : `40`, `true`, `\"#ff8800\"`,\n`\"doux\"`. Une chaîne est une couleur si elle s'écrit `#rrggbb`, un choix\nsinon ; ce que le paramètre attend, c'est le manifeste qui le dit."
+    },
     "Entrance": {
       "description": "L'entrée d'un groupe de mots à l'image.",
       "oneOf": [
@@ -655,6 +689,39 @@
           "type": "string"
         }
       ]
+    },
+    "ExtensionEffect": {
+      "additionalProperties": false,
+      "description": "Un effet d'extension posé sur un clip.",
+      "properties": {
+        "effect": {
+          "$ref": "#/$defs/EffectToken",
+          "description": "L'identifiant de l'effet dans ce manifeste."
+        },
+        "enabled": {
+          "description": "Désactivé, l'effet reste sur le clip sans sortir au rendu ; actif,\nil ne s'écrit pas.",
+          "type": "boolean"
+        },
+        "extension": {
+          "$ref": "#/$defs/EffectToken",
+          "description": "Le nom de l'extension qui l'apporte, celui de son manifeste."
+        },
+        "values": {
+          "additionalProperties": false,
+          "description": "Les valeurs données, par nom de paramètre ; un paramètre absent\nprend son défaut au rendu.",
+          "patternProperties": {
+            "^[a-z0-9_-]{1,40}$": {
+              "$ref": "#/$defs/EffectValue"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "effect",
+        "extension"
+      ],
+      "type": "object"
     },
     "Finish": {
       "additionalProperties": false,

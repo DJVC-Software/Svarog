@@ -79,7 +79,7 @@ pub(super) fn edit(op: &Op) -> CallToolRequestParams {
         Op::Unlink { clip } => setting::unlink(clip),
         Op::Speed { .. } | Op::Sound { .. } | Op::Transform { .. } => setting::clipped(op),
         Op::Color { .. } | Op::Motion { .. } => setting::looked(op),
-        Op::Picture { .. } | Op::Key { .. } | Op::Mask { .. } => cutout::looked(op),
+        Op::Picture { .. } | Op::Key { .. } | Op::Mask { .. } | Op::Added(..) => cutout::looked(op),
         Op::Reverse { .. } | Op::Ramp { .. } | Op::Freeze { .. } => playback::timing(op),
         Op::RemoveTrack { track } => setting::remove_track(track),
         Op::SetTrack { track, setting } => setting::track(track, *setting),

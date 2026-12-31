@@ -71,7 +71,8 @@ impl Builder<'_> {
         part: Part,
         label: AudioLabel,
     ) -> Result<AudioLabel, Error> {
-        let mut sounded = self.affected(&clip.effects, label);
+        let affected = self.affected(&clip.effects, label);
+        let mut sounded = self.added_audio(clip, affected);
         if !clip.volume.is_unity() {
             let gain = clip.volume.to_string();
             sounded = self.audio_node("volume", [("volume", gain)], sounded);
@@ -214,6 +215,7 @@ mod tests {
             video_effects: svarog_timeline::VideoEffects::NEUTRAL,
             reverse: false,
             freeze: false,
+            extension_effects: Vec::new(),
         })
     }
 

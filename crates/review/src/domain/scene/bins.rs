@@ -57,6 +57,7 @@ impl Bins {
                 video_effects: Some(clip.video_effects),
                 reverse: clip.reverse,
                 freeze: clip.freeze,
+                extension_effects: clip.extension_effects,
                 enabled: clip.enabled,
             };
             self.bin(&clip.track_id)?.clips.push(block);

@@ -13,31 +13,31 @@ use Verdict::{Blind, BothAccept, BothRefuse};
 pub(super) const VERSION_AND_ROOT: &[Row] = &[
     (
         "clé inconnue à la racine",
-        "{\n  \"schema_version\": 2,",
-        "{\n  \"author\": \"moi\",\n  \"schema_version\": 2,",
+        "{\n  \"schema_version\": 3,",
+        "{\n  \"author\": \"moi\",\n  \"schema_version\": 3,",
         BothRefuse,
     ),
     (
         "schema_version absent",
-        "\"schema_version\": 2,\n",
+        "\"schema_version\": 3,\n",
         "",
         BothRefuse,
     ),
     (
         "schema_version 0",
-        "\"schema_version\": 2",
+        "\"schema_version\": 3",
         "\"schema_version\": 0",
         BothRefuse,
     ),
     (
         "schema_version 999",
-        "\"schema_version\": 2",
+        "\"schema_version\": 3",
         "\"schema_version\": 999",
         BothRefuse,
     ),
     (
         "schema_version texte",
-        "\"schema_version\": 2",
+        "\"schema_version\": 3",
         "\"schema_version\": \"2\"",
         BothRefuse,
     ),
@@ -182,7 +182,7 @@ pub(super) const SCALARS: &[Row] = &[
     // mentir sur une règle que le lecteur ne tient pas. SV-337.
     (
         "identifiant au-delà du générateur",
-        "\"next\": 11",
+        "\"next\": 12",
         "\"next\": 1",
         BothAccept,
     ),

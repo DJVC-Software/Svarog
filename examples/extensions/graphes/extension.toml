@@ -1,0 +1,219 @@
+# L'exemple des médias générés (SV-512, ADR 0021) : trois générateurs
+# Python qui dessinent des graphes animés, image par image, avec pycairo.
+# Le contrat est dans docs/extensions/generateurs.md.
+name = "graphes"
+title = "Graphes animés"
+version = "0.1.0"
+description = "Une courbe qui se trace, des barres qui montent, une carte de liens d'enquête."
+command = ["python3", "main.py"]
+provides = ["generator"]
+
+[[generator]]
+id = "courbe"
+title = "Courbe animée"
+description = "Une courbe qui se trace de gauche à droite, ses points en valeurs."
+output = "video_alpha"
+duration = "6"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "title"
+title = "Titre"
+kind = "text"
+default = "Évolution des loyers"
+max_length = 80
+group = "Textes"
+
+[[generator.param]]
+name = "unit"
+title = "Unité"
+kind = "text"
+default = "€"
+max_length = 12
+group = "Textes"
+
+[[generator.param]]
+name = "values"
+title = "Valeurs"
+description = "Les points de la courbe, séparés par des virgules."
+kind = "text"
+default = "420, 450, 445, 480, 530, 560, 610, 655"
+max_length = 500
+group = "Données"
+
+[[generator.param]]
+name = "color"
+title = "Couleur de la courbe"
+kind = "color"
+default = "#e4572e"
+group = "Couleurs"
+
+[[generator.param]]
+name = "text_color"
+title = "Couleur des textes"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "background"
+title = "Fond"
+description = "Transparent par défaut, pour poser la courbe sur une vidéo."
+kind = "color"
+default = "#00000000"
+group = "Couleurs"
+
+[[generator.param]]
+name = "line_width"
+title = "Épaisseur"
+kind = "number"
+min = 1
+max = 30
+step = 1
+default = 8
+group = "Style"
+
+[[generator.param]]
+name = "grid"
+title = "Grille"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator]]
+id = "barres"
+title = "Barres qui montent"
+description = "Une barre par valeur, qui monte l'une après l'autre."
+output = "video_alpha"
+duration = "5"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "title"
+title = "Titre"
+kind = "text"
+default = "Budget par poste"
+max_length = 80
+group = "Textes"
+
+[[generator.param]]
+name = "labels"
+title = "Étiquettes"
+description = "Une par barre, séparées par des virgules."
+kind = "text"
+default = "Loyer, Courses, Transport, Loisirs"
+max_length = 500
+group = "Données"
+
+[[generator.param]]
+name = "values"
+title = "Valeurs"
+description = "Une par barre, séparées par des virgules."
+kind = "text"
+default = "820, 410, 160, 120"
+max_length = 500
+group = "Données"
+
+[[generator.param]]
+name = "color"
+title = "Couleur des barres"
+kind = "color"
+default = "#3d8bfd"
+group = "Couleurs"
+
+[[generator.param]]
+name = "text_color"
+title = "Couleur des textes"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "background"
+title = "Fond"
+kind = "color"
+default = "#00000000"
+group = "Couleurs"
+
+[[generator.param]]
+name = "show_values"
+title = "Afficher les valeurs"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator]]
+id = "enquete"
+title = "Carte de liens d'enquête"
+description = "Des personnes et des sociétés qui apparaissent, puis les flèches qui les relient."
+output = "video_alpha"
+duration = "8"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "title"
+title = "Titre"
+kind = "text"
+default = "Qui contrôle quoi"
+max_length = 80
+group = "Textes"
+
+[[generator.param]]
+name = "nodes"
+title = "Nœuds"
+description = "Les noms, séparés par des points-virgules."
+kind = "text"
+default = "Dejan Š.; Société A; Société B; Banque C; Fondation D"
+max_length = 1000
+group = "Données"
+
+[[generator.param]]
+name = "links"
+title = "Liens"
+description = "Départ>arrivée:étiquette, numérotés depuis 1, séparés par des points-virgules."
+kind = "text"
+default = "1>2:dirige; 1>3:possède 60 %; 3>4:prêt; 2>5:finance; 5>1:emploie"
+max_length = 1000
+group = "Données"
+
+[[generator.param]]
+name = "layout"
+title = "Disposition"
+kind = "choice"
+choices = ["cercle", "ligne"]
+default = "cercle"
+group = "Style"
+
+[[generator.param]]
+name = "node_color"
+title = "Couleur des nœuds"
+kind = "color"
+default = "#2b2d42"
+group = "Couleurs"
+
+[[generator.param]]
+name = "link_color"
+title = "Couleur des flèches"
+kind = "color"
+default = "#ef233c"
+group = "Couleurs"
+
+[[generator.param]]
+name = "text_color"
+title = "Couleur des textes"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "background"
+title = "Fond"
+kind = "color"
+default = "#00000000"
+group = "Couleurs"

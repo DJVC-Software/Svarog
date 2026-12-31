@@ -8,11 +8,11 @@
 //! l'est **aussi**, tout en différant du canonique. « JSON canonique » veut
 //! dire « une écriture par état », pas « un texte par projet ».
 //!
-//! **Un fichier migré n'est pas un point fixe.** `CURRENT_SCHEMA` vaut 2
-//! depuis SV-147, et `migrations::CHAIN` porte l'étape du schéma 2 : un texte
-//! du schéma 1 se relit, mais `to_json(from_json(texte_v1))` rend du schéma
-//! 2, et ne **doit pas** rendre le texte lu. `tests/migrations.rs` l'épingle —
-//! la réécriture de chaque fixture commence par `"schema_version": 2` — et la
+//! **Un fichier migré n'est pas un point fixe.** `CURRENT_SCHEMA` vaut 3
+//! depuis SV-512, et `migrations::CHAIN` porte les étapes des schémas 2 et
+//! 3 : un texte du schéma 1 se relit, mais `to_json(from_json(texte_v1))`
+//! rend du schéma 3, et ne **doit pas** rendre le texte lu. `tests/migrations.rs` l'épingle —
+//! la réécriture de chaque fixture commence par `"schema_version": 3` — et la
 //! propriété ne part que d'un texte au schéma courant.
 
 use svarog_timeline::{Error, FrameRate, Ratio, Timecode, ViolationKind};

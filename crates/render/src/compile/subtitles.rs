@@ -151,6 +151,7 @@ mod tests {
         let assets = crate::Assets {
             media: &media,
             fonts: &fonts,
+            effects: crate::EffectBook::none(),
         };
         let mut builder = Builder::new(settings, assets);
         let joined = builder.labels.video();

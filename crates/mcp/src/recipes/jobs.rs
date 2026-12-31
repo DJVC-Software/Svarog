@@ -1,0 +1,149 @@
+//! Les générations en cours et celles qui ont échoué, par média (SV-512),
+//! que toutes les sessions du serveur partagent.
+//!
+//! **Une génération par média.** En lancer une neuve pour un média en
+//! arrête la précédente (ADR 0021, point 3) : la valeur d'avant n'est plus
+//! celle qu'on veut. Et deux générations au plus tournent à la fois, sur
+//! tout le serveur : un générateur Blender tient un poste à lui seul.
+//!
+//! **Une fin n'écrit que si elle est encore attendue.** Une génération
+//! arrêtée peut finir de rendre la main après qu'une autre a pris sa
+//! place : sa clé n'est plus celle qu'on attend, et ce qu'elle dit est
+//! ignoré.
+
+use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use svarog_timeline::MediaId;
+use tokio::sync::Semaphore;
+use tokio::task::AbortHandle;
+
+/// Combien de générations tournent à la fois.
+const AT_ONCE: usize = 2;
+
+/// Où en est la génération d'un média.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Status {
+    /// En cours, à cette fraction.
+    Generating {
+        /// La clé de la recette en génération.
+        key: String,
+        /// De 0 à 1.
+        progress: f32,
+    },
+    /// Elle a échoué ; le fichier d'avant reste servi.
+    Failed {
+        /// La clé de la recette qui a échoué.
+        key: String,
+        /// Pourquoi, en clair.
+        reason: String,
+    },
+}
+
+enum State {
+    Running {
+        key: String,
+        progress: Arc<AtomicU32>,
+        abort: AbortHandle,
+    },
+    Failed {
+        key: String,
+        reason: String,
+    },
+}
+
+/// Les générations du serveur.
+pub(crate) struct Jobs {
+    states: Mutex<BTreeMap<MediaId, State>>,
+    permits: Arc<Semaphore>,
+}
+
+impl Default for Jobs {
+    fn default() -> Self {
+        Self {
+            states: Mutex::default(),
+            permits: Arc::new(Semaphore::new(AT_ONCE)),
+        }
+    }
+}
+
+impl Jobs {
+    /// Où en est la génération de `id` ; `None` si rien ne tourne ni n'a
+    /// échoué.
+    pub(crate) fn status(&self, id: MediaId) -> Option<Status> {
+        let states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
+        states.get(&id).map(|state| match state {
+            State::Running { key, progress, .. } => Status::Generating {
+                key: key.clone(),
+                progress: f32::from_bits(progress.load(Ordering::Relaxed)),
+            },
+            State::Failed { key, reason } => Status::Failed {
+                key: key.clone(),
+                reason: reason.clone(),
+            },
+        })
+    }
+
+    /// Les tours de génération : deux à la fois.
+    pub(crate) fn permits(&self) -> Arc<Semaphore> {
+        Arc::clone(&self.permits)
+    }
+
+    /// Retient que `id` se génère sous `key`, à la progression que
+    /// `progress` tient ; la génération d'avant, s'il y en avait une, est
+    /// arrêtée.
+    pub(crate) fn begin(&self, id: MediaId, key: String, run: (Arc<AtomicU32>, AbortHandle)) {
+        let (progress, abort) = run;
+        let mut states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
+        let before = states.insert(
+            id,
+            State::Running {
+                key,
+                progress,
+                abort,
+            },
+        );
+        if let Some(State::Running { abort, .. }) = before {
+            abort.abort();
+        }
+    }
+
+    /// Arrête la génération de `id`, s'il y en a une, et oublie son échec.
+    /// Vrai si une génération tournait.
+    pub(crate) fn cancel(&self, id: MediaId) -> bool {
+        let mut states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
+        match states.remove(&id) {
+            Some(State::Running { abort, .. }) => {
+                abort.abort();
+                true
+            }
+            Some(State::Failed { .. }) | None => false,
+        }
+    }
+
+    /// La fin de la génération de `id` sous `key` : réussie (`None`) ou
+    /// non. Rien ne change si une autre génération a pris sa place.
+    pub(crate) fn finish(&self, id: MediaId, key: &str, failure: Option<String>) {
+        let mut states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
+        let expected =
+            matches!(states.get(&id), Some(State::Running { key: running, .. }) if running == key);
+        if !expected {
+            return;
+        }
+        match failure {
+            Some(reason) => {
+                states.insert(
+                    id,
+                    State::Failed {
+                        key: key.to_owned(),
+                        reason,
+                    },
+                );
+            }
+            None => {
+                states.remove(&id);
+            }
+        }
+    }
+}

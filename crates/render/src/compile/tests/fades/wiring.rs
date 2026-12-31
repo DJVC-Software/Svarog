@@ -86,6 +86,7 @@ fn faded_at_rate(
             video_effects: svarog_timeline::VideoEffects::NEUTRAL,
             reverse: false,
             freeze: false,
+            extension_effects: Vec::new(),
         };
         medias.push(clip.media);
         timeline.add_clip(video, clip)?;
@@ -94,10 +95,8 @@ fn faded_at_rate(
         kind: TransitionKind::CrossFade,
         duration,
     };
-    timeline
-        .track_mut(video)
-        .ok_or("piste absente")?
-        .set_transition(Timecode::new(1, 1)?, fade)?;
+    let track = timeline.track_mut(video).ok_or("piste absente")?;
+    track.set_transition(Timecode::new(1, 1)?, fade)?;
     let [first, second] = medias[..] else {
         return Err("deux médias attendus".into());
     };

@@ -72,6 +72,7 @@ pub(super) use self::sfx::{AddSfxParams, TRACK as SFX_TRACK, trackless};
 pub(super) use self::track::TrackSetting;
 pub(super) use self::transform::TransformPatch;
 
+mod added;
 mod batch;
 mod color;
 mod cutout;

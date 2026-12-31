@@ -18,6 +18,7 @@ mod edit;
 mod generate;
 mod mixdown;
 mod preview;
+mod recipe;
 mod speech;
 #[cfg(test)]
 mod tests;
@@ -33,6 +34,7 @@ pub(crate) use self::generate::{
 };
 pub(crate) use self::mixdown::{INVALID_VARIANT, UNKNOWN_MUTE_TRACK, UNKNOWN_TITLE_PRESET};
 pub(crate) use self::preview::{IMAGE_UNWRITABLE, INSTANT_OUTSIDE_MEDIA, THUMBNAIL_UNREADABLE};
+pub(crate) use self::recipe::{GENERATOR_UNAVAILABLE, NOT_GENERATED};
 pub(crate) use self::speech::{NO_SYNTHESIZER, NO_TRANSCRIBER, OFFLINE};
 pub(crate) use self::track::{INVALID_TRACK_FILE, NO_TRACKED_SUBJECT, TRACK_OUT_OF_BOUNDS};
 
@@ -240,7 +242,7 @@ pub(crate) const PROJECT_CHANGED: &str = "project_changed";
 /// Le garde-fou est son seul lecteur : les outils nomment la constante
 /// qu'ils refusent, pas la liste.
 #[cfg(test)]
-pub(crate) const CODES: [&str; 50] = [
+pub(crate) const CODES: [&str; 52] = [
     INVALID_PARAMS,
     INVALID_ID,
     INVALID_FRAME_RATE,
@@ -291,4 +293,6 @@ pub(crate) const CODES: [&str; 50] = [
     INVALID_TRACK_FILE,
     TRACK_OUT_OF_BOUNDS,
     NO_TRACKED_SUBJECT,
+    GENERATOR_UNAVAILABLE,
+    NOT_GENERATED,
 ];

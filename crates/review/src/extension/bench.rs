@@ -22,6 +22,7 @@ use super::blocks::RENDER;
 use super::board::{Board, Drawn, Standing, Status};
 use super::catalog::Found;
 use super::manifest::Manifest;
+use super::offers::Offers;
 use super::runner::{self, BOUNDS, Bounds, Order};
 use super::session::{Here, Request, Session};
 use super::start::{Process, Start};
@@ -44,6 +45,9 @@ pub struct Bench {
     bounds: Bounds,
     /// Où va la sortie d'erreur de chaque extension.
     journals: PathBuf,
+    /// Les effets que les extensions actives offrent aux clips (SV-510),
+    /// qu'elles tournent ou non : une extension d'effets ne lance rien.
+    pub(crate) offers: Offers,
 }
 
 impl std::fmt::Debug for Bench {
@@ -65,9 +69,11 @@ impl Bench {
         journals: &Path,
         (session, wake): (Session, Arc<dyn Wake>),
     ) -> Self {
+        let offers = Offers::of(&actives);
         let starts = processes(actives, journals);
         let mut bench = Self::mount(runtime, starts, (session, wake), BOUNDS);
         journals.clone_into(&mut bench.journals);
+        bench.offers = offers;
         bench
     }
 
@@ -85,6 +91,7 @@ impl Bench {
             wake,
             bounds,
             journals: PathBuf::new(),
+            offers: Offers::default(),
         };
         bench.remount(starts);
         bench

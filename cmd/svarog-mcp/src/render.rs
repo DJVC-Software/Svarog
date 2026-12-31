@@ -48,7 +48,7 @@ use svarog_media::{
     BinariesError, FfmpegBinaries, FfmpegFrameSource, FfprobeProber, ThumbnailFormat,
 };
 use svarog_platform::config::Config;
-use svarog_render::{FfmpegFrameEncoder, FfmpegRenderer, RenderQueue, Renderer};
+use svarog_render::{EffectBook, FfmpegFrameEncoder, FfmpegRenderer, RenderQueue, Renderer};
 
 use crate::poste::Poste;
 use crate::project::{PROBE_TIMEOUT, proxy_policy};
@@ -76,10 +76,11 @@ const IMAGE_TIMEOUT: Duration = PROBE_TIMEOUT;
 /// sondé, la configuration retenue pour le jour où un rendu ou un aperçu
 /// sera demandé ; la sonde de ce jour-là gardée par `poste` (SV-417).
 #[must_use]
-pub fn engine(config: &Config, poste: Poste) -> Arc<dyn RenderEngine> {
+pub fn engine(config: &Config, poste: Poste, effects: EffectBook) -> Arc<dyn RenderEngine> {
     Arc::new(FfmpegEngine {
         config: config.clone(),
         poste,
+        effects,
         cell: OnceCell::new(),
     })
 }
@@ -89,6 +90,8 @@ pub fn engine(config: &Config, poste: Poste) -> Arc<dyn RenderEngine> {
 struct FfmpegEngine {
     config: Config,
     poste: Poste,
+    /// Les effets des extensions actives (SV-510), donnés au moteur.
+    effects: EffectBook,
     cell: OnceCell<Built>,
 }
 
@@ -106,7 +109,7 @@ impl RenderEngine for FfmpegEngine {
         Box::pin(async move {
             let built = self
                 .cell
-                .get_or_try_init(|| build(&self.config, &self.poste))
+                .get_or_try_init(|| build(&self.config, &self.poste, &self.effects))
                 .await?;
             Ok(Arc::clone(&built.queue))
         })
@@ -120,7 +123,7 @@ impl RenderEngine for FfmpegEngine {
         Box::pin(async move {
             let built = self
                 .cell
-                .get_or_try_init(|| build(&self.config, &self.poste))
+                .get_or_try_init(|| build(&self.config, &self.poste, &self.effects))
                 .await?;
             Ok(built.preview.clone())
         })
@@ -129,7 +132,7 @@ impl RenderEngine for FfmpegEngine {
 
 /// Chercher ffmpeg, sonder le poste, démarrer les fils de la file, et
 /// poser l'aperçu sur le même moteur.
-async fn build(config: &Config, poste: &Poste) -> Result<Built, EngineError> {
+async fn build(config: &Config, poste: &Poste, effects: &EffectBook) -> Result<Built, EngineError> {
     let binaries = poste.binaries(config).await.map_err(|error| {
         // Frontière (docs/INGENIERIE.md § 2.4) : l'erreur entière se dit
         // une fois, au journal. Le message de `NotFound` énumère les
@@ -141,7 +144,7 @@ async fn build(config: &Config, poste: &Poste) -> Result<Built, EngineError> {
     let poste = poste.clone();
     let sound = move |binaries: &FfmpegBinaries| poste.encoders(binaries);
     let renderer = FfmpegRenderer::sounding(binaries.clone(), Handle::current(), height, sound);
-    let renderer = Arc::new(renderer.await);
+    let renderer = Arc::new(renderer.await.with_effects(effects.clone()));
     let queue = RenderQueue::new(
         Arc::clone(&renderer) as Arc<dyn Renderer>,
         RENDER_CONCURRENCY,
@@ -204,7 +207,7 @@ mod tests {
     /// ce fichier, et `built()` avant le premier rendu le dit.
     #[test]
     fn building_the_engine_probes_nothing_and_holds_no_queue() {
-        let engine = engine(&Config::default(), Poste::new(None));
+        let engine = engine(&Config::default(), Poste::new(None), EffectBook::new());
         assert!(engine.built().is_none());
     }
 

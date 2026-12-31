@@ -69,6 +69,7 @@ pub use self::policy::{ImportPolicy, ProxyRule};
 mod audio;
 mod beats;
 mod change;
+mod generated;
 mod lookup;
 mod loudness;
 mod policy;

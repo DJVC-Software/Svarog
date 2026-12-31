@@ -16,6 +16,11 @@ use serde::{Deserialize, Serialize};
 
 use super::catalog::Found;
 
+/// Le fichier de la confiance, dans le répertoire de données : la fenêtre
+/// l'écrit, `svarog-mcp extension` y oublie une extension qu'il remplace
+/// ou retire (SV-511).
+pub const TRUST: &str = "extensions.json";
+
 /// Les extensions activées, chacune avec l'empreinte approuvée.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Trust {

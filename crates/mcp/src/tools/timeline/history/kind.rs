@@ -84,7 +84,8 @@ pub(in crate::tools::timeline) const fn name(kind: EditKind) -> &'static str {
         | EditKind::SetMotion
         | EditKind::SetReverse
         | EditKind::SetRamp
-        | EditKind::SetVideoEffects => "set_clip",
+        | EditKind::SetVideoEffects
+        | EditKind::SetExtensionEffects => "set_clip",
         EditKind::Link => "link",
         EditKind::Unlink => "unlink",
         EditKind::AddMarker => "set_marker",

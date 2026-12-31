@@ -175,6 +175,7 @@ const FORMS: [&[EditKind]; 24] = [
         EditKind::SetMotion,
         EditKind::SetReverse,
         EditKind::SetRamp,
+        EditKind::SetExtensionEffects,
     ],
     &[EditKind::Link],
     &[EditKind::Unlink],

@@ -6,7 +6,7 @@ expression: "to_otio(&project(fixtures::multitrack()?), project_dir())?"
   "OTIO_SCHEMA": "Timeline.1",
   "metadata": {
     "svarog": {
-      "schema_version": 2,
+      "schema_version": 3,
       "settings": {
         "frame_rate": "25/1",
         "resolution": [

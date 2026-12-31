@@ -55,6 +55,7 @@ fn lengthen(editor: &mut Editor) -> Result<(), Box<dyn std::error::Error>> {
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     };
     Ok(editor.add_clip(track, clip)?)
 }

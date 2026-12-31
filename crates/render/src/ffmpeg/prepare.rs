@@ -20,6 +20,7 @@ use std::path::{Path, PathBuf};
 
 use crate::compile::{Assets, Mixing, Shot, compile_shot};
 use crate::domain::{Error, GraphOutput, RenderFile, RenderId, RenderJob, Streams};
+use crate::effect_book::EffectBook;
 use crate::fonts::FontIndex;
 use crate::graph::{FilterGraph, Stage};
 
@@ -50,8 +51,12 @@ pub(super) struct Work {
     pub(super) graph: FilterGraph,
 }
 
+/// Les polices du poste et les effets d'extension.
+pub(super) type Shelf<'a> = (&'a FontIndex, &'a EffectBook);
+
 impl Prepared {
-    /// Prépare le rendu `id` de `job`, les polices du poste dans `fonts`.
+    /// Prépare le rendu `id` de `job`, les polices du poste et les effets
+    /// d'extension dans `shelf`.
     ///
     /// # Errors
     ///
@@ -59,10 +64,10 @@ impl Prepared {
     /// la conversion des sous-titres refuse (`subtitles.rs`) ; ce que
     /// [`compile()`] et [`FilterGraph::validate`] refusent de la
     /// timeline.
-    pub(super) fn new(job: &RenderJob, fonts: &FontIndex, id: RenderId) -> Result<Self, Error> {
+    pub(super) fn new(job: &RenderJob, shelf: Shelf<'_>, id: RenderId) -> Result<Self, Error> {
         let dir = WorkDir::new(id)?;
         let sidecar = super::subtitles::sidecar(&job.output)?;
-        let work = compiled(job, fonts, dir.path(), id)?;
+        let work = compiled(job, shelf, dir.path(), id)?;
         Ok(Self { dir, work, sidecar })
     }
 
@@ -98,12 +103,14 @@ impl Prepared {
 
 /// Le graphe de `job` compilé, réduit aux flux qu'il écrit, et son
 /// script écrit dans `dir`.
-fn compiled(job: &RenderJob, fonts: &FontIndex, dir: &Path, id: RenderId) -> Result<Work, Error> {
+fn compiled(job: &RenderJob, shelf: Shelf<'_>, dir: &Path, id: RenderId) -> Result<Work, Error> {
+    let (fonts, effects) = shelf;
     let resolution = job.timeline.settings().resolution();
     let burn_in = super::subtitles::burn_in(job.output.subtitles.as_ref(), resolution, fonts, dir)?;
     let assets = Assets {
         media: &job.media_index,
         fonts,
+        effects,
     };
     let shot = Shot {
         range: job.range,
@@ -234,7 +241,11 @@ mod tests {
             fit: crate::Fit::Exact,
         };
         let job = RenderJob::new(Arc::new(timeline), Arc::new(media), output, None)?;
-        let prepared = Prepared::new(&job, &FontIndex::default(), RenderId(1))?;
+        let prepared = Prepared::new(
+            &job,
+            (&FontIndex::default(), EffectBook::none()),
+            RenderId(1),
+        )?;
         let Work { graph, .. } = prepared.work();
         assert_eq!(
             graph.inputs,

@@ -35,6 +35,7 @@ fn an_origin_is_read_from_the_inputs_and_not_from_the_substitutions() -> TestRes
     let assets = Assets {
         media: &media,
         fonts: &fonts,
+        effects: crate::EffectBook::none(),
     };
     // Le graphe de la fenêtre à 3 s : une entrée, `b.mp4`.
     let graph = compile(&timeline, assets, Some(wanted.single.window), None)?;
@@ -112,6 +113,7 @@ fn the_origin_is_what_the_graph_opened_not_what_the_index_carries() -> TestResul
     let assets = Assets {
         media: presented.index(),
         fonts: &fonts,
+        effects: crate::EffectBook::none(),
     };
     let whole = compile(&timeline, assets, None, None)?;
     assert_eq!(

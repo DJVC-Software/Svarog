@@ -74,6 +74,7 @@ impl Files {
         Assets {
             media: &self.media,
             fonts: &self.fonts,
+            effects: crate::EffectBook::none(),
         }
     }
 }

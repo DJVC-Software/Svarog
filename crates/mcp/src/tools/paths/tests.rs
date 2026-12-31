@@ -26,12 +26,22 @@
 //! jonction hors FFI ; ses arguments sont passés en tableau, jamais
 //! interpolés.
 //!
-//! **Un seul test de ce module dépend du poste**, et la dépendance est
+//! **Le lien pendant, lui, s'éprouve sous ses deux formes**, chacune par
+//! son test : le refus ne tient que si la garde reconnaît un point
+//! d'analyse irrésolu, quel qu'il soit. Le runner Windows de la CI
+//! publique accorde le lien symbolique : le test unique qui affirmait
+//! « jonction » y tombait avant d'avoir rien jugé, et sur un poste sans
+//! le privilège il n'éprouvait que la jonction (SV-517).
+//!
+//! **Deux tests de ce module dépendent du poste**, et la dépendance est
 //! écrite là où elle est :
 //! `criteria::a_unc_path_under_a_declared_root_is_accepted` exige que le
 //! partage administratif `\\localhost\C$` réponde — service SMB actif,
 //! compte disposant du partage, filtrage de jeton UAC distant inactif. Son
 //! jumeau « un chemin UNC hors racine est refusé » ne dépend de rien.
+//! `criteria::a_dangling_symlink_under_a_root_is_refused_and_nothing_is_written_through_it`
+//! exige sous Windows le privilège du lien symbolique (mode développeur ou
+//! élévation) ; ailleurs, il ne dépend de rien.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -120,10 +130,38 @@ impl Ground {
 /// accorde, et **lequel** des deux a été posé.
 #[cfg(windows)]
 pub(in crate::tools) fn link_to(target: &Path, link: &Path) -> Result<Reparse, String> {
-    let symbolic = std::os::windows::fs::symlink_dir(target, link);
-    let Err(privilege) = symbolic else {
+    let Err(privilege) = symlink_to(target, link) else {
         return Ok(Reparse::Symlink);
     };
+    junction_to(target, link)
+        .map(|()| Reparse::Junction)
+        .map_err(|junction| {
+            format!(
+                "ni lien symbolique ({privilege}) ni jonction ({junction}) : le cas « lien vers l'extérieur » n'est pas éprouvé"
+            )
+        })
+}
+
+#[cfg(not(windows))]
+pub(in crate::tools) fn link_to(target: &Path, link: &Path) -> Result<Reparse, String> {
+    symlink_to(target, link).map(|()| Reparse::Symlink)
+}
+
+/// Un vrai lien symbolique de répertoire, de `link` vers `target`, que
+/// `target` existe ou non.
+#[cfg(windows)]
+fn symlink_to(target: &Path, link: &Path) -> Result<(), String> {
+    std::os::windows::fs::symlink_dir(target, link).map_err(|error| error.to_string())
+}
+
+#[cfg(not(windows))]
+fn symlink_to(target: &Path, link: &Path) -> Result<(), String> {
+    std::os::unix::fs::symlink(target, link).map_err(|error| error.to_string())
+}
+
+/// Une jonction NTFS de `link` vers `target`, que `target` existe ou non.
+#[cfg(windows)]
+fn junction_to(target: &Path, link: &Path) -> Result<(), String> {
     let junction = std::process::Command::new("cmd")
         .args(["/C", "mklink", "/J"])
         .arg(link)
@@ -131,17 +169,7 @@ pub(in crate::tools) fn link_to(target: &Path, link: &Path) -> Result<Reparse, S
         .output()
         .map_err(|error| error.to_string())?;
     if junction.status.success() {
-        return Ok(Reparse::Junction);
+        return Ok(());
     }
-    Err(format!(
-        "ni lien symbolique ({privilege}) ni jonction ({}) : le cas « lien vers l'extérieur » n'est pas éprouvé",
-        String::from_utf8_lossy(&junction.stderr).trim()
-    ))
-}
-
-#[cfg(not(windows))]
-pub(in crate::tools) fn link_to(target: &Path, link: &Path) -> Result<Reparse, String> {
-    std::os::unix::fs::symlink(target, link)
-        .map(|()| Reparse::Symlink)
-        .map_err(|error| error.to_string())
+    Err(String::from_utf8_lossy(&junction.stderr).trim().to_owned())
 }

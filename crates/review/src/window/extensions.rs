@@ -24,7 +24,7 @@ use super::grip::Hand;
 use super::library::Catalog;
 use super::screen::{Ask, Parts};
 use super::{Window, library, shelves, tabs};
-use crate::extension::{Bench, Found, Here, Place};
+use crate::extension::{Bench, Found, Here, Offers, Place};
 use svarog_timeline::Timecode;
 
 /// Les extensions du projet, l'onglet qui les montre, et ce qui est tapé
@@ -44,6 +44,7 @@ impl Window {
     /// Les extensions que le binaire a lancées pour le projet de cette
     /// fenêtre.
     pub fn extend(&mut self, bench: Bench) {
+        self.offers = bench.offers.clone();
         self.extensions = Some(Lab::new(bench));
     }
 
@@ -53,6 +54,7 @@ impl Window {
     /// sur stdio, où aucune ne monterait.
     pub fn reload_extensions(&mut self, actives: Vec<Found>) {
         if let Some(lab) = &mut self.extensions {
+            self.offers = Offers::of(&actives);
             lab.bench.reload(actives);
             lab.sheets.clear();
             lab.page = None;

@@ -117,8 +117,23 @@ fn an_active_extension_is_launched_from_its_folder_and_known_by_its_tools() -> T
     );
     let journal = fs::read_to_string(journals.join("serveur.log"))?;
     let root = fs::canonicalize(&dir)?;
-    assert!(journal.contains(&*root.to_string_lossy()), "{journal}");
+    // Comparé dans la forme où le journal l'écrit : la racine y est le
+    // `Debug` d'un chemin, dans une chaîne JSON. Un `\` de Windows y
+    // devient quatre, et le chemin brut ne s'y lit pas (SV-517).
+    let declared = started_roots(&journal).ok_or_else(|| journal.clone())?;
+    assert!(declared.contains(&format!("{root:?}")), "{declared}");
     Ok(())
+}
+
+/// Les racines que la ligne « serveur MCP démarré » de `journal` annonce.
+fn started_roots(journal: &str) -> Option<String> {
+    journal.lines().find_map(|line| {
+        let event = serde_json::from_str::<serde_json::Value>(line).ok()?;
+        let fields = &event["fields"];
+        (fields["message"] == "serveur MCP démarré")
+            .then(|| fields["roots"].as_str().map(str::to_owned))
+            .flatten()
+    })
 }
 
 /// `svarog-mcp`, posé comme l'extension `serveur` dans `dir`, avec pour

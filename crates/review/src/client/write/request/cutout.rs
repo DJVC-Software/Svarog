@@ -16,6 +16,12 @@ pub(super) fn looked(op: &Op) -> JsonObject {
         Op::Picture { clip, effects } => picture(clip, effects),
         Op::Key { clip, key } => self::key(clip, *key),
         Op::Mask { clip, mask } => self::mask(clip, mask.as_deref()),
+        // La liste entière, dans son ordre (SV-510) : `[]` les retire tous.
+        Op::Added(clip, effects) => fields([
+            ("op", text("set_clip")),
+            ("clip_id", text(&clip.0)),
+            ("extension_effects", json!(effects)),
+        ]),
         _ => JsonObject::new(),
     }
 }

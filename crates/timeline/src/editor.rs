@@ -41,6 +41,7 @@ pub use self::batch::BatchRefusal;
 use self::history::History;
 pub use self::ramp::SpeedRamp;
 
+mod added;
 mod annotations;
 mod batch;
 mod clips;

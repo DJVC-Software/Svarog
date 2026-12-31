@@ -155,6 +155,7 @@ mod tests {
         let assets = Assets {
             media: &media,
             fonts: &fonts,
+            effects: crate::EffectBook::none(),
         };
         let window = Some(wanted.single.window);
         let mut graph = compile(&timeline, assets, window, None)?;

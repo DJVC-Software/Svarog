@@ -32,6 +32,7 @@ pub(super) fn seconds_at(ids: &mut IdGen, at: i64, seconds: i64) -> Result<Clip,
         video_effects: crate::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     })
 }
 

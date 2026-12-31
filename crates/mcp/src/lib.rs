@@ -34,6 +34,7 @@
 pub mod error;
 pub mod generate;
 mod notify;
+pub mod recipes;
 pub mod render;
 mod resources;
 pub mod roots;
@@ -47,6 +48,7 @@ mod tools;
 
 pub use error::{ToolError, ToolFailure, tool_error};
 pub use generate::{GenerateError, Generated, Generating, Generator, SoundKind, SoundRequest};
+pub use recipes::{Generators, Job, Offer, Progress, Running};
 pub use render::{EngineError, Preview, RenderEngine, Unavailable};
 pub use roots::{Roots, RootsError};
 pub use schema::SchemaError;

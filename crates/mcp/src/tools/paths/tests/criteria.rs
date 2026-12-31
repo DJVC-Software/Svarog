@@ -82,41 +82,66 @@ fn a_link_that_leaves_the_roots_is_refused() -> TestResult {
     Ok(())
 }
 
-/// Un lien **pendant** : la cible n'existe pas encore, et le poste le crée
-/// sans privilège (`mklink /J`).
+/// Un lien symbolique **pendant** : la cible n'existe pas encore.
+///
+/// La forme que Linux et macOS posent, et que Windows pose dès que le
+/// privilège du lien symbolique est accordé — c'est le cas du runner de
+/// la CI publique (SV-517). Sans ce privilège, sous Windows, le test le
+/// dit et tombe : il n'a rien éprouvé.
+#[test]
+fn a_dangling_symlink_under_a_root_is_refused_and_nothing_is_written_through_it() -> TestResult {
+    let ground = Ground::new()?;
+    let (pendante, cible) = dangling(&ground);
+    symlink_to(&cible, &pendante).map_err(|error| {
+        format!(
+            "condition de poste, non défaut de la garde : lien symbolique non créé ({error}). \
+             Le cas « lien symbolique pendant » n'est pas éprouvé."
+        )
+    })?;
+    refused_through(&ground, &pendante, &cible)
+}
+
+/// Une jonction NTFS **pendante**, que Windows crée sans privilège
+/// (`mklink /J`) : la forme qu'un poste sans mode développeur pose.
+#[cfg(windows)]
+#[test]
+fn a_dangling_junction_under_a_root_is_refused_and_nothing_is_written_through_it() -> TestResult {
+    let ground = Ground::new()?;
+    let (pendante, cible) = dangling(&ground);
+    junction_to(&cible, &pendante)?;
+    refused_through(&ground, &pendante, &cible)
+}
+
+/// Le lien à poser sous la racine, et sa cible, absente, hors d'elle.
+fn dangling(ground: &Ground) -> (PathBuf, PathBuf) {
+    (
+        ground.racine.join("pendante"),
+        ground.dehors.join("pas-encore"),
+    )
+}
+
+/// Le lien `pendante` vers `cible`, absente, refusé, puis refusé encore
+/// une fois la cible née, sans que rien ne s'y écrive.
 ///
 /// C'est le cas que la remontée d'ancêtres confondait avec un nom neuf :
 /// mesuré, `fs::canonicalize` d'une jonction pendante rend `os error 2`,
-/// exactement comme un nom qui n'existe pas. Empiler son nom rendait un
-/// chemin sous la racine, et l'écriture partait dehors dès la cible créée
-/// — mesuré aussi. La garde demande donc `fs::symlink_metadata` avant
-/// d'empiler.
-///
-/// La seconde moitié est l'épreuve : la cible est créée, et **rien** n'y
-/// apparaît.
-#[cfg(windows)]
-#[test]
-fn a_dangling_link_under_a_root_is_refused_and_nothing_is_written_through_it() -> TestResult {
-    let ground = Ground::new()?;
-    let pendante = ground.racine.join("pendante");
-    let cible = ground.dehors.join("pas-encore");
-    let posé = link_to(&cible, &pendante);
-    // Le privilège du lien symbolique manque sur ce poste ; la jonction,
-    // elle, se crée vers une cible absente. Si ni l'une ni l'autre ne se
-    // pose, le cas n'est pas éprouvé et le test le dit.
-    assert_eq!(posé, Ok(Reparse::Junction), "{posé:?}");
+/// exactement comme un nom qui n'existe pas, et un lien symbolique pendant
+/// rend `NotFound` sous Unix. Empiler son nom rendait un chemin sous la
+/// racine, et l'écriture partait dehors dès la cible créée — mesuré
+/// aussi. La garde demande donc `fs::symlink_metadata` avant d'empiler.
+fn refused_through(ground: &Ground, pendante: &Path, cible: &Path) -> TestResult {
     // L'oracle : le point d'analyse existe, et ne se résout pas.
-    assert!(fs::symlink_metadata(&pendante)?.file_type().is_symlink());
-    assert!(fs::canonicalize(&pendante).is_err());
+    assert!(fs::symlink_metadata(pendante)?.file_type().is_symlink());
+    assert!(fs::canonicalize(pendante).is_err());
 
     let sortie = pendante.join("sortie.mp4");
     assert_eq!(ground.refusal(&sortie)?.code, "path_outside_roots");
-    assert_eq!(ground.refusal(&pendante)?.code, "path_outside_roots");
+    assert_eq!(ground.refusal(pendante)?.code, "path_outside_roots");
 
     // La cible naît : l'écriture serait partie dehors si la garde avait
     // accepté.
-    fs::create_dir_all(&cible)?;
-    assert!(fs::canonicalize(&pendante).is_ok());
+    fs::create_dir_all(cible)?;
+    assert!(fs::canonicalize(pendante).is_ok());
     assert_eq!(ground.refusal(&sortie)?.code, "path_outside_roots");
     assert!(!cible.join("sortie.mp4").exists());
     Ok(())

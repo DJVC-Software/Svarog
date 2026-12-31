@@ -84,6 +84,9 @@ pub enum EditKind {
     /// [`Editor::set_video_effects`](super::Editor::set_video_effects)
     /// (SV-446).
     SetVideoEffects,
+    /// [`Editor::set_extension_effects`](super::Editor::set_extension_effects)
+    /// (SV-510).
+    SetExtensionEffects,
     /// [`Editor::insert`](super::Editor::insert).
     Insert,
     /// [`Editor::overwrite`](super::Editor::overwrite).

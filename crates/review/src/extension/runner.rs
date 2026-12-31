@@ -97,7 +97,14 @@ pub(crate) async fn run(
     bounds: Bounds,
 ) {
     loop {
-        let next = match open(&mut start, board.clone(), bounds).await {
+        // Une extension qui ne répond pas encore meurt aussi quand la
+        // fenêtre la lâche (SV-511) : sans cela, désinstaller ou
+        // Recharger la laisseraient vivre jusqu'au bout de `bounds.start`.
+        let opened = tokio::select! {
+            opened = open(&mut start, board.clone(), bounds) => opened,
+            () = gone(&mut orders) => return,
+        };
+        let next = match opened {
             Ok(session) => serve(session, &mut orders, &board, bounds).await,
             Err(reason) => {
                 board.write(|report| report.status = Status::Failed(reason));
@@ -113,6 +120,13 @@ pub(crate) async fn run(
             return;
         }
     }
+}
+
+/// Rend la main quand la fenêtre est partie. Ce qu'elle demande avant
+/// que l'extension soit prête se perd : elle n'appelle aucun outil
+/// qu'elle n'a pas encore montré.
+async fn gone(orders: &mut UnboundedReceiver<Order>) {
+    while orders.recv().await.is_some() {}
 }
 
 /// Vrai quand la fenêtre demande une relance ; faux si elle est partie.

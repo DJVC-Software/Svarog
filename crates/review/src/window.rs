@@ -206,6 +206,8 @@ pub struct Window {
     album: Album,
     /// Les extensions du projet et leur onglet (SV-407, SV-408).
     extensions: Option<extensions::Lab>,
+    /// Les effets que ces extensions offrent aux clips (SV-510).
+    offers: crate::extension::Offers,
     /// Le dossier des affiches et le projet dont la fermeture y laisse la
     /// sienne (SV-415).
     poster: Option<(PathBuf, ProjectPath)>,
@@ -259,6 +261,7 @@ impl Window {
             laying: None,
             album: Album::new(None),
             extensions: None,
+            offers: crate::extension::Offers::default(),
             poster: None,
             menus: commands::Menus::default(),
             letters: lettering::Letters::default(),

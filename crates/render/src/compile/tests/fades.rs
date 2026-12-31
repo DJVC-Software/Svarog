@@ -108,6 +108,7 @@ fn voice_cut_with_a_fade() -> Result<(Timeline, [MediaId; 2]), Box<dyn StdError>
             video_effects: svarog_timeline::VideoEffects::NEUTRAL,
             reverse: false,
             freeze: false,
+            extension_effects: Vec::new(),
         };
         medias.push(voice.media);
         timeline.add_clip(track, voice)?;

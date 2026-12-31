@@ -64,6 +64,7 @@ fn clip(
         video_effects: crate::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     })
 }
 

@@ -137,7 +137,7 @@ impl ProjectService {
 ///
 /// Les deux champs de la session s'empruntent séparément : la sauvegarde
 /// automatique s'écrit pendant qu'elle lit les pièces du projet.
-fn record(session: &mut Session, media: &MediaIndex) -> Result<(), Error> {
+pub(super) fn record(session: &mut Session, media: &MediaIndex) -> Result<(), Error> {
     session
         .autosave
         .record(session.project.parts(media), Instant::now())

@@ -16,6 +16,7 @@
 //! montré** ([`Sheets`]) : gardés, ils montreraient au prochain choix une
 //! scène ancienne, tant qu'un appel en vol empêche de les relire.
 
+mod added;
 mod caption;
 mod clip;
 mod color;
@@ -48,6 +49,7 @@ use svarog_timeline::{TimeRange, Timecode};
 
 use super::{Ask, style};
 use crate::domain::{Block, Followed, Hushed, ItemId, Lane, Row, Said, Scene, Subtitles, TrackId};
+use crate::extension::Offers;
 
 #[cfg(test)]
 pub(super) use subject::{FILE, FOLLOW};
@@ -110,6 +112,8 @@ pub(super) struct Inspected<'a> {
     pub(super) followed: Option<&'a Followed>,
     /// Ce que le dernier appel laisse à dire.
     pub(super) said: Option<&'a Said>,
+    /// Les effets que les extensions actives offrent (SV-510).
+    pub(super) offers: &'a Offers,
 }
 
 /// L'inspecteur de ce que `inspected` a choisi, ses champs tenus par
@@ -144,18 +148,24 @@ pub(super) fn show(ui: &mut Ui, inspected: &Inspected<'_>, sheets: &mut Sheets) 
         return None;
     };
     sheets.clip = kept.clip;
-    let clip = Clip {
-        scene,
+    let clip = clip_of(inspected, lane, block);
+    clip::show(ui, &clip, &mut sheets.clip, &mut sheets.tracker)
+}
+
+/// Le clip `block` de la piste `lane`, tel que l'inspecteur le montre.
+fn clip_of<'a>(inspected: &Inspected<'a>, lane: &'a Lane, block: &'a Block) -> Clip<'a> {
+    Clip {
+        scene: inspected.scene,
         lane,
         block,
-        free,
+        free: inspected.free,
         playhead: inspected.playhead,
         subtitles: inspected.subtitles,
         hushed: inspected.hushed,
         followed: inspected.followed,
         said: inspected.said,
-    };
-    clip::show(ui, &clip, &mut sheets.clip, &mut sheets.tracker)
+        offers: inspected.offers,
+    }
 }
 
 /// L'inspecteur sans rien de choisi : ce qu'il montrerait, et comment.

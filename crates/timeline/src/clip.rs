@@ -17,6 +17,7 @@ use crate::timecode::Timecode;
 use crate::volume::Volume;
 
 mod effects;
+mod extension_effects;
 mod fade;
 mod grade;
 mod keying;
@@ -29,6 +30,7 @@ mod transform;
 mod video_effects;
 
 pub use self::effects::{Band, ClipEffects, Strength};
+pub use self::extension_effects::{EffectToken, EffectValue, ExtensionEffect, TokenError};
 pub use self::grade::ColorGrade;
 pub(crate) use self::look::Look;
 pub use self::motion::{Motion, Pulse, Punch, Shake};
@@ -145,6 +147,10 @@ pub struct Clip {
     /// non figé, il ne s'écrit pas.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub freeze: bool,
+    /// Les effets qu'apportent des extensions (SV-510), dans l'ordre où
+    /// ils s'appliquent ; aucun, la liste ne s'écrit pas.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extension_effects: Vec<ExtensionEffect>,
 }
 
 impl Clip {
@@ -185,6 +191,7 @@ impl Clip {
             video_effects: VideoEffects::NEUTRAL,
             reverse: false,
             freeze: false,
+            extension_effects: Vec::new(),
         })
     }
 

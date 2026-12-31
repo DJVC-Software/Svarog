@@ -18,7 +18,7 @@ use crate::migrations::{self, Migration};
 fn read_refuses_a_newer_schema_before_calling_any_migration() -> TestResult {
     let poisoned: [&dyn Migration; 1] = [&Poison];
     let json = reference()?.to_json()?;
-    let newer = json.replacen("\"schema_version\": 2,", "\"schema_version\": 999,", 1);
+    let newer = json.replacen("\"schema_version\": 3,", "\"schema_version\": 999,", 1);
     assert_ne!(newer, json);
     let error = read::<Project>(&newer, &poisoned).err().ok_or("accepté")?;
     assert!(
@@ -26,7 +26,7 @@ fn read_refuses_a_newer_schema_before_calling_any_migration() -> TestResult {
             error,
             Error::SchemaTooNew {
                 found: 999,
-                supported: 2
+                supported: 3
             }
         ),
         "{error:?}"

@@ -56,11 +56,11 @@ fn there_is_one_fixture_per_schema_from_the_first_to_the_current() -> TestResult
 fn every_fixture_reads_migrates_to_the_current_schema_and_its_timeline_is_valid() -> TestResult {
     for (version, text) in fixtures()? {
         let project = Project::from_json(&text).map_err(|error| format!("v{version} : {error}"))?;
-        assert_eq!(project.schema_version(), 2, "v{version}");
+        assert_eq!(project.schema_version(), 3, "v{version}");
         let violations = project.timeline.validate();
         assert!(violations.is_empty(), "v{version} : {violations:?}");
         let written = project.to_json()?;
-        let head = "{\n  \"schema_version\": 2,\n";
+        let head = "{\n  \"schema_version\": 3,\n";
         assert!(written.starts_with(head), "v{version} : {written}");
         Project::from_json(&written).map_err(|error| format!("v{version} réécrite : {error}"))?;
     }
@@ -74,7 +74,7 @@ fn every_fixture_reads_migrates_to_the_current_schema_and_its_timeline_is_valid(
 fn a_schema_1_fixture_arrives_with_an_empty_subtitle_index() -> TestResult {
     let text = fixtures()?.remove(&1).ok_or("pas de fixture v1")?;
     let project = Project::from_json(&text)?;
-    assert_eq!(project.schema_version(), 2);
+    assert_eq!(project.schema_version(), 3);
     assert!(project.subtitles.is_empty());
     Ok(())
 }
@@ -91,7 +91,7 @@ fn an_off_frame_bound_of_schema_1_crosses_the_migration_untouched() -> TestResul
     let forged = text.replacen("\"position\": \"2/1\"", "\"position\": \"41/20\"", 1);
     assert_ne!(forged, text);
     let project = Project::from_json(&forged)?;
-    assert_eq!(project.schema_version(), 2);
+    assert_eq!(project.schema_version(), 3);
     assert!(project.to_json()?.contains("\"position\": \"41/20\""));
     let violations = project.timeline.validate();
     let messages: Vec<String> = violations.iter().map(ToString::to_string).collect();

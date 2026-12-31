@@ -10,7 +10,7 @@ use egui::{Key, Pos2, Vec2, vec2};
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
 
-use super::mouse::{accepts, press, quiet, rect, release};
+use super::mouse::{accepts, idle, press, quiet, rect, release};
 use super::titles::{choose, layer_edits, titled};
 use super::{Shown, TestResult};
 use crate::client::tests::bench::outcome;
@@ -105,9 +105,10 @@ fn dragging_the_block_sends_one_update_of_its_position_and_size() -> TestResult 
 #[test]
 fn a_block_dropped_next_to_the_middle_snaps_back_and_sends_nothing() -> TestResult {
     let mut shown = chosen()?;
+    idle(&mut shown)?;
     let center = rect(&shown, BODY)?.center();
     drag(&mut shown, center, vec2(3.0, -2.0));
-    assert!(quiet(&shown));
+    assert!(quiet(&shown), "{:?}", shown.stub.record().requests);
     assert!(layer_edits(&shown).is_empty());
     Ok(())
 }

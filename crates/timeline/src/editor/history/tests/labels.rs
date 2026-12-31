@@ -217,6 +217,7 @@ impl Stage {
             }
             EditKind::SetReverse => editor.set_reverse(sound, true)?,
             EditKind::SetVideoEffects => editor.set_video_effects(sound, looked())?,
+            EditKind::SetExtensionEffects => editor.set_extension_effects(sound, added())?,
             EditKind::SetRamp => editor.ramp(middle, crate::SpeedRamp::Rising).map(drop)?,
             EditKind::Insert => insert(editor, video)?,
             EditKind::Overwrite => overwrite(editor, video)?,
@@ -305,6 +306,16 @@ fn look(editor: &mut Editor, kind: EditKind, sound: ClipId) -> TestResult {
 }
 
 /// Des effets d'image qui ne sont pas neutres : une LUT.
+fn added() -> Vec<crate::ExtensionEffect> {
+    let token = |text| crate::EffectToken::new(text).unwrap_or_else(|_| unreachable!());
+    vec![crate::ExtensionEffect {
+        extension: token("retro"),
+        effect: token("grain"),
+        enabled: true,
+        values: std::collections::BTreeMap::new(),
+    }]
+}
+
 fn looked() -> crate::VideoEffects {
     crate::VideoEffects {
         lut: Some(crate::Lut::full("look.cube".to_owned())),

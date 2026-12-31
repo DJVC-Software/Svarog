@@ -29,12 +29,15 @@ use svarog_timeline::{IdGen, MediaId};
 use crate::domain::MediaFingerprint;
 use crate::domain::{Error, MediaInfo};
 use crate::fingerprint::fingerprint;
+use crate::generated::Generated;
 use crate::port::Prober;
 use crate::sequence;
 
+pub use self::generated_entry::Produced;
 pub use self::proxy_view::ProxyView;
 pub(crate) use self::sequence_entry::count;
 
+mod generated_entry;
 mod lookup;
 mod presented;
 mod proxy_view;
@@ -69,6 +72,15 @@ pub struct MediaIndex {
     /// l'index vrai, et un index relu n'a rien présenté.
     #[serde(skip)]
     presented: bool,
+    /// Les médias générés (SV-512, ADR 0021) : la recette de chacun, sous
+    /// son identifiant, qu'il ait déjà une entrée ou pas encore.
+    ///
+    /// Tu quand il est vide : l'index s'écrit aussi hors du fichier de
+    /// projet (le cache de la fenêtre, les épreuves), où une table vide ne
+    /// dirait rien. Le fichier de projet, lui, la porte à partir du
+    /// schéma 3, que sa migration pose (`project/migrations/generated.rs`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    generated: BTreeMap<MediaId, Generated>,
 }
 
 /// Ce que l'index sait d'un média.
@@ -205,7 +217,9 @@ impl MediaIndex {
     ///
     /// [`Error::UnknownMedia`] si l'index ne connaît pas `id`.
     pub fn remove(&mut self, id: MediaId) -> Result<MediaEntry, Error> {
-        self.entries.remove(&id).ok_or(Error::UnknownMedia { id })
+        let entry = self.entries.remove(&id).ok_or(Error::UnknownMedia { id })?;
+        self.generated.remove(&id);
+        Ok(entry)
     }
 }
 

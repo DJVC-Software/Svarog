@@ -1,8 +1,8 @@
 # Écrire une extension Svarog
 
 Une extension ajoute des outils à la page Montage de la fenêtre Svarog, un
-onglet ou une carte fait de blocs, ou un connecteur de publication à
-Diffusion. C'est
+onglet ou une carte fait de blocs, un connecteur de publication à
+Diffusion, ou des effets vidéo et audio pour les clips. C'est
 un programme que vous installez, qui parle [MCP](https://modelcontextprotocol.io)
 sur son entrée et sa sortie standard. La décision et ses raisons sont dans
 l'[ADR 0019](../adr/0019-extensions.md).
@@ -18,6 +18,8 @@ l'[ADR 0019](../adr/0019-extensions.md).
 | [`outils.md`](outils.md) | ce que la fenêtre fait des outils : formulaire, objet `svarog`, réponses, bornes |
 | [`blocs.md`](blocs.md) | un onglet ou une carte fait de blocs, et l'exemple Plans |
 | [`connecteur.md`](connecteur.md) | un connecteur de publication pour Diffusion, et l'exemple Carnet |
+| [`effets.md`](effets.md) | des effets vidéo et audio pour les clips, décrits en données, et l'exemple Rétro |
+| [`generateurs.md`](generateurs.md) | des médias générés par une recette réglable, et l'exemple Graphes |
 
 ## 1. Créer le squelette
 
@@ -67,7 +69,9 @@ réponse.
 1. Ouvrez **Réglages › Extensions** : l'extension y est listée avec sa
    commande exacte, un argument par bloc. Un manifeste faux y est montré
    refusé, avec sa raison.
-2. Cochez-la. L'activation est retenue avec l'empreinte SHA-256
+2. Cochez-la : Réglages montre ce qu'elle apporte, sa commande, sa
+   provenance et qu'elle tournera avec vos droits ; **Activer** confirme
+   (SV-511). L'activation est retenue avec l'empreinte SHA-256
    d'`extension.toml` : si le manifeste change, l'extension redevient
    inactive jusqu'à ce que vous la cochiez de nouveau.
 3. Ouvrez un projet. La fenêtre lance chaque extension activée, et l'onglet
@@ -98,7 +102,61 @@ Les traces de l'extension (sa sortie d'erreur) sont gardées dans le cache de
 Svarog, `extensions/<nom>.log`, vidé à chaque lancement. Écrivez-y, **jamais
 sur la sortie standard**, qui porte MCP.
 
-## 5. Monter sur le projet
+## 5. Installer, mettre à jour, retirer
+
+Une extension écrite par un autre s'installe sans copier de dossier à la
+main, dans **Réglages › Extensions** ou en ligne de commande (SV-511).
+
+| Source | Réglages | Ligne de commande |
+|---|---|---|
+| un dossier | le champ, ou `Parcourir…` | `svarog-mcp extension install ~/src/miniatures` |
+| une archive `.zip`, `.tar.gz` ou `.tgz` | le champ, ou `Archive…` | `svarog-mcp extension install miniatures.zip` |
+| un dépôt Git | l'adresse dans le champ | `svarog-mcp extension install https://exemple.org/miniatures.git` |
+| un exemple livré | la galerie « Exemples », un clic | — |
+
+- Seules les adresses `https://` et `git@` sont admises ; `file://`,
+  `ext::` et les autres sont refusées. Le dépôt est cloné par
+  `git clone --depth 1`, sans ses sous-modules, sans question de mot de
+  passe.
+- Le manifeste est jugé **avant** que rien n'entre dans le dossier des
+  extensions, comme Réglages le jugera. Une archive peut porter son
+  extension à la racine ou dans un seul dossier de tête. Une entrée qui
+  sortirait de son dossier (`..`, chemin absolu), un lien symbolique ou dur,
+  ou plus de 256 Mio ou 20 000 fichiers une fois extraits font refuser
+  l'archive entière. Un dossier copié ne reprend pas son `.git` ; un lien y
+  est refusé de même.
+- **Un nom déjà installé n'est jamais remplacé sans le dire** : Réglages
+  demande « La remplacer ? », la ligne de commande exige `--replace`.
+- **Une extension installée arrive désactivée**, même si elle en remplace
+  une qui était activée. Cocher sa case montre d'abord ce qu'elle apporte,
+  sa commande exacte, sa provenance et qu'elle tournera avec vos droits ;
+  elle ne s'active que par **Activer**.
+- **Mettre à jour** avance une extension clonée par `git pull --ff-only`,
+  et réinstalle les autres depuis leur source enregistrée (le dossier,
+  l'archive ou l'exemple). Si son manifeste a changé, elle redevient
+  inactive jusqu'à ce que vous la cochiez de nouveau ; sinon, Recharger
+  relance son nouveau code. Une extension posée à la main n'a pas de source
+  enregistrée : réinstallez-la.
+- **Désinstaller…** demande confirmation, puis arrête le processus de
+  l'extension s'il tourne, et efface son dossier.
+
+```sh
+svarog-mcp extension list                     # nom, version, état, provenance
+svarog-mcp extension update miniatures
+svarog-mcp extension remove miniatures        # demande ; --yes pour ne pas demander
+```
+
+La ligne de commande rend 0 quand c'est fait, 2 pour une ligne à corriger
+(adresse refusée, source introuvable, nom inconnu, argument manquant), et 1
+pour le reste (manifeste refusé, nom pris sans `--replace`, git en échec,
+retrait refusé). Elle ne lance ni n'arrête aucune extension : une fenêtre
+qui tient une extension retirée en ligne de commande l'arrête à
+Recharger, ou en fermant son projet.
+
+La provenance est gardée dans `.svarog-origin.json`, à côté du manifeste
+(voir [`manifeste.md`](manifeste.md)).
+
+## 6. Monter sur le projet
 
 Une extension ne touche jamais le fichier du projet : elle se connecte au
 serveur de Svarog nommé par `svarog.server`, en MCP sur HTTP, avec l'en-tête
@@ -117,6 +175,8 @@ pip install --user "mcp>=2"
 cp -r examples/extensions/marqueur ~/.local/share/svarog/extensions/
 ```
 
+(ou, sans le dépôt : la galerie « Exemples » de Réglages › Extensions.)
+
 L'essentiel du code :
 
 ```python
@@ -132,12 +192,13 @@ async def place_marker(label: str = "Repère", svarog: dict | None = None) -> st
 server.run("stdio")
 ```
 
-Deux autres exemples complets montrent le reste :
+Trois autres exemples complets montrent le reste :
 
 | Exemple | Ce qu'il fournit | Guide |
 |---|---|---|
 | [`examples/extensions/plans`](../../examples/extensions/plans) | un onglet fait de blocs : la durée des plans, un bouton qui marque les plans longs | [`blocs.md`](blocs.md) |
 | [`examples/extensions/carnet`](../../examples/extensions/carnet) | un connecteur de publication pour Diffusion | [`connecteur.md`](connecteur.md) |
+| [`examples/extensions/retro`](../../examples/extensions/retro) | des effets pour les clips : grain, vignette, voile coloré, écho ; aucun code | [`effets.md`](effets.md) |
 
 Une extension peut être écrite dans n'importe quel langage qui sait parler
 JSON-RPC sur stdio ; un SDK MCP vous épargne la poignée de main et les

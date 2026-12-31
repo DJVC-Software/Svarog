@@ -1,5 +1,5 @@
 //! Écrit sur la sortie standard le schéma JSON du fichier de projet, tel
-//! que `docs/schema/svarog-v2.json` le publie :
+//! que `docs/schema/svarog-v3.json` le publie :
 //! `cargo run -p svarog-project --features schema --example schema`.
 
 use std::error::Error as StdError;

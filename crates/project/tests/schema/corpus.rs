@@ -9,7 +9,7 @@
 //! [`Project::from_json`], qui rejoue les invariants, avant d'être réécrit —
 //! rien n'entre dans le corpus sans juge.
 //!
-//! `reference` est la fixture du dépôt, `tests/fixtures/v2.svarog`, relue et
+//! `reference` est la fixture du dépôt, `tests/fixtures/v3.svarog`, relue et
 //! réécrite : si elle ne revient pas à l'octet, le corpus ne décrit pas ce
 //! dépôt, et l'épreuve le dit avant de juger quoi que ce soit.
 
@@ -23,7 +23,7 @@ use svarog_timeline::{Timeline, fixtures};
 type R<T> = Result<T, Box<dyn StdError>>;
 
 /// La fixture de référence du dépôt, telle qu'elle est commitée.
-pub const REFERENCE: &str = include_str!("../fixtures/v2.svarog");
+pub const REFERENCE: &str = include_str!("../fixtures/v3.svarog");
 
 /// Dates fixes : un corpus ne doit pas changer d'un jour à l'autre.
 fn meta(name: &str) -> ProjectMeta {
@@ -219,12 +219,7 @@ fn mixed(tracks: &mut [Value]) -> R<()> {
     clip.insert("transform".to_owned(), keyed_transform());
     let color = json!({"gamma": 120, "temperature": 5000});
     clip.insert("color".to_owned(), color);
-    let motion = json!({
-        "punch": [{"at": "1/2", "strength": 14}],
-        "shake": [{"at": "1/1", "duration": "1/2", "strength": 40}],
-        "pulse": {"strength": 4, "at": ["0/1", "2/1"]}
-    });
-    clip.insert("motion".to_owned(), motion);
+    clip.insert("motion".to_owned(), moving());
     let looked = json!({
         "blur": {"keys": [{"at": "0/1", "value": 0}, {"at": "1/1", "value": 40}]},
         "grain": 20,
@@ -234,7 +229,28 @@ fn mixed(tracks: &mut [Value]) -> R<()> {
             {"at": "1/1", "value": 70}]}, "width": 40, "feather": 20, "invert": true}
     });
     clip.insert("video_effects".to_owned(), looked);
+    clip.insert("extension_effects".to_owned(), extended());
     Ok(())
+}
+
+/// Des mouvements de caméra (SV-431) : un punch, une secousse, un pouls.
+fn moving() -> Value {
+    json!({
+        "punch": [{"at": "1/2", "strength": 14}],
+        "shake": [{"at": "1/1", "duration": "1/2", "strength": 40}],
+        "pulse": {"strength": 4, "at": ["0/1", "2/1"]}
+    })
+}
+
+/// Deux effets d'extension (SV-510), chaque nature de valeur portée :
+/// un entier, un booléen, une couleur, un choix ; le second éteint.
+fn extended() -> Value {
+    json!([
+        {"extension": "retro", "effect": "grain",
+         "values": {"amount": 40, "texture": "heavy"}},
+        {"extension": "retro", "effect": "veil", "enabled": false,
+         "values": {"tint": "#704214", "inverse": true}}
+    ])
 }
 
 /// Le projet garni : tout ce que le fichier peut porter, en un seul fichier.
@@ -283,7 +299,7 @@ fn styled() -> R<String> {
                "exit": {"kind": "slide_up", "duration": "1/2"}}),
     );
     let text = serde_json::to_string(&json!({
-        "schema_version": 2,
+        "schema_version": 3,
         "metadata": {"name": "Habillé", "created_at": 1_700_000_000u64,
                      "modified_at": 1_700_000_000u64, "app_version": "0.0.0"},
         "timeline": timeline,

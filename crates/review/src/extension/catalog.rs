@@ -46,7 +46,11 @@ pub fn scan(root: &Path) -> Vec<Found> {
     };
     let mut found: Vec<Found> = entries
         .filter_map(Result::ok)
-        .filter(|entry| entry.path().is_dir())
+        // Un dossier caché n'est pas une extension : c'est là qu'une
+        // installation se prépare (SV-511).
+        .filter(|entry| {
+            entry.path().is_dir() && !entry.file_name().to_string_lossy().starts_with('.')
+        })
         .map(|entry| read(&entry.path(), &entry.file_name().to_string_lossy()))
         .collect();
     found.sort_by(|a, b| a.folder.cmp(&b.folder));
@@ -54,7 +58,7 @@ pub fn scan(root: &Path) -> Vec<Found> {
 }
 
 /// L'extension du dossier `dir`, nommé `folder`.
-fn read(dir: &Path, folder: &str) -> Found {
+pub(crate) fn read(dir: &Path, folder: &str) -> Found {
     let (digest, manifest) = match bytes(&dir.join(MANIFEST)) {
         Ok(bytes) => (digest(&bytes), judge(&bytes, folder)),
         Err(reason) => (String::new(), Err(ManifestError::Syntax(reason))),
@@ -68,7 +72,7 @@ fn read(dir: &Path, folder: &str) -> Found {
 }
 
 /// Les octets du manifeste, bornés ; ou pourquoi ils ne se lisent pas.
-fn bytes(path: &Path) -> Result<Vec<u8>, String> {
+pub(crate) fn bytes(path: &Path) -> Result<Vec<u8>, String> {
     let file = fs::File::open(path).map_err(|_| format!("{MANIFEST} absent ou illisible"))?;
     let mut bytes = Vec::new();
     file.take(MANIFEST_MAX + 1)

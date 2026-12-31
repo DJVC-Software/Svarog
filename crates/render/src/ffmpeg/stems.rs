@@ -53,6 +53,7 @@ impl Bench<'_> {
         let assets = Assets {
             media: &self.job.media_index,
             fonts: self.fonts,
+            effects: self.effects,
         };
         let shot = Shot {
             range: self.job.range,

@@ -11,8 +11,9 @@
 use std::error::Error as StdError;
 use std::num::NonZeroU32;
 
+use svarog_media::generated::{Output, Recipe};
 use svarog_speech::{Glossary, GlossaryEntry, LanguageTag};
-use svarog_timeline::{MediaId, fixtures};
+use svarog_timeline::{FrameRate, MediaId, Timecode, fixtures};
 
 use crate::domain::{ProjectMeta, ProjectSettings};
 use crate::subtitles::{SubtitleMode, SubtitleStyle, SubtitleTrack};
@@ -38,7 +39,7 @@ const MINIMAL: &str = concat!(
     r#""timeline":{"ids":{"next":0},"links":[],"regions":[],"markers":[],"tracks":[],"#,
     r#""settings":{"time_base":48000,"frame_rate":"25/1","resolution":[1920,1080]}},"#,
     r#""metadata":{"name":"Vide","created_at":0,"modified_at":0,"app_version":"0.0.0"},"#,
-    r#""schema_version":2}"#
+    r#""schema_version":3}"#
 );
 
 /// Le même fichier au schéma 1 : sans `subtitles`, la clé que la
@@ -107,7 +108,31 @@ fn reference() -> Result<Project, Box<dyn StdError>> {
             },
         },
     );
+    project.media.pose(project.timeline.ids_mut(), curve()?)?;
     Ok(project)
+}
+
+/// La recette d'une courbe animée, jamais générée : ce que le schéma 3
+/// porte de plus (SV-512).
+fn curve() -> Result<Recipe, Box<dyn StdError>> {
+    let values = [
+        ("color", serde_json::json!("#e4572eff")),
+        ("points", serde_json::json!(12)),
+        ("heading", serde_json::json!("Loyers")),
+    ];
+    Ok(Recipe {
+        extension: "graphes".to_owned(),
+        generator: "courbe".to_owned(),
+        output: Output::VideoAlpha,
+        values: values
+            .into_iter()
+            .map(|(name, value)| (name.to_owned(), value))
+            .collect(),
+        duration: Timecode::new(6, 1)?,
+        frame_rate: FrameRate::FPS_30,
+        width: 1920,
+        height: 1080,
+    })
 }
 
 /// Message de refus du texte, ou « accepté » s'il passe.
@@ -131,7 +156,7 @@ fn the_reference_project_json_is_the_snapshot() -> TestResult {
 #[test]
 fn to_json_puts_schema_version_first_sorts_the_rest_and_ends_with_one_newline() -> TestResult {
     let json = reference()?.to_json()?;
-    let head = "{\n  \"schema_version\": 2,\n  \"glossary\": {\n    \"entries\": [\n";
+    let head = "{\n  \"schema_version\": 3,\n  \"glossary\": {\n    \"entries\": [\n";
     assert!(json.starts_with(head), "{json}");
     assert!(json.ends_with("\n}\n") && !json.ends_with("\n\n"), "{json}");
     assert!(!json.contains('\r'), "LF seul, quel que soit l'OS");
@@ -175,7 +200,7 @@ fn from_json_reads_back_what_to_json_wrote() -> TestResult {
 #[test]
 fn from_json_reads_a_minimal_hand_written_file_in_any_key_order() -> TestResult {
     let project = Project::from_json(MINIMAL)?;
-    assert_eq!(project.schema_version(), 2);
+    assert_eq!(project.schema_version(), 3);
     assert_eq!(project.metadata.name, "Vide");
     assert!(project.glossary.is_none());
     assert!(project.subtitles.is_empty());

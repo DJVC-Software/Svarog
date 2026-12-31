@@ -354,7 +354,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
     "name": "media_analyze"
   },
   {
-    "description": "Importe un fichier dans le projet ouvert : le sonde, l'identifie par son contenu, l'inscrit à l'index, et produit son proxy de travail et sa vignette. Une suite d'images (rendu Blender) s'importe comme une vidéo, sans encodage préalable : path = son motif …/frames/%05d.png ou son dossier, frame_rate sa cadence (celle de la timeline par défaut) ; une image manquante est refusée (sequence_gap). Le même contenu importé deux fois garde son identifiant et n'est pas réencodé. Rend media_id et info — durée exacte et lisible, flux, dimensions, cadence — : media_info est inutile juste après. Pour poser le fichier, timeline_edit prend aussi source.path, sans import préalable. Avec track (nom exact d'une piste), le média est aussi posé à at (0 par défaut) par un lot de timeline_edit, un pas d'historique, et la réponse porte aussi ce que ce lot rend (created_clip_ids…) ; cuts, une liste d'instants de la source ou le chemin d'un cuts.json, le coupe en ses plans, un clip par plan, bout à bout, où poser ensuite des transitions ; snap frame arrondit la pose et les coupes à la trame. Une pose refusée l'est par batch_failed (index 0 la pose, 1 les coupes), le média restant importé. Lance ffprobe puis ffmpeg. Refusé si aucun projet n'est ouvert. Au lieu de path, generate {kind voice|effect|music, prompt, provider, reference?, duration?, voice?} fait générer le son par un fournisseur branché et confirmé dans la fenêtre (provider_unplugged, provider_unconfirmed sinon ; example_unsupported, generation_failed), le range dans generer/ à côté du projet, puis l'importe ; la réponse porte aussi generated {provider, kind, file_name, cost}. Au lieu de path, sfx_library {dir, name} range chaque son du dossier dans la bibliothèque de bruitages comme une variante de name (silences de bord coupés à -60 dB sous la crête, crête ramenée à -1 dBFS, numérotée à la suite sans rien écraser, le dossier seulement lu), sans projet ouvert ni import ; rend shelved [{variant, file_name, source_file, duration, source_peak_db}] et declined [{source_file, reason}], un fichier refusé n'arrêtant pas le lot ; add_sfx {name, variant} les pose ensuite.",
+    "description": "Importe un fichier dans le projet ouvert : le sonde, l'identifie par son contenu, l'inscrit à l'index, et produit son proxy de travail et sa vignette. Une suite d'images (rendu Blender) s'importe comme une vidéo, sans encodage préalable : path = son motif …/frames/%05d.png ou son dossier, frame_rate sa cadence (celle de la timeline par défaut) ; une image manquante est refusée (sequence_gap). Le même contenu importé deux fois garde son identifiant et n'est pas réencodé. Rend media_id et info — durée exacte et lisible, flux, dimensions, cadence — : media_info est inutile juste après. Pour poser le fichier, timeline_edit prend aussi source.path, sans import préalable. Avec track (nom exact d'une piste), le média est aussi posé à at (0 par défaut) par un lot de timeline_edit, un pas d'historique, et la réponse porte aussi ce que ce lot rend (created_clip_ids…) ; cuts, une liste d'instants de la source ou le chemin d'un cuts.json, le coupe en ses plans, un clip par plan, bout à bout, où poser ensuite des transitions ; snap frame arrondit la pose et les coupes à la trame. Une pose refusée l'est par batch_failed (index 0 la pose, 1 les coupes), le média restant importé. Lance ffprobe puis ffmpeg. Refusé si aucun projet n'est ouvert. Au lieu de path, generate {kind voice|effect|music, prompt, provider, reference?, duration?, voice?} fait générer le son par un fournisseur branché et confirmé dans la fenêtre (provider_unplugged, provider_unconfirmed sinon ; example_unsupported, generation_failed), le range dans generer/ à côté du projet, puis l'importe ; la réponse porte aussi generated {provider, kind, file_name, cost}. Au lieu de path, sfx_library {dir, name} range chaque son du dossier dans la bibliothèque de bruitages comme une variante de name (silences de bord coupés à -60 dB sous la crête, crête ramenée à -1 dBFS, numérotée à la suite sans rien écraser, le dossier seulement lu), sans projet ouvert ni import ; rend shelved [{variant, file_name, source_file, duration, source_peak_db}] et declined [{source_file, reason}], un fichier refusé n'arrêtant pas le lot ; add_sfx {name, variant} les pose ensuite. Au lieu de path, recipe {extension, generator, values?, duration?} pose un média généré par une extension activée dans Réglages (generator_unavailable sinon) : values jugées contre son manifeste, une valeur refusée nommée par details.parameter (recipe.values.<nom>) ; le média a aussitôt son media_id et la durée de sa recette, se pose sur track comme un fichier, et se génère en arrière-plan ; recipe {media_id, values?, duration?} règle une recette posée, le clip gardant l'ancien fichier jusqu'au nouveau, et une recette inchangée ne régénère rien. La réponse porte generated {state ready|generating, progress?, values…} ; media_info le redit ensuite.",
     "inputSchema": {
       "$defs": {
         "CutsParams": {
@@ -462,6 +462,51 @@ expression: "serde_json::to_string_pretty(&tools)?"
               "type": "string"
             }
           ]
+        },
+        "RecipeParams": {
+          "additionalProperties": false,
+          "description": "Une recette à poser, ou à régler.",
+          "properties": {
+            "duration": {
+              "default": null,
+              "description": "La durée du média, en secondes décimales (`\"6.5\"`) ; celle du\ngénérateur, ou de la recette réglée, sans elle.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "extension": {
+              "default": null,
+              "description": "L'extension qui génère, par son nom ; exigée pour une recette\nneuve.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "generator": {
+              "default": null,
+              "description": "Le générateur de l'extension, par son identifiant ; exigé pour une\nrecette neuve.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "media_id": {
+              "default": null,
+              "description": "Le média généré à régler, tel que `media_import` l'a rendu ;\nabsent pour poser une recette neuve.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "values": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "Les valeurs, sous le nom de leur paramètre ; un paramètre absent\ngarde sa valeur, ou son défaut pour une recette neuve.",
+              "type": "object"
+            }
+          },
+          "type": "object"
         },
         "ShelfParams": {
           "additionalProperties": false,
@@ -571,6 +616,17 @@ expression: "serde_json::to_string_pretty(&tools)?"
             "null"
           ]
         },
+        "recipe": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecipeParams"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Au lieu de `path` (SV-512) : un média généré par une extension\nactivée dans Réglages, posé comme une recette, ou réglé par son\n`media_id`, puis généré en arrière-plan."
+        },
         "sfx_library": {
           "anyOf": [
             {
@@ -608,7 +664,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
     "name": "media_import"
   },
   {
-    "description": "Décrit un média du projet ouvert — conteneur, durée, flux — et joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La vignette est refaite si le cache l'a évincée. Refusé si aucun projet n'est ouvert.",
+    "description": "Décrit un média du projet ouvert — conteneur, durée, flux — et joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La vignette est refaite si le cache l'a évincée. Un média généré porte aussi generated : sa recette et son état, ready, generating (progress), failed (reason), never_generated ou stale (fichier d'une autre recette), et regenerable (unavailable dit pourquoi sinon). Refusé si aucun projet n'est ouvert.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -2604,6 +2660,36 @@ expression: "serde_json::to_string_pretty(&tools)?"
     "description": "Change la timeline du projet ouvert : une opération par appel, que le champ op nomme. Pose un clip (insert, overwrite), coupe une piste ou toutes (split, à un instant ou à une liste d'instants en un pas, split_all), rogne une borne (trim), déplace (move, slip, slide), retire (ripple_delete, lift, extract) ou une sélection de clips en un pas (ripple_delete_clips, lift_clips), ajoute ou retire une piste (add_track, remove_track), pose ou retire un fondu sur une coupe (set_transition, remove_transition), règle une piste (set_track : nom, muette, verrouillée, volume, solo, pan, duck, synthetic, guide, plusieurs champs en un pas) ou un clip (set_clip : actif, vitesse…, un seul champ par appel), lie ou délie des clips (link, unlink), pose ou retire un marqueur (set_marker, remove_marker), pose un bruitage de la bibliothèque par son nom (add_sfx). set_track guide: true fait d'une piste audio une piste guide, un son tendance posé plus tard dans l'application : entendu en lecture, jamais rendu (ni export, ni variante, ni stem, ni master) ; timeline_inspect en donne guide_passage, le passage à y choisir. batch joue ops, plusieurs opérations écrites comme des appels seuls, dans l'ordre, tout ou rien, en un seul pas d'historique : un refus au rang k n'écrit rien (batch_failed). Pour écrire moins : une piste se désigne par track_id ou par son nom exact, track (« Voix »), résolu quand l'opération se joue — une piste ajoutée plus tôt dans le lot se nomme ; source.path pose un fichier sans media_import (importé au passage, une fois par chemin), ou une suite d'images par son motif …/frames/%05d.png ou son dossier, à la cadence de la timeline ; source sans duration joue tout le média depuis start (zéro par défaut), arrondi à la trame d'en dessous ; insert et overwrite prennent volume, fade_in et fade_out, comme set_clip, pour régler le son du clip à la pose ; un temps s'écrit « num/den », « HH:MM:SS.mmm » ou en secondes décimales en chaîne (« 1.48 »). snap (beat, bar ou drop) pose le at d'insert, overwrite, split ou move sur le temps, la mesure ou le drop le plus proche de la musique (la piste guide s'il y en a une, sinon les pistes Musique, ou music_clip_id), à une demi-période au plus ; la réponse le dit dans snapped (at, moved, missed si rien n'a bougé). snap frame arrondit à la trame la plus proche chaque temps hors trame d'insert, overwrite (at, source.start, source.duration, freeze), split, move et set_marker, au lieu du refus off_frame ; snapped dit l'écart le plus grand appliqué (max_offset), par rang. Rend les identifiants créés, la durée après l'opération et le rang de l'historique. Toute position, borne, durée ou écart de clip est un multiple de la durée d'une trame, que la cadence du projet donne : une telle borne entre deux trames est refusée (code off_frame), et le refus porte la trame qui la contient. La durée d'un fondu (set_transition) fait exception : elle est acceptée hors trame. trim, slip et slide prennent seen, la position, la duration et la source (start, duration) que l'appelant a lues du clip dans timeline_inspect, en num/den, et dans links celles des autres clips de son groupe de liens : si le clip ou son groupe a changé depuis, l'appel est refusé par stale_clip sans rien écrire, et details.found et details.links les portent tels qu'ils sont. Une écriture ferme ce qui pouvait se refaire : après elle, timeline_redo n'a plus rien. Un refus n'écrit rien. Refusé si aucun projet n'est ouvert.",
     "inputSchema": {
       "$defs": {
+        "AddedParams": {
+          "additionalProperties": false,
+          "description": "Un effet d'extension posé sur un clip.",
+          "properties": {
+            "effect": {
+              "description": "L'identifiant de l'effet dans ce manifeste.",
+              "type": "string"
+            },
+            "enabled": {
+              "default": true,
+              "description": "Faux pour garder l'effet sans le rendre ; vrai par défaut.",
+              "type": "boolean"
+            },
+            "extension": {
+              "description": "Le nom de l'extension, celui de son manifeste : `a-z`, `0-9`, `-`.",
+              "type": "string"
+            },
+            "values": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "Les valeurs, par nom de paramètre : un entier, un booléen, une\ncouleur `\"#rrggbb\"` ou l'identifiant d'un choix. Un paramètre\nabsent prend son défaut.",
+              "type": "object"
+            }
+          },
+          "required": [
+            "extension",
+            "effect"
+          ],
+          "type": "object"
+        },
         "Bars": {
           "description": "Le seul mot que `pulse.at` accepte.",
           "oneOf": [
@@ -4829,6 +4915,17 @@ expression: "serde_json::to_string_pretty(&tools)?"
               "description": "Actif (`true`) ou désactivé : désactivé, le clip garde sa place et\nne sort pas au rendu ; l'état en place par défaut.",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "extension_effects": {
+              "default": null,
+              "description": "Les effets qu'apportent les extensions actives (SV-510), la liste\nentière dans l'ordre où ils s'appliquent, chacun\n`{\"extension\", \"effect\", \"enabled\"?, \"values\"?}` ; `[]` les retire\ntous. Chaque valeur est jugée contre le manifeste de l'extension :\nun effet inconnu ou une valeur hors bornes est refusé en\n`invalid_params`. Un effet déjà posé, gardé à l'identique, passe\nmême si son extension manque.",
+              "items": {
+                "$ref": "#/$defs/AddedParams"
+              },
+              "type": [
+                "array",
                 "null"
               ]
             },

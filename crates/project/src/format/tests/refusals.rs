@@ -14,7 +14,7 @@ use crate::format::tests::{MINIMAL, TestResult, reference, refused};
 fn from_json_refuses_a_newer_schema_before_reading_anything_else() -> TestResult {
     let json = reference()?.to_json()?;
     let newer = json.replacen(
-        "\"schema_version\": 2,",
+        "\"schema_version\": 3,",
         "\"schema_version\": 999,\n  \"unknown\": true,",
         1,
     );
@@ -25,14 +25,14 @@ fn from_json_refuses_a_newer_schema_before_reading_anything_else() -> TestResult
             error,
             Error::SchemaTooNew {
                 found: 999,
-                supported: 2
+                supported: 3
             }
         ),
         "{error:?}"
     );
     assert_eq!(
         error.to_string(),
-        "projet au schéma 999, ce logiciel lit jusqu'au schéma 2"
+        "projet au schéma 999, ce logiciel lit jusqu'au schéma 3"
     );
     Ok(())
 }
@@ -42,7 +42,7 @@ fn from_json_refuses_a_newer_schema_before_reading_anything_else() -> TestResult
 /// version, comme un fichier trop récent.
 #[test]
 fn from_json_refuses_a_schema_version_below_one() -> TestResult {
-    let zero = MINIMAL.replacen(r#""schema_version":2"#, r#""schema_version":0"#, 1);
+    let zero = MINIMAL.replacen(r#""schema_version":3"#, r#""schema_version":0"#, 1);
     assert_ne!(zero, MINIMAL);
     let error = Project::from_json(&zero).err().ok_or("accepté")?;
     assert!(
@@ -60,8 +60,8 @@ fn from_json_refuses_a_schema_version_below_one() -> TestResult {
 fn from_json_refuses_an_unknown_field_a_missing_version_and_a_domain_violation() -> TestResult {
     let json = reference()?.to_json()?;
     let extra = json.replacen(
-        "\"schema_version\": 2,",
-        "\"schema_version\": 2,\n  \"author\": \"x\",",
+        "\"schema_version\": 3,",
+        "\"schema_version\": 3,\n  \"author\": \"x\",",
         1,
     );
     assert_ne!(extra, json);
@@ -70,7 +70,7 @@ fn from_json_refuses_an_unknown_field_a_missing_version_and_a_domain_violation()
         "{}",
         refused(&extra)
     );
-    let unversioned = json.replacen("  \"schema_version\": 2,\n", "", 1);
+    let unversioned = json.replacen("  \"schema_version\": 3,\n", "", 1);
     assert_ne!(unversioned, json);
     assert!(
         refused(&unversioned).starts_with("projet en JSON : missing field `schema_version`"),

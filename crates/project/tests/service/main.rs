@@ -36,6 +36,7 @@ use svarog_project::{Anywhere, NewProject, ProjectDeps, ProjectService, ProjectS
 use svarog_timeline::{FrameRate, Timeline, TimelineSettings};
 
 mod cycle;
+mod generated;
 mod revision;
 mod sequence;
 mod subtitles;

@@ -46,6 +46,7 @@ fn clip(id: u64, position: i64) -> Result<StoredClip, Box<dyn StdError>> {
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     })
 }
 

@@ -28,7 +28,8 @@
 //! « Normaliser » et « Baisser sous » (SV-414, `leveling.rs`) —, pour un
 //! clip vidéo Transformation, Couleur, Effets, Incrustation, Masque
 //! (SV-447) et Mouvement, puis Effets
-//! audio (`effects.rs`), et Temps en dernier (SV-428, `timing.rs`).
+//! audio (`effects.rs`), Effets d'extension (SV-510, `added.rs`), et Temps
+//! en dernier (SV-428, `timing.rs`).
 //!
 //! **Un clip guide dit son passage** (SV-485) : la ligne « `TikTok` » de la
 //! carte Clip, « dès 0:12.4 », l'instant de son son à choisir dans
@@ -51,12 +52,13 @@ use super::fold::fold;
 use super::motion::{self, Moving};
 use super::subject::Tracker;
 use super::transform::{self, Keyed};
-use super::{color, effects, hush, leveling, timing};
+use super::{added, color, effects, hush, leveling, timing};
 use super::{keyer, picture, veil};
 use super::{range, track};
 use crate::domain::{
     Block, Edit, Followed, Hushed, ItemId, Lane, Said, Scene, Subtitles, shown_seconds, shown_speed,
 };
+use crate::extension::Offers;
 
 /// Le libellé du champ de la vitesse.
 const SPEED: &str = "Vitesse";
@@ -104,6 +106,8 @@ pub(super) struct Clip<'a> {
     pub(super) followed: Option<&'a Followed>,
     /// Ce que le dernier appel laisse à dire, un refus du suivi compris.
     pub(super) said: Option<&'a Said>,
+    /// Les effets que les extensions actives offrent (SV-510).
+    pub(super) offers: &'a Offers,
 }
 
 /// L'inspecteur du clip `clip`, ses champs tenus par `sheet` ; et
@@ -123,8 +127,9 @@ pub(super) fn show(
             let hushed = hush::card(ui, clip);
             let framed = framed(ui, clip, tracker);
             let effected = effected(ui, clip).map(Ask::Write);
+            let added = added::card(ui, clip).map(Ask::Write);
             let timed = timing::show(ui, clip).map(Ask::Write);
-            edit.or(hushed).or(framed).or(effected).or(timed)
+            edit.or(hushed).or(framed).or(effected).or(added).or(timed)
         })
         .inner
 }

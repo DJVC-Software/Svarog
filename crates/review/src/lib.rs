@@ -68,9 +68,15 @@ pub use domain::{
 pub use extension::{
     Action, Bench, CAPABILITIES, Catalog, Chart, Drawn, Found, Here, MANIFEST, Manifest,
     ManifestError, Outcome, Outlets, Place, RENDER, Request, Session, Shape, Socket, Standing,
-    Status, Tone, ToolSpec, Trust, scan,
+    Status, TRUST, Tone, ToolSpec, Trust, scan,
 };
 pub use extension::{Block as PanelBlock, Pane as ExtensionPane};
+pub use extension::{
+    Demand as GenerationDemand, EXAMPLES as EXTENSION_EXAMPLES, Example as ExtensionExample, Fetch,
+    Git, Host as GeneratorHost, HostError as GeneratorHostError, InstallError, Installed,
+    Installer, Offered as OfferedGenerator, Origin as ExtensionOrigin, RunError as GenerationError,
+    Source as ExtensionSource, generate as run_generation,
+};
 pub use font::{FontError, SystemFont};
 pub use insight::{Curves, Lessons, Places};
 pub use look::apply;

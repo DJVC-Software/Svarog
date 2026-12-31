@@ -116,6 +116,7 @@ fn pose(
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     };
     shape(&mut clip);
     timeline.add_clip(track, clip.clone())?;

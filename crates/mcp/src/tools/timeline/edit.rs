@@ -57,6 +57,7 @@ pub(in crate::tools) use self::params::{
 };
 use self::report::{Created, Done, report};
 
+mod added;
 mod bars;
 mod batch;
 mod fade;
@@ -222,6 +223,8 @@ impl SvarogServer {
         // La garde de `seen` et la commande sous la même garde du verrou
         // (`stale.rs`).
         let timeline = service.editor().map_err(ToolError::from)?.timeline();
+        // Les effets d'extension se jugent contre le manifeste (`added.rs`).
+        added::checked(&edit, timeline, self.effects())?;
         match &edit {
             Edit::One(op) => stale::check(timeline, op)?,
             Edit::Batch(ops) => batch::check(timeline, ops)?,

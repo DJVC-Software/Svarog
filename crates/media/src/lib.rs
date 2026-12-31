@@ -165,6 +165,7 @@ mod fingerprint;
 #[cfg(any(test, feature = "fixtures"))]
 pub mod fixtures;
 mod frame;
+pub mod generated;
 mod index;
 mod input;
 mod journal;
@@ -196,7 +197,7 @@ pub use ffmpeg_frames::FfmpegFrameSource;
 pub use ffprobe::FfprobeProber;
 pub use fingerprint::fingerprint;
 pub use frame::{Frame, FrameLayout, FrameSize, PixelFormat};
-pub use index::{MediaEntry, MediaIndex, ProxyView};
+pub use index::{MediaEntry, MediaIndex, Produced, ProxyView};
 pub use loudness::{FfmpegLoudnessMeter, Loudness};
 pub use port::{
     AudioWriter, BeatWriter, FrameSource, LoudnessMeter, Prober, ProxyMaker, Sampling,

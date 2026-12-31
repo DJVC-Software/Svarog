@@ -161,6 +161,7 @@ fn exported(timeline: &Timeline, index: &MediaIndex, dir: &Path) -> Built<(PathB
         Assets {
             media: index,
             fonts: &fonts,
+            effects: svarog_render::EffectBook::none(),
         },
         None,
         None,

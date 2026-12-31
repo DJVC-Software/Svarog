@@ -83,6 +83,7 @@ use svarog_media::MediaIndex;
 use svarog_timeline::{TimeRange, Timeline, TimelineSettings};
 
 use crate::domain::{Error, overflow};
+use crate::effect_book::EffectBook;
 use crate::fonts::FontIndex;
 use crate::graph::{AudioLabel, FilterGraph, FilterNode, Labels, VideoLabel};
 
@@ -91,6 +92,7 @@ pub use self::text::{Moment, Pass, Rounded, TextPlan, moment, text_plan};
 
 use self::compose::Ground;
 
+mod added;
 mod audio;
 mod camera;
 mod capture;
@@ -131,7 +133,7 @@ mod video;
 mod window;
 
 /// Où sont les fichiers que le graphe nommera : les médias des clips et
-/// les polices des calques texte.
+/// les polices des calques texte ; et ce que font les effets d'extension.
 ///
 /// Deux résolutions de même nature — un nom du domaine vers un fichier du
 /// poste — tenues ensemble pour que [`compile()`] reste pur : il lit ces
@@ -146,6 +148,9 @@ pub struct Assets<'a> {
     /// Où sont les fichiers des polices que les styles nomment
     /// ([`FontIndex::detect`] les lit du poste).
     pub fonts: &'a FontIndex,
+    /// Ce que font les effets d'extension que les clips nomment (SV-510) ;
+    /// [`EffectBook::none`] sans extension.
+    pub effects: &'a EffectBook,
 }
 
 /// Le graphe de filtres de `timeline`, ses fichiers lus dans `assets`.

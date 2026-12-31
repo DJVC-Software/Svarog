@@ -19,12 +19,13 @@
 
 use rmcp::schemars;
 use serde::Deserialize;
-use svarog_timeline::{ClipSound, Key, Ratio, SpeedRamp};
+use svarog_timeline::{ClipSound, ExtensionEffect, Key, Ratio, SpeedRamp};
 
 use crate::error::ToolError;
 use crate::tools::{ids, time};
 
 use super::Op;
+use super::added::{AddedParams, added};
 use super::color::{ColorParams, ColorPatch};
 use super::cutout::{KeyParams, MaskParams, MaskPatch, Removable, keyed, masked, removable};
 use super::effects::{EffectsParams, EffectsPatch};
@@ -113,6 +114,15 @@ pub(in crate::tools::timeline::edit) struct SetClipParams {
     /// ses coupes partent avec lui.
     #[serde(default)]
     ramp: Option<RampName>,
+    /// Les effets qu'apportent les extensions actives (SV-510), la liste
+    /// entière dans l'ordre où ils s'appliquent, chacun
+    /// `{"extension", "effect", "enabled"?, "values"?}` ; `[]` les retire
+    /// tous. Chaque valeur est jugée contre le manifeste de l'extension :
+    /// un effet inconnu ou une valeur hors bornes est refusé en
+    /// `invalid_params`. Un effet déjà posé, gardé à l'identique, passe
+    /// même si son extension manque.
+    #[serde(default)]
+    extension_effects: Option<Vec<AddedParams>>,
 }
 
 /// Le réglage d'une transformation, suivie ou non.
@@ -154,6 +164,8 @@ pub(in crate::tools::timeline::edit) enum ClipSetting {
     Reverse(bool),
     /// Sa vitesse variable.
     Ramp(SpeedRamp),
+    /// Ses effets d'extension, la liste entière (SV-510).
+    Extensions(Vec<ExtensionEffect>),
 }
 
 impl SetClipParams {
@@ -181,6 +193,7 @@ impl SetClipParams {
         let color = self.color.map(ColorParams::patch).transpose()?;
         let motion = self.motion.map(MotionParams::patch).transpose()?;
         let effects = self.effects.map(EffectsParams::setting).transpose()?;
+        let extensions = self.extension_effects.map(added).transpose()?;
         let sound = |setting| ClipSetting::Sound(setting);
         let setting = single(
             "set_clip",
@@ -199,6 +212,7 @@ impl SetClipParams {
                 ("mask", masked(self.mask)?),
                 ("reverse", self.reverse.map(ClipSetting::Reverse)),
                 ("ramp", self.ramp.map(|name| ClipSetting::Ramp(name.ramp()))),
+                ("extension_effects", extensions.map(ClipSetting::Extensions)),
             ],
         )?;
         Ok(Op::SetClip(clip, setting))

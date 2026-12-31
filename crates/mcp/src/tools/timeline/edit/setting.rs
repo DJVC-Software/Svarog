@@ -126,6 +126,7 @@ pub(super) fn set_clip(
             editor.set_video_effects(clip, VideoEffects { mask, ..base })
         }
         ClipSetting::Reverse(reverse) => editor.set_reverse(clip, reverse),
+        ClipSetting::Extensions(effects) => editor.set_extension_effects(clip, effects),
         // Les morceaux de la rampe sont des clips neufs (SV-428).
         ClipSetting::Ramp(ramp) => {
             let pieces = editor.ramp(clip, ramp)?.into_iter().map(Created::clip);

@@ -8,7 +8,9 @@
 //! transport HTTP et sa porte dans `http`.
 
 mod args;
+mod effects;
 mod generator;
+mod generators;
 mod http;
 mod kit;
 mod poste;
@@ -63,11 +65,22 @@ enum Error {
     Http(#[from] http::Error),
     #[error("{0}")]
     Kit(#[from] kit::Error),
+    #[error("{0}")]
+    Manage(#[from] kit::manage::Error),
 }
 
 impl Error {
     // 2 pour la ligne de commande, comme les shells et clap ; 1 pour le reste.
     fn exit_code(&self) -> ExitCode {
+        // Une source ou un nom qui n'existent pas se corrigent sur la
+        // ligne ; un manifeste refusé ou un git qui échoue, non (SV-511).
+        if let Self::Manage(error) = self {
+            return if error.usage() {
+                ExitCode::from(2)
+            } else {
+                ExitCode::FAILURE
+            };
+        }
         match self {
             // `--root` est une décision d'opérateur sur la ligne de
             // commande : une racine absente s'y corrige, pas dans la
@@ -86,7 +99,8 @@ impl Error {
             | Self::Initialize(_)
             | Self::Join(_)
             | Self::Http(_)
-            | Self::Kit(kit::Error::Exists(_) | kit::Error::Write { .. }) => ExitCode::FAILURE,
+            | Self::Kit(kit::Error::Exists(_) | kit::Error::Write { .. })
+            | Self::Manage(_) => ExitCode::FAILURE,
         }
     }
 }
@@ -113,12 +127,13 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), Error> {
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-    // `extension new` (SV-498) écrit un squelette et rend la main : aucun
-    // serveur ne se lance.
+    // `extension new` (SV-498) écrit un squelette, `extension install`,
+    // `list`, `update` et `remove` (SV-511) gèrent le dossier des
+    // extensions, et rendent la main : aucun serveur ne se lance.
     if let Some((first, rest)) = raw.split_first()
         && first == "extension"
     {
-        return scaffold(rest);
+        return extension(rest);
     }
     let args = Args::parse(raw)?;
     // Avant tout le reste : une adresse que la porte refuse n'a rien à
@@ -143,6 +158,37 @@ async fn run() -> Result<(), Error> {
     }
 }
 
+/// La sous-commande d'`extension` que `rest` demande, menée sur le
+/// dossier des extensions des données de Svarog ; ce qu'elle dit va sur
+/// stdout, qui ne porte ici aucun transport.
+fn extension(rest: &[std::ffi::OsString]) -> Result<(), Error> {
+    if rest.first().is_some_and(|first| first == "new") {
+        return scaffold(rest);
+    }
+    let manage = kit::manage::Manage::parse(rest)?;
+    let data = data_dir()?;
+    let root = data.join("extensions");
+    let shelf = kit::manage::Shelf {
+        installer: svarog_review::Installer::new(
+            root.clone(),
+            Arc::new(svarog_review::Git::system()),
+        ),
+        root,
+        trust: data.join(svarog_review::TRUST),
+    };
+    let (stdout, stdin) = (std::io::stdout(), std::io::stdin());
+    Ok(manage.run(&shelf, &mut stdout.lock(), &mut stdin.lock())?)
+}
+
+/// Le répertoire de données de Svarog, tel que la configuration le résout.
+fn data_dir() -> Result<PathBuf, Error> {
+    let config = Config::load(&Sources {
+        env: environment(),
+        file: None,
+    })?;
+    Ok(Paths::resolve(&config.paths)?.data)
+}
+
 /// Le squelette que `rest` demande, dans le dossier des extensions des
 /// données de Svarog sans `--dir` ; son dossier dit sur stdout, qui ne
 /// porte ici aucun transport.
@@ -152,14 +198,9 @@ async fn run() -> Result<(), Error> {
 )]
 fn scaffold(rest: &[std::ffi::OsString]) -> Result<(), Error> {
     let new = kit::New::parse(rest)?;
-    let parent = if let Some(dir) = &new.dir {
-        dir.clone()
-    } else {
-        let config = Config::load(&Sources {
-            env: environment(),
-            file: None,
-        })?;
-        Paths::resolve(&config.paths)?.data.join("extensions")
+    let parent = match &new.dir {
+        Some(dir) => dir.clone(),
+        None => data_dir()?.join("extensions"),
     };
     let root = new.create(&parent)?;
     println!("Extension créée : {}", root.display());
@@ -202,7 +243,11 @@ fn wired(config: &Config, roots: &Arc<Roots>) -> Result<SvarogServer, Error> {
     // Le moteur de rendu retient la configuration entière ; il ne fait que
     // la retenir, et ne peut pas échouer (`render.rs`). La sonde du poste
     // se garde dans le cache (`poste.rs`).
-    let renders = render::engine(config, Poste::new(Some(paths.cache.join("poste"))));
+    // Les effets des extensions actives se lisent une fois, au démarrage :
+    // des données, jamais un processus lancé (`effects.rs`, ADR 0019).
+    let effects = effects::book(&paths.data);
+    let poste = Poste::new(Some(paths.cache.join("poste")));
+    let renders = render::engine(config, poste, effects.clone());
     let speech = transcriber::transcribing(synthesizer::engine(config, &paths), config, &paths);
     // Les mêmes racines des deux côtés : celles que les outils consultent,
     // et celles qui bornent les chemins de médias qu'un fichier de projet
@@ -216,7 +261,9 @@ fn wired(config: &Config, roots: &Arc<Roots>) -> Result<SvarogServer, Error> {
             SfxLibrary::new(sfx_dir(&paths))
                 .with_ffmpeg(project::binary(config.paths.ffmpeg.as_deref(), "ffmpeg")),
         )
-        .with_generator(generator);
+        .with_generator(generator)
+        .with_generators(Arc::new(generators::Extensions::new(&paths)))
+        .with_effects(effects);
     Ok(server.with_forecasts(forecasts_file(&paths)))
 }
 

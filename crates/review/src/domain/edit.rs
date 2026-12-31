@@ -55,6 +55,7 @@
 
 // Un instant tapé dans l'inspecteur se lit de même pour un calque et pour
 // une réplique (`subtitles/correction.rs`).
+mod added;
 mod batch;
 mod clip;
 pub(in crate::domain) mod clock;

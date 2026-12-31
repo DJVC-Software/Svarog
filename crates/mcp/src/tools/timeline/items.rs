@@ -97,6 +97,12 @@ fn looks(fields: &mut Map<String, Value>, clip: &Clip) {
     if clip.freeze {
         fields.insert("freeze".to_owned(), json!(true));
     }
+    if !clip.extension_effects.is_empty() {
+        fields.insert(
+            "extension_effects".to_owned(),
+            json!(clip.extension_effects),
+        );
+    }
 }
 
 /// La transformation entière, chaque membre comme au fichier — un entier,

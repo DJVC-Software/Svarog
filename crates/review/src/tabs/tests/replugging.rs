@@ -11,6 +11,7 @@ use std::sync::{Arc, PoisonError};
 use std::thread;
 use std::time::Duration;
 
+use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use svarog_platform::secret::SecretString;
@@ -73,12 +74,22 @@ fn until(harness: &mut Harness<'_, Tabs>, done: impl Fn(&Harness<'_, Tabs>) -> b
 fn toggle_and_reload(harness: &mut Harness<'_, Tabs>, outlets: &mut Outlets) -> TestResult {
     harness.get_by_label("Réglages").click();
     harness.run();
-    // La carte des extensions est au bas de la page, sous le pli.
-    for label in [BOX, RELOAD] {
-        harness.get_by_label(label).scroll_to_me();
-        harness.run();
-        harness.get_by_label(label).click();
-        harness.run();
+    // La carte des extensions est au bas de la page, sous le pli. La
+    // galerie montre aussi « Carnet 0.1.0 » : la case se prend par son
+    // rôle. Cocher ouvre la question d'activation (SV-511) ; décocher non.
+    harness
+        .get_by_role_and_label(Role::CheckBox, BOX)
+        .scroll_to_me();
+    harness.run();
+    harness.get_by_role_and_label(Role::CheckBox, BOX).click();
+    harness.run();
+    for label in ["Activer", RELOAD] {
+        if harness.query_by_label(label).is_some() {
+            harness.get_by_label(label).scroll_to_me();
+            harness.run();
+            harness.get_by_label(label).click();
+            harness.run();
+        }
     }
     let actives = harness
         .state_mut()

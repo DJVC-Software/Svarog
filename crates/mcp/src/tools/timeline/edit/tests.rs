@@ -34,6 +34,7 @@ use super::report::{Done, report};
 mod balancing;
 mod batched;
 mod cutting;
+mod extending;
 mod fading;
 mod generated;
 mod gesturing;

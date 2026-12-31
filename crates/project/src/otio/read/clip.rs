@@ -154,6 +154,10 @@ fn clip(
             .unwrap_or_default(),
         reverse: meta.as_ref().is_some_and(|meta| meta.reverse),
         freeze: meta.as_ref().is_some_and(|meta| meta.freeze),
+        extension_effects: meta
+            .as_ref()
+            .map(|meta| meta.extension_effects.clone())
+            .unwrap_or_default(),
         transform: meta.map(|meta| meta.transform).unwrap_or_default(),
     })))
 }

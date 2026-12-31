@@ -58,6 +58,9 @@ svarog-platform.workspace = true
 # (`tests/review.rs`). Aucun crate n'entre : il y était déjà en
 # `dev-dependencies`, et l'interface egui n'est tirée qu'au lien.
 svarog-review.workspace = true
+# Le nom d'une extension en mot du domaine, pour ranger ses effets
+# (SV-510, `effects.rs`).
+svarog-timeline.workspace = true
 # Le cycle de vie du projet, que les outils `project_*` appellent (SV-141).
 svarog-project.workspace = true
 # La file de rendu et son adaptateur ffmpeg, que le câblage construit au

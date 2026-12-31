@@ -77,6 +77,7 @@ impl Builder<'_> {
         );
         let scaled = self.graded(scaled, clip.color);
         let scaled = self.effected(scaled, &clip.video_effects, origin);
+        let scaled = self.added_video(scaled, clip);
         let cadence = rate(self.settings.frame_rate());
         // Une image en partie transparente (SV-447) se pose sur le fond du
         // cadre, comme une image transformée : sur la piste du fond, son

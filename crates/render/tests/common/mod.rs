@@ -123,7 +123,11 @@ impl Cancel for Stop {
 /// poste. Un rendu sans calque texte passe un [`FontIndex::default`], que
 /// personne n'interrogera.
 pub fn assets<'a>(media: &'a MediaIndex, fonts: &'a FontIndex) -> Assets<'a> {
-    Assets { media, fonts }
+    Assets {
+        media,
+        fonts,
+        effects: svarog_render::EffectBook::none(),
+    }
 }
 
 /// `None` : pas de ffmpeg utilisable sur ce poste — absent, trop ancien, ou

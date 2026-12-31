@@ -2,7 +2,8 @@
 //! identifiants, sa vitesse exacte, que `time_scalar` n'approche qu'en
 //! `f64`, son son — volume, fondus (SV-391) et panoramique (SV-413) — et la transformation de
 //! son image (SV-396), sa couleur (SV-397) et ses mouvements de caméra
-//! (SV-431), son sens et son arrêt sur image (SV-428), qu'OTIO ne nomme pas.
+//! (SV-431), son sens et son arrêt sur image (SV-428), ses effets
+//! d'extension (SV-510), qu'OTIO ne nomme pas.
 //!
 //! Le son, la transformation et la couleur ne s'écrivent que s'il quitte sa valeur par défaut : un export
 //! d'un clip qui n'y touche pas reste celui d'avant, et la lecture
@@ -10,8 +11,8 @@
 
 use serde::Serialize;
 use svarog_timeline::{
-    Clip, ClipEffects, ClipId, ColorGrade, MediaId, Motion, Pan, Ratio, Timecode, Transform,
-    VideoEffects, Volume,
+    Clip, ClipEffects, ClipId, ColorGrade, ExtensionEffect, MediaId, Motion, Pan, Ratio, Timecode,
+    Transform, VideoEffects, Volume,
 };
 
 /// Le coin `svarog` de la métadonnée d'un clip.
@@ -42,6 +43,10 @@ pub(super) struct ClipMeta {
     reverse: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     freeze: bool,
+    /// Les effets d'extension (SV-510), par nom, que l'import rend tels
+    /// quels même si l'extension manque.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    extension_effects: Vec<ExtensionEffect>,
 }
 
 impl ClipMeta {
@@ -62,6 +67,7 @@ impl ClipMeta {
             video_effects: clip.video_effects.clone(),
             reverse: clip.reverse,
             freeze: clip.freeze,
+            extension_effects: clip.extension_effects.clone(),
         }
     }
 }

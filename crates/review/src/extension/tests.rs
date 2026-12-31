@@ -4,13 +4,20 @@
 //! serveur bouchon du client (`running.rs`), et relancée par Recharger
 //! (`reloading.rs`).
 
+mod archives;
 mod blocks;
 mod bounded;
 mod catalog;
+mod cloning;
 pub(crate) mod drawing;
+pub(crate) mod effects;
+mod installing;
+pub(crate) mod managing;
 mod manifest;
 pub(crate) mod memory;
 mod providing;
 mod reloading;
+mod removing;
 mod running;
+pub(crate) mod scratch;
 mod settings;

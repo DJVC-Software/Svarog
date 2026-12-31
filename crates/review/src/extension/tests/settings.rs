@@ -12,7 +12,8 @@ const WRITTEN: &str = "name = \"marqueur\"\ntitle = \"Marqueur\"\nversion = \"1\
                        command = [\"python3\", \"main.py\"]\n";
 
 /// LE CRITÈRE : Réglages liste l'extension avec sa commande exacte, et
-/// la case l'active, sous l'empreinte que le fichier gardera.
+/// la case, confirmée par Activer (SV-511), l'active sous l'empreinte que
+/// le fichier gardera.
 #[test]
 fn the_box_of_an_extension_activates_it_and_its_command_is_shown() -> Result<(), Box<dyn StdError>>
 {
@@ -29,6 +30,8 @@ fn the_box_of_an_extension_activates_it_and_its_command_is_shown() -> Result<(),
         assert!(harness.query_by_label(arg).is_some(), "{arg} absent");
     }
     harness.get_by_label("Marqueur 1").click();
+    harness.run();
+    harness.get_by_label("Activer").click();
     harness.run();
     let catalog = harness.state_mut();
     let written = catalog.take_trust().map(Trust::write).transpose()?;

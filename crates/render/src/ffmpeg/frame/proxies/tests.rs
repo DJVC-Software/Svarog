@@ -137,6 +137,7 @@ fn opened(
     let assets = Assets {
         media: presented.index(),
         fonts: &fonts,
+        effects: crate::EffectBook::none(),
     };
     let graph = compile(timeline, assets, Some(wanted.single.window), None)?;
     let read = presented.read_by(&graph);
@@ -272,6 +273,7 @@ fn the_graph_is_the_same_word_for_word_only_its_inputs_move() -> TestResult {
         Assets {
             media: &media,
             fonts: &fonts,
+            effects: crate::EffectBook::none(),
         },
         window,
         None,
@@ -282,6 +284,7 @@ fn the_graph_is_the_same_word_for_word_only_its_inputs_move() -> TestResult {
         Assets {
             media: projected.index(),
             fonts: &fonts,
+            effects: crate::EffectBook::none(),
         },
         window,
         None,

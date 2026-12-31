@@ -9,6 +9,8 @@
 //! - `start.rs` lance une extension, sans shell, depuis son dossier ;
 //!   `runner.rs` et `call.rs` la mènent, aux bornes de l'ADR, et
 //!   `bounded.rs` refuse un message de plus de 1 Mio.
+//! - `install.rs` installe, met à jour et retire une extension depuis un
+//!   dossier, une archive, un dépôt Git ou un exemple livré (SV-511).
 //! - `settings.rs` est la section de Réglages qui les liste et les active.
 //! - `bench.rs` est ce que la fenêtre tient des extensions de son projet :
 //!   leurs tableaux (`board.rs`), et de quoi leur demander un appel, avec
@@ -30,7 +32,10 @@ mod board;
 mod bounded;
 mod call;
 mod catalog;
+mod generator;
+mod install;
 mod manifest;
+mod offers;
 pub(crate) mod outlet;
 mod pane;
 mod runner;
@@ -52,7 +57,14 @@ pub use bench::Bench;
 pub use blocks::{Action, Block, Chart, RENDER, Shape, Tone};
 pub use board::{Drawn, Outcome, Standing, Status, ToolSpec};
 pub use catalog::{Found, MANIFEST, scan};
+pub use generator::{Demand, Host, HostError, Offered, RunError, generate};
+#[cfg(test)]
+pub(crate) use install::Limits;
+pub use install::{
+    EXAMPLES, Example, Fetch, Git, InstallError, Installed, Installer, Origin, Source,
+};
 pub use manifest::{Manifest, ManifestError};
+pub use offers::{Offer, Offers};
 pub use outlet::Outlets;
 pub use pane::{Pane, Place};
 pub(crate) use session::KEY;
@@ -61,4 +73,4 @@ pub use settings::Catalog;
 #[cfg(test)]
 pub(crate) use settings::RELOAD;
 pub use socket::{CAPABILITIES, Socket};
-pub use trust::Trust;
+pub use trust::{TRUST, Trust};

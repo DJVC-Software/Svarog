@@ -62,6 +62,7 @@ fn shown_at(
     let assets = Assets {
         media: &media,
         fonts,
+        effects: crate::EffectBook::none(),
     };
     let mut builder = Builder::new(settings, assets);
     let image = builder.labels.video();
@@ -94,6 +95,53 @@ fn a_plain_layer_draws_its_text_where_its_anchor_puts_it() -> TestResult {
             r":x=w*1/2-text_w/2:y=h*1/2-text_h/2:enable=gte(t\,0)*lt(t\,2)[v3]"
         )
     );
+    Ok(())
+}
+
+/// Les `fontsize` des nœuds de `graph`, dans l'ordre où ils se posent.
+fn sizes(graph: &str) -> Vec<&str> {
+    graph
+        .split(":fontsize=")
+        .skip(1)
+        .filter_map(|rest| rest.split(':').next())
+        .collect()
+}
+
+/// Un pop de 0,12 s à 25 i/s (SV-516) : ses trois images, à 0, 40 et
+/// 80 ms, ont chacune leur nœud, au corps que ffmpeg 9 calculerait à
+/// leur instant, et le reste du calque le sien, au corps posé. Aucun
+/// corps ne lit `t` : c'est ce qui fait planter le ffmpeg 8.0.1
+/// d'Ubuntu 26.04.
+#[test]
+fn a_pop_writes_one_fixed_size_node_per_frame_of_its_gesture() -> TestResult {
+    let mut layer = layer("Titre")?;
+    let pop = svarog_timeline::AnimationKind::Pop;
+    layer.motion.entrance = Some(svarog_timeline::Animation::new(pop, Timecode::new(3, 25)?)?);
+    let graph = written(&layer, &fonts())?;
+    let at = |rank: u8| format!(r"48*(5/4-1/4*clip((({rank}*1/25)-0)/(3/25)\,0\,1))");
+    assert_eq!(sizes(&graph), [at(0), at(1), at(2), "48".to_owned()]);
+    let enables: Vec<&str> = graph
+        .split(":enable=")
+        .skip(1)
+        .filter_map(|rest| rest.split('[').next())
+        .collect();
+    let shown = r"gte(t\,0)*lt(t\,2)";
+    assert_eq!(
+        enables,
+        [
+            format!(r"{shown}*gte(t\,-0.02)*lt(t\,0.02)"),
+            format!(r"{shown}*gte(t\,0.02)*lt(t\,0.06)"),
+            format!(r"{shown}*gte(t\,0.06)*lt(t\,0.1)"),
+            format!(r"{shown}*(lt(t\,-0.02)+gte(t\,0.1))"),
+        ]
+    );
+    Ok(())
+}
+
+/// Un calque immobile garde son nœud unique, au corps écrit tel quel.
+#[test]
+fn a_still_layer_keeps_a_single_node_at_its_own_size() -> TestResult {
+    assert_eq!(sizes(&written(&layer("Titre")?, &fonts())?), ["48"]);
     Ok(())
 }
 

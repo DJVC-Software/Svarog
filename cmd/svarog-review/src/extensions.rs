@@ -15,15 +15,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use eframe::egui;
-use svarog_review::{Bench, Catalog, Found, Outlets, Session, Trust, Wake};
+use svarog_review::{Bench, Catalog, Found, Outlets, Session, TRUST, Trust, Wake};
 use tokio::runtime::Handle;
 
 use crate::private::PrivateFile;
 
 /// Le dossier des extensions, dans le répertoire de données.
 const DIR: &str = "extensions";
-/// Le fichier de la confiance, dans le répertoire de données.
-const TRUST: &str = "extensions.json";
 
 /// Les extensions trouvées au lancement, et le fichier de leur confiance.
 pub struct Shelf {

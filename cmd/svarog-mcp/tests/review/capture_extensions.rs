@@ -69,7 +69,11 @@ fn extensions(site: &Site) -> Result<(PathBuf, Trust), Box<dyn StdError>> {
 }
 
 /// Les onglets, leur catalogue d'extensions sur `root` et `trust`.
-fn tabs(runtime: &Bounded, root: PathBuf, trust: Trust) -> Result<Tabs, Box<dyn StdError>> {
+pub(super) fn tabs(
+    runtime: &Bounded,
+    root: PathBuf,
+    trust: Trust,
+) -> Result<Tabs, Box<dyn StdError>> {
     let handle = runtime.runtime()?.handle().clone();
     let relay = Relay::new(
         handle,

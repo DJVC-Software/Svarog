@@ -60,7 +60,8 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   tailles, les teintes et le graphique de ce guide, sa pastille (une
   lettre sur sa teinte) devant son titre, Actualiser à droite.
 - **Le panneau de droite** est l'inspecteur de ce qui est choisi. Ses cartes
-  vont dans cet ordre : Clip, Audio, Transformation, Couleur, puis les effets.
+  vont dans cet ordre : Clip, Audio, Transformation, Couleur, puis les effets,
+  ceux qu'apportent les extensions après ceux de Svarog (SV-510).
   Rien de choisi, il le dit et dit comment choisir, jamais une colonne vide.
   Il s'ouvre à 280 points comme les sources et **ne dépasse jamais
   400 points** (SV-492) : la place d'un curseur avec unité derrière la

@@ -30,6 +30,7 @@ la fusion vaut acceptation.
 | [0019](0019-extensions.md) | Des extensions, qui montent par le serveur | accepté | 2026-12-23 |
 | [0020](0020-secondes-decimales.md) | Des secondes décimales, exactes, aux frontières | accepté | 2026-12-23 |
 | [0021](0021-medias-generes.md) | Des médias générés par une extension, réglables à la main | accepté | 2026-12-31 |
+| [0022](0022-le-serveur-lance-les-generateurs-actives.md) | Le serveur lance les générateurs que l'utilisateur a activés | accepté | 2026-12-31 |
 
 Statuts de l'index, et rien d'autre :
 

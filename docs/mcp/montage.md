@@ -55,6 +55,18 @@ montent rien :
   `reference` (un son d'exemple sous une racine) et `voice` si le
   fournisseur les prend. Refus : `provider_unplugged`,
   `provider_unconfirmed`, `example_unsupported`, `generation_failed`.
+- **Pas d'outil pour un média généré par une extension.** `media_import`
+  prend `recipe` au lieu de `path` (SV-512) : `{"recipe": {"extension":
+  "graphes", "generator": "barres", "values": {"title": "Budget"},
+  "duration": "4"}, "track": "Titres"}` pose la recette d'un générateur
+  que l'utilisateur a activé dans Réglages, rend aussitôt `media_id` et le
+  clip, et génère en arrière-plan ; `{"recipe": {"media_id": "…",
+  "values": {…}}}` la règle, et une recette inchangée ne régénère rien.
+  `media_info` dit `generated.state`. Refus : `generator_unavailable`,
+  `invalid_params` avec `details.parameter` = `recipe.values.<nom>` ; un
+  rendu qui cite une recette jamais générée est refusé en
+  `not_generated`, `details.media_ids`. Voir
+  [`generateurs.md`](../extensions/generateurs.md).
 - **Pas d'outil pour ranger de vrais bruitages.** `media_import` prend
   `sfx_library` au lieu de `path` (SV-489) : `{"sfx_library": {"dir":
   "/…/pack-impacts", "name": "impact"}}` range chaque son du dossier
@@ -650,6 +662,22 @@ punch-in sans sous-titres), `exclusive_params` (`follow` avec `x`, `y`
 ou `scale`), `invalid_params` (une zone hors du cadre, un autre média, un
 clip sans image, une réplique absente ou hors du clip, une échelle
 au-delà de 1000).
+
+## Les effets d'une extension (SV-510)
+
+Une extension active peut apporter des effets d'image et de son, décrits
+dans son manifeste. `set_clip` les pose sous `extension_effects`, la liste
+entière dans son ordre d'application, chaque effet nommé par son extension
+et son identifiant, ses valeurs typées :
+
+```json
+{"name": "timeline_edit", "arguments": {"op": "set_clip", "clip_id": "7",
+ "extension_effects": [{"extension": "retro", "effect": "grain", "values": {"amount": 40}}]}}
+```
+
+Le serveur les juge contre les manifestes qu'il a lus à son démarrage ; un
+effet dont l'extension manque ensuite reste dans le projet et le rendu
+l'ignore. Le détail : [`docs/extensions/effets.md`](../extensions/effets.md).
 
 ## Ce qu'il ne faut plus faire
 

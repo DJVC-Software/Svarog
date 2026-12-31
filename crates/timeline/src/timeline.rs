@@ -147,6 +147,7 @@ pub use self::trim::{Trim, TrimMode};
 ///         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
 ///         reverse: false,
 ///         freeze: false,
+///         extension_effects: Vec::new(),
 ///     };
 ///     clips.push(clip.id);
 ///     timeline.add_clip(track, clip)?;

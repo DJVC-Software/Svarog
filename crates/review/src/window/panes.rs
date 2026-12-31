@@ -200,6 +200,7 @@ fn inspected(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Option<Ask> {
         transition: parts.hand.transition(),
         followed: desk.followed(),
         said: desk.said(),
+        offers: parts.offers,
     };
     inspector::show(ui, &inspected, parts.sheets)
 }

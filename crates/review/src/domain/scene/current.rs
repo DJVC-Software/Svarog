@@ -151,6 +151,7 @@ fn layer_block(layer: &TextLayer) -> Block {
         video_effects: None,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
         enabled: true,
     }
 }
@@ -186,6 +187,7 @@ fn block(
         video_effects: Some(clip.video_effects.clone()),
         reverse: clip.reverse,
         freeze: clip.freeze,
+        extension_effects: clip.extension_effects.clone(),
         enabled: clip.enabled,
     })
 }

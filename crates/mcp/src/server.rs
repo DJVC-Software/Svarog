@@ -39,10 +39,12 @@ use std::sync::{Arc, Mutex};
 
 use rmcp::handler::server::tool::ToolRouter;
 use svarog_project::ProjectService;
+use svarog_render::EffectBook;
 use tokio::sync::Semaphore;
 
 use crate::generate::Generator;
 use crate::notify::Slot;
+use crate::recipes::Recipes;
 use crate::render::RenderEngine;
 use crate::roots::Roots;
 use crate::schema::SchemaError;
@@ -63,6 +65,8 @@ mod catalog;
 mod call;
 // Les délais limites des appels (SV-493).
 mod deadline;
+// Les réglages qui composent un serveur avant qu'il serve.
+mod builders;
 // Ce que le serveur répond au protocole, et ce qu'il annonce.
 mod handler;
 // La prise du projet, qui réveille les abonnés des autres sessions quand
@@ -115,6 +119,11 @@ pub struct SvarogServer {
     /// Ce qui génère les sons de `media_import {generate}`, si le binaire
     /// l'a câblé (SV-472).
     generator: Option<Arc<dyn Generator>>,
+    /// Les générateurs des médias générés et leurs générations (SV-512).
+    recipes: Recipes,
+    /// Les effets des extensions actives, contre lesquels `set_clip
+    /// { extension_effects }` se juge (SV-510) ; aucun par défaut.
+    effects: Arc<EffectBook>,
     /// Ce que chaque appel d'outil est attendu au plus (SV-493).
     deadlines: Deadlines,
     tool_router: ToolRouter<Self>,
@@ -161,44 +170,12 @@ impl SvarogServer {
             sfx: None,
             forecasts: None,
             generator: None,
+            recipes: Recipes::default(),
+            effects: Arc::new(EffectBook::new()),
             deadlines: Deadlines::default(),
             tool_router: tools::router()?,
             slot: Slot::first(),
         })
-    }
-
-    /// Le même serveur, avec la bibliothèque de bruitages que `add_sfx` lit
-    /// (SV-476). Sans elle, `add_sfx` est refusé en `sfx_unavailable`.
-    #[must_use]
-    pub fn with_sfx(mut self, library: SfxLibrary) -> Self {
-        self.sfx = Some(Arc::new(library));
-        self
-    }
-
-    /// Le même serveur, avec le fichier de prévision que Diffusion écrit
-    /// (SV-463) : `timeline_inspect` avec `checks` et `network` y lit de
-    /// quoi prévoir le brouillon. Sans lui, la prévision se tait.
-    #[must_use]
-    pub fn with_forecasts(mut self, path: PathBuf) -> Self {
-        self.forecasts = Some(Arc::new(path));
-        self
-    }
-
-    /// Le même serveur, avec ce qui génère les sons de
-    /// `media_import {generate}` (SV-472). Sans lui, une génération est
-    /// refusée en `no_generator`.
-    #[must_use]
-    pub fn with_generator(mut self, generator: Arc<dyn Generator>) -> Self {
-        self.generator = Some(generator);
-        self
-    }
-
-    /// Le même serveur, sous d'autres délais limites que ceux de
-    /// [`Deadlines::default`].
-    #[must_use]
-    pub fn with_deadlines(mut self, deadlines: Deadlines) -> Self {
-        self.deadlines = deadlines;
-        self
     }
 
     /// Le serveur d'une session neuve : le même projet, et tout ce que ce
@@ -238,6 +215,11 @@ impl SvarogServer {
         self.generator.clone()
     }
 
+    /// Les générateurs des médias générés, et leurs générations.
+    pub(crate) const fn recipes(&self) -> &Recipes {
+        &self.recipes
+    }
+
     /// La bibliothèque de bruitages, si le binaire en a câblé une.
     pub(crate) fn sfx(&self) -> Option<&SfxLibrary> {
         self.sfx.as_deref()
@@ -260,6 +242,11 @@ impl SvarogServer {
     /// Les délais limites des appels.
     pub(crate) fn deadlines(&self) -> Deadlines {
         self.deadlines
+    }
+
+    /// Les effets des extensions actives (SV-510).
+    pub(crate) fn effects(&self) -> &EffectBook {
+        &self.effects
     }
 
     /// Les racines autorisées, telles que le binaire les a déclarées.

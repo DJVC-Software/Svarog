@@ -1,15 +1,20 @@
 //! La tâche que `render_start` soumet : l'instantané de la timeline du
-//! projet ouvert, l'index de ses médias, la sortie et ses sous-titres.
+//! projet ouvert, l'index de ses médias, la sortie et ses sous-titres ;
+//! refusée tant qu'un média généré qu'elle cite n'a pas de fichier.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use rmcp::model::ErrorData;
+use serde_json::json;
+use svarog_media::MediaIndex;
 use svarog_project::LanguageTag;
 use svarog_render::{RenderJob, RenderOutput};
-use svarog_timeline::Timeline;
+use svarog_timeline::{MediaId, Timeline};
 
 use super::subtitles;
-use crate::error::{ToolError, ToolFailure};
+use crate::error::adapter::NOT_GENERATED;
+use crate::error::{ToolError, ToolFailure, text, tool_error};
 use crate::server::SvarogServer;
 
 impl SvarogServer {
@@ -30,6 +35,7 @@ impl SvarogServer {
             .map(|tag| subtitles::attached(&service, tag))
             .transpose()?;
         let editor = service.editor().map_err(ToolError::from)?;
+        ungenerated(editor.timeline(), service.media().index())?;
         let timeline = snapshot(editor.timeline())?;
         let media = Arc::new(service.media().index().clone());
         let output = RenderOutput {
@@ -38,6 +44,31 @@ impl SvarogServer {
         };
         Ok(RenderJob::new(timeline, media, output, None).map_err(ToolError::from)?)
     }
+}
+
+/// Rien, ou le refus d'un rendu dont un clip cite un média généré qui
+/// n'a jamais été généré (SV-512) : le rendu n'attend jamais un
+/// générateur (ADR 0021), il nomme ce qu'il faut générer d'abord.
+fn ungenerated(timeline: &Timeline, media: &MediaIndex) -> Result<(), ToolError> {
+    let cited: BTreeSet<MediaId> = timeline
+        .tracks()
+        .iter()
+        .flat_map(|track| track.clips().values())
+        .map(|clip| clip.media)
+        .collect();
+    let waiting: Vec<serde_json::Value> = cited
+        .into_iter()
+        .filter(|id| media.generated(*id).is_some() && media.entry(*id).is_none())
+        .map(text)
+        .collect();
+    if waiting.is_empty() {
+        return Ok(());
+    }
+    let message = format!(
+        "{} média(s) généré(s) jamais généré(s) : media_info dit où en est chacun",
+        waiting.len()
+    );
+    Err(tool_error(NOT_GENERATED, message).with_details(json!({ "media_ids": waiting })))
 }
 
 /// La timeline telle qu'elle est à cet instant, relue de son écriture.

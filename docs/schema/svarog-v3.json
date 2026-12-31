@@ -1,0 +1,2710 @@
+{
+  "$defs": {
+    "Align": {
+      "description": "Alignement des lignes d'un texte multiligne dans son bloc.",
+      "oneOf": [
+        {
+          "const": "Left",
+          "description": "Lignes alignées à gauche.",
+          "type": "string"
+        },
+        {
+          "const": "Center",
+          "description": "Lignes centrées.",
+          "type": "string"
+        },
+        {
+          "const": "Right",
+          "description": "Lignes alignées à droite.",
+          "type": "string"
+        }
+      ]
+    },
+    "Anchor": {
+      "description": "Point du bloc de texte posé sur\n`TextLayer::position`.\n\nNeuf positions : trois lignes (haut, milieu, bas) par trois colonnes\n(gauche, centre, droite). `Center` en `(1/2, 1/2)` centre un carton dans\nl'image ; `BottomCenter` en `(1/2, 9/10)` fait un tiers inférieur.",
+      "oneOf": [
+        {
+          "const": "TopLeft",
+          "description": "Coin haut gauche du bloc.",
+          "type": "string"
+        },
+        {
+          "const": "TopCenter",
+          "description": "Milieu du bord haut.",
+          "type": "string"
+        },
+        {
+          "const": "TopRight",
+          "description": "Coin haut droit.",
+          "type": "string"
+        },
+        {
+          "const": "CenterLeft",
+          "description": "Milieu du bord gauche.",
+          "type": "string"
+        },
+        {
+          "const": "Center",
+          "description": "Centre du bloc.",
+          "type": "string"
+        },
+        {
+          "const": "CenterRight",
+          "description": "Milieu du bord droit.",
+          "type": "string"
+        },
+        {
+          "const": "BottomLeft",
+          "description": "Coin bas gauche.",
+          "type": "string"
+        },
+        {
+          "const": "BottomCenter",
+          "description": "Milieu du bord bas.",
+          "type": "string"
+        },
+        {
+          "const": "BottomRight",
+          "description": "Coin bas droit.",
+          "type": "string"
+        }
+      ]
+    },
+    "Animated_0_100": {
+      "anyOf": [
+        {
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Timecode"
+                  },
+                  "ease": {
+                    "default": "linear",
+                    "enum": [
+                      "linear",
+                      "ease"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "format": "int32",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "keys"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Animated_1_1000": {
+      "anyOf": [
+        {
+          "format": "int32",
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Timecode"
+                  },
+                  "ease": {
+                    "default": "linear",
+                    "enum": [
+                      "linear",
+                      "ease"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "format": "int32",
+                    "maximum": 1000,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "keys"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Animated_m16384_16384": {
+      "anyOf": [
+        {
+          "format": "int32",
+          "maximum": 16384,
+          "minimum": -16384,
+          "type": "integer"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Timecode"
+                  },
+                  "ease": {
+                    "default": "linear",
+                    "enum": [
+                      "linear",
+                      "ease"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "format": "int32",
+                    "maximum": 16384,
+                    "minimum": -16384,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "keys"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Animated_m360_360": {
+      "anyOf": [
+        {
+          "format": "int32",
+          "maximum": 360,
+          "minimum": -360,
+          "type": "integer"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Timecode"
+                  },
+                  "ease": {
+                    "default": "linear",
+                    "enum": [
+                      "linear",
+                      "ease"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "format": "int32",
+                    "maximum": 360,
+                    "minimum": -360,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "keys"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Animation": {
+      "additionalProperties": false,
+      "description": "Un geste et sa durée.",
+      "properties": {
+        "duration": {
+          "description": "Une durée de 1/10 à 2 s.",
+          "pattern": "^(0|-?[1-9][0-9]*)/[1-9][0-9]*$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AnimationKind",
+          "description": "Le geste."
+        }
+      },
+      "required": [
+        "duration",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AnimationKind": {
+      "description": "Les gestes prêts.",
+      "oneOf": [
+        {
+          "const": "fade",
+          "description": "L'opacité de 0 à 1.",
+          "type": "string"
+        },
+        {
+          "const": "slide_up",
+          "description": "Monte en place depuis le bas, en fondu.",
+          "type": "string"
+        },
+        {
+          "const": "slide_down",
+          "description": "Descend en place depuis le haut, en fondu.",
+          "type": "string"
+        },
+        {
+          "const": "slide_left",
+          "description": "Va vers la gauche, depuis la droite, en fondu.",
+          "type": "string"
+        },
+        {
+          "const": "slide_right",
+          "description": "Va vers la droite, depuis la gauche, en fondu.",
+          "type": "string"
+        },
+        {
+          "const": "zoom",
+          "description": "Grandit de la moitié de son corps au corps entier, en fondu.",
+          "type": "string"
+        },
+        {
+          "const": "pop",
+          "description": "Paraît plus grand d'un quart, puis revient à son corps.",
+          "type": "string"
+        },
+        {
+          "const": "bounce",
+          "description": "Tombe d'en haut et rebondit en place.",
+          "type": "string"
+        },
+        {
+          "const": "typewriter",
+          "description": "Les caractères paraissent un à un.",
+          "type": "string"
+        }
+      ]
+    },
+    "CaptionHeight": {
+      "additionalProperties": false,
+      "description": "Une hauteur de sous-titres sur `[from, to)`.",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Le début du passage, inclus."
+        },
+        "to": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Sa fin, exclue."
+        },
+        "y": {
+          "description": "Le bas du texte, en pour cent de la hauteur depuis le haut.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "y"
+      ],
+      "type": "object"
+    },
+    "Clip": {
+      "additionalProperties": false,
+      "description": "Clip posé sur une piste : `source` du média `media`, lue depuis `position`\nà la vitesse `speed`.\n\n`Clip::new` borne `source` par la durée du média ; les champs restent\npublics, et un clip modifié hors de là, ou lu depuis un fichier, se juge\naprès coup : `validate` ne voit que le début avant zéro, la borne par le\nmédia demande `validate_with(&MediaCatalog)` (SV-042). `Debug` donne\ntous ses champs ; deux clips sont égaux champ à champ.\n\nLe volume, les fondus (SV-391), la transformation de l'image (SV-396)\net sa couleur (SV-397) ne s'écrivent au fichier que s'ils quittent leur valeur par\ndéfaut : un clip qui n'y touche pas s'écrit comme avant eux, et un\nfichier d'avant eux se relit à 100 %, sans fondu, l'image neutre. Les fondus se jugent à la pose sur la piste :\n`Error::FadesTooLong` si l'un est négatif ou si leur somme dépasse\nla durée du clip sur la piste.",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/ColorGrade",
+          "description": "La correction de couleur de son image (SV-397) ; neutre, elle ne\ns'écrit pas."
+        },
+        "effects": {
+          "$ref": "#/$defs/ClipEffects",
+          "description": "Les effets du son (SV-414), posés avant son volume ; neutres,\nils ne s'écrivent pas."
+        },
+        "enabled": {
+          "description": "Désactivé, le clip garde sa place sur la piste sans sortir au rendu.",
+          "type": "boolean"
+        },
+        "extension_effects": {
+          "description": "Les effets qu'apportent des extensions (SV-510), dans l'ordre où\nils s'appliquent ; aucun, la liste ne s'écrit pas.",
+          "items": {
+            "$ref": "#/$defs/ExtensionEffect"
+          },
+          "type": "array"
+        },
+        "fade_in": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Durée du fondu d'entrée du son, en temps de piste, depuis le début\ndu clip ; nulle sans fondu."
+        },
+        "fade_out": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Durée du fondu de sortie du son, en temps de piste, jusqu'à la fin\ndu clip ; nulle sans fondu."
+        },
+        "freeze": {
+          "description": "Figé (SV-428) : la première image de sa source tenue toute sa durée\nsur la piste, sans son. L'arrêt sur image le pose sur une source\nd'une trame, que coupes et rognages laissent dans cette trame ;\nnon figé, il ne s'écrit pas.",
+          "type": "boolean"
+        },
+        "id": {
+          "$ref": "#/$defs/ClipId",
+          "description": "Identifiant du clip, unique dans la timeline."
+        },
+        "media": {
+          "$ref": "#/$defs/MediaId",
+          "description": "Média dont la source est lue."
+        },
+        "motion": {
+          "$ref": "#/$defs/Motion",
+          "description": "Ses mouvements de caméra (SV-431) : punchs, tremblements,\npulsation, aux instants de la piste ; immobile, il ne s'écrit pas."
+        },
+        "pan": {
+          "$ref": "#/$defs/Pan",
+          "description": "Panoramique du son du clip (SV-413), enchaîné à celui de sa piste ;\nau centre, il ne s'écrit pas."
+        },
+        "position": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Instant de la piste où la source commence."
+        },
+        "reverse": {
+          "description": "Lu à l'envers (SV-428) : le début du clip sur la piste joue la fin\nde sa source, image et son ; à l'endroit, il ne s'écrit pas.",
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/TimeRange",
+          "description": "Partie du média jouée par le clip, dans `[0, durée du média)`."
+        },
+        "speed": {
+          "$ref": "#/$defs/Ratio",
+          "description": "Vitesse de lecture : à `2`, une seconde de source occupe une\ndemi-seconde de piste. Positive ; zéro se construit mais est refusé à\nla pose du clip et au changement de sa vitesse\n(`Editor::set_speed`) : `Error::ZeroSpeed`.\nLe sens se dit à part, par `reverse` (SV-428)."
+        },
+        "transform": {
+          "$ref": "#/$defs/Transform",
+          "description": "Ce qu'on fait de son image : place, taille, rotation, opacité,\nrecadrage (SV-396), chacun fixe ou animé par des images clés\n(SV-422) ; neutre, il ne s'écrit pas."
+        },
+        "video_effects": {
+          "$ref": "#/$defs/VideoEffects",
+          "description": "Les effets de son image (SV-446) : flou, netteté, vignette, grain,\nnoir et blanc, LUT ; neutres, ils ne s'écrivent pas."
+        },
+        "volume": {
+          "$ref": "#/$defs/Volume",
+          "description": "Volume du son du clip, multiplié au mélange par celui de sa piste."
+        }
+      },
+      "required": [
+        "enabled",
+        "id",
+        "media",
+        "position",
+        "source",
+        "speed"
+      ],
+      "type": "object"
+    },
+    "ClipEffects": {
+      "additionalProperties": false,
+      "description": "Les effets du son d'un clip.",
+      "properties": {
+        "clear_voice": {
+          "default": false,
+          "description": "Vrai pour la « voix claire » : les graves sourdes coupées, la\nprésence de la voix relevée.",
+          "type": "boolean"
+        },
+        "compress": {
+          "default": 0,
+          "description": "La force du compresseur : `0` aucun, `100` le plus serré.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "denoise": {
+          "default": 0,
+          "description": "La force de la réduction de bruit : `0` aucune.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "high": {
+          "default": 0,
+          "description": "Les aigus (8 kHz), en décibels.",
+          "format": "int32",
+          "maximum": 12,
+          "minimum": -12,
+          "type": "integer"
+        },
+        "low": {
+          "default": 0,
+          "description": "Les graves (100 Hz), en décibels : `0` tels quels.",
+          "format": "int32",
+          "maximum": 12,
+          "minimum": -12,
+          "type": "integer"
+        },
+        "mid": {
+          "default": 0,
+          "description": "Les médiums (1 kHz), en décibels.",
+          "format": "int32",
+          "maximum": 12,
+          "minimum": -12,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ClipId": {
+      "description": "Clip posé sur une piste.\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ColorGrade": {
+      "additionalProperties": false,
+      "description": "La correction de couleur de l'image d'un clip.",
+      "properties": {
+        "brightness": {
+          "default": 0,
+          "description": "Luminosité ajoutée, en centièmes de l'échelle : `0` telle quelle,\n`100` tout blanc, `-100` tout noir.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": -100,
+          "type": "integer"
+        },
+        "contrast": {
+          "default": 100,
+          "description": "Contraste, en centièmes : `100` tel quel, `0` un gris uni.",
+          "format": "int32",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gamma": {
+          "default": 100,
+          "description": "Gamma, en centièmes : `100` tel quel, au-dessus les tons moyens\ns'éclaircissent.",
+          "format": "int32",
+          "maximum": 1000,
+          "minimum": 10,
+          "type": "integer"
+        },
+        "saturation": {
+          "default": 100,
+          "description": "Saturation, en centièmes : `100` telle quelle, `0` en gris.",
+          "format": "int32",
+          "maximum": 300,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "temperature": {
+          "default": 6500,
+          "description": "Température de la lumière, en kelvins : `6500` telle quelle, moins\nréchauffe, plus refroidit.",
+          "format": "int32",
+          "maximum": 40000,
+          "minimum": 1000,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ColorInfo": {
+      "additionalProperties": false,
+      "description": "Étiquettes de couleur d'un flux vidéo, par les noms de l'ITU-T H.273\n(`bt709`, `bt2020`, `smpte170m`…).\n\nChaque champ est `None` quand le flux ne l'étiquette pas : la conversion\nchoisit alors son défaut, elle ne devine pas.",
+      "properties": {
+        "matrix": {
+          "description": "Matrice YUV → RGB : `bt709`, `bt470bg`, `smpte170m`, `bt2020nc`…",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "primaries": {
+          "description": "Primaires : `bt709`, `bt2020`, `bt470bg`…",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColorRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Plage des valeurs."
+        },
+        "transfer": {
+          "description": "Fonction de transfert : `bt709`, `smpte2084`, `arib-std-b67`…",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ColorRange": {
+      "description": "Plage des valeurs d'un flux vidéo.",
+      "oneOf": [
+        {
+          "const": "Limited",
+          "description": "Vidéo : 16–235 sur 8 bits ; le noir n'est pas 0.",
+          "type": "string"
+        },
+        {
+          "const": "Full",
+          "description": "Pleine : 0–255 sur 8 bits.",
+          "type": "string"
+        }
+      ]
+    },
+    "Digest": {
+      "description": "Condensé BLAKE3 d'une suite d'octets.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "Duck": {
+      "additionalProperties": false,
+      "description": "Une piste qui baisse sous une autre.",
+      "properties": {
+        "depth": {
+          "description": "De combien elle baisse, en décibels.",
+          "format": "int32",
+          "maximum": 30,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "under": {
+          "$ref": "#/$defs/TrackId",
+          "description": "La piste qui parle : pendant ses clips, celle-ci baisse."
+        }
+      },
+      "required": [
+        "depth",
+        "under"
+      ],
+      "type": "object"
+    },
+    "EffectToken": {
+      "description": "Un mot court : un nom d'extension, d'effet, de paramètre ou de choix.\n\nDe 1 à 40 caractères parmi `a-z`, `0-9`, `_` et `-`.",
+      "pattern": "^[a-z0-9_-]{1,40}$",
+      "type": "string"
+    },
+    "EffectValue": {
+      "anyOf": [
+        {
+          "description": "Un entier, que le manifeste borne et met à l'échelle.",
+          "format": "int32",
+          "type": "integer"
+        },
+        {
+          "description": "Un booléen.",
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/Rgb",
+          "description": "Une couleur sans opacité."
+        },
+        {
+          "$ref": "#/$defs/EffectToken",
+          "description": "L'identifiant d'un choix."
+        }
+      ],
+      "description": "La valeur d'un paramètre d'effet.\n\nÉcrite en JSON comme sa nature le dit : `40`, `true`, `\"#ff8800\"`,\n`\"doux\"`. Une chaîne est une couleur si elle s'écrit `#rrggbb`, un choix\nsinon ; ce que le paramètre attend, c'est le manifeste qui le dit."
+    },
+    "Entrance": {
+      "description": "L'entrée d'un groupe de mots à l'image.",
+      "oneOf": [
+        {
+          "const": "Cut",
+          "description": "Il apparaît d'un coup.",
+          "type": "string"
+        },
+        {
+          "const": "Fade",
+          "description": "Il apparaît en fondu.",
+          "type": "string"
+        },
+        {
+          "const": "Pop",
+          "description": "Il apparaît petit et grandit d'un saut.",
+          "type": "string"
+        }
+      ]
+    },
+    "ExtensionEffect": {
+      "additionalProperties": false,
+      "description": "Un effet d'extension posé sur un clip.",
+      "properties": {
+        "effect": {
+          "$ref": "#/$defs/EffectToken",
+          "description": "L'identifiant de l'effet dans ce manifeste."
+        },
+        "enabled": {
+          "description": "Désactivé, l'effet reste sur le clip sans sortir au rendu ; actif,\nil ne s'écrit pas.",
+          "type": "boolean"
+        },
+        "extension": {
+          "$ref": "#/$defs/EffectToken",
+          "description": "Le nom de l'extension qui l'apporte, celui de son manifeste."
+        },
+        "values": {
+          "additionalProperties": false,
+          "description": "Les valeurs données, par nom de paramètre ; un paramètre absent\nprend son défaut au rendu.",
+          "patternProperties": {
+            "^[a-z0-9_-]{1,40}$": {
+              "$ref": "#/$defs/EffectValue"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "effect",
+        "extension"
+      ],
+      "type": "object"
+    },
+    "Finish": {
+      "additionalProperties": false,
+      "description": "Gras, ombre, interligne et marge du fond d'un calque texte.",
+      "properties": {
+        "bold": {
+          "description": "Glyphes gras.",
+          "type": "boolean"
+        },
+        "box_outline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outline"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Contour du fond, tracé autour de lui, coins arrondis compris ;\n`None` sans contour (SV-427). Sans fond, il ne dessine rien."
+        },
+        "box_padding_px": {
+          "description": "Marge du fond autour du bloc de texte, en pixels de l'image rendue ;\nsans fond, elle ne dessine rien.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "box_radius_px": {
+          "description": "Rayon des coins du fond, en pixels de l'image rendue ; `0` pour des\ncoins droits (SV-427). Sans fond, il ne dessine rien.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "line_spacing_px": {
+          "description": "Espace ajouté entre deux lignes, en pixels de l'image rendue.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "shadow": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Shadow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ombre portée des glyphes ; `None` sans ombre."
+        }
+      },
+      "type": "object"
+    },
+    "FrameRate": {
+      "description": "Trames par seconde, `num / den`, fraction réduite.\n\n`Debug` donne la fraction ; sérialisée, c'est la chaîne `\"num/den\"`,\ncomme un `Timecode`, relue par `FrameRate::new`. Une cadence hors des\nconstantes (celle d'un média, lue par `ffprobe`) se construit par\n`FrameRate::new`.",
+      "pattern": "^[1-9][0-9]*/[1-9][0-9]*$",
+      "type": "string"
+    },
+    "Generated": {
+      "additionalProperties": false,
+      "description": "Un média généré, tel que l'index le garde.",
+      "properties": {
+        "recipe": {
+          "$ref": "#/$defs/Recipe",
+          "description": "De quoi le refaire."
+        },
+        "served": {
+          "description": "La clé du fichier que l'entrée du média sert ; `None` tant\nqu'aucune génération n'a abouti. Elle peut être celle d'une\nrecette d'avant : le média garde son ancien fichier jusqu'à ce que\nle nouveau soit prêt (ADR 0021, point 3).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "recipe"
+      ],
+      "type": "object"
+    },
+    "Glossary": {
+      "additionalProperties": false,
+      "description": "Les termes du projet, dans l'ordre du fichier.\n\nSérialisé par sa liste d'entrées sous le nom `entries`, relu par\n`Glossary::new`.",
+      "properties": {
+        "entries": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GlossaryEntry"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GlossaryEntry": {
+      "additionalProperties": false,
+      "description": "Un terme du glossaire.\n\nLes champs sont publics ; les règles — des textes qui disent quelque\nchose, sans blanc autour, un terme une seule fois — sont celles de\n`Glossary::new`, qui possède les entrées.",
+      "properties": {
+        "pronunciation": {
+          "description": "Sa graphie pour le moteur de synthèse ; `None` : il se lit comme il\ns'écrit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Le terme, tel qu'il s'écrit dans la langue source.",
+          "type": "string"
+        },
+        "target": {
+          "description": "Sa forme dans la langue cible ; `None` : la traduction le garde tel\nquel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "IdGen": {
+      "additionalProperties": false,
+      "description": "Générateur d'identifiants, possédé par la timeline et injecté là où l'on\ncrée des entités.\n\nUn seul compteur pour les sept familles : une valeur ne désigne qu'une\nentité, toutes familles confondues, ce qui rend un journal ou un fichier\nlisible sans ambiguïté. Le premier identifiant vaut `0`.\n\nSérialisé par son prochain identifiant, `{\"next\": n}`, et non redérivé\ndu plus grand identifiant porté : les médias tirent le leur d'ici sans\nvivre dans la timeline, et un identifiant retiré ne ressert jamais, même\naprès un passage par un fichier.",
+      "properties": {
+        "next": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "next"
+      ],
+      "type": "object"
+    },
+    "ImageSequence": {
+      "additionalProperties": false,
+      "description": "Ce qui fait d'un motif d'images une vidéo.",
+      "properties": {
+        "first": {
+          "description": "Numéro de la première image : `1` pour `00001.png`.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "frames": {
+          "description": "Nombre d'images, sans trou de la première à la dernière.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rate": {
+          "$ref": "#/$defs/FrameRate",
+          "description": "Cadence de lecture, rationnelle : `24/1`."
+        }
+      },
+      "required": [
+        "first",
+        "frames",
+        "rate"
+      ],
+      "type": "object"
+    },
+    "Karaoke": {
+      "additionalProperties": false,
+      "description": "Le surlignage mot à mot des sous-titres incrustés.",
+      "properties": {
+        "accent": {
+          "$ref": "#/$defs/Rgba",
+          "description": "La couleur du mot prononcé."
+        },
+        "entrance": {
+          "$ref": "#/$defs/Entrance",
+          "description": "L'entrée d'un groupe."
+        },
+        "max_width_percent": {
+          "description": "La largeur au-delà de laquelle un groupe passe à la ligne, de 30 à\n100 % de l'image (SV-477) ; absente, `Karaoke::USUAL_WIDTH`.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 30,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scale_percent": {
+          "description": "L'échelle du mot prononcé, de 100 à 200 % ; 100 ne le grossit pas.",
+          "format": "int32",
+          "maximum": 200,
+          "minimum": 100,
+          "type": "integer"
+        },
+        "uppercase": {
+          "description": "Les mots en majuscules, sans la ponctuation qui les borde ; absent\nd'un fichier d'avant, faux.",
+          "type": "boolean"
+        },
+        "word_pop": {
+          "description": "Le mot prononcé part plus gros que son échelle et y retombe d'un\nsaut bref ; absent d'un fichier d'avant, faux.",
+          "type": "boolean"
+        },
+        "words_per_group": {
+          "description": "Les mots montrés ensemble, de 1 à 5.",
+          "format": "int32",
+          "maximum": 5,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accent",
+        "entrance",
+        "scale_percent",
+        "words_per_group"
+      ],
+      "type": "object"
+    },
+    "Key": {
+      "additionalProperties": false,
+      "description": "L'incrustation d'un clip.",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Rgb",
+          "description": "La couleur du fond, rendue transparente."
+        },
+        "softness": {
+          "default": 10,
+          "description": "Adoucissement, en centièmes : la marge où le fond ne part qu'en\npartie, pour des bords sans escalier ; `10` par défaut.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spill": {
+          "default": 50,
+          "description": "Suppression du débordement, en centièmes : le reflet du fond ôté des\nbords du sujet ; `50` par défaut, `0` ne touche à rien.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tolerance": {
+          "default": 30,
+          "description": "Tolérance, en centièmes : jusqu'où une teinte voisine part avec le\nfond ; `30` par défaut.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "type": "object"
+    },
+    "LanguageTag": {
+      "description": "Étiquette `langue[-écriture][-région]`, dans sa graphie conventionnelle.\n\nSérialisée, c'est la chaîne `\"sr-Latn-RS\"` ; relue, elle est validée et\nremise en forme par `LanguageTag::parse`.\n\nOrdonnée par sa graphie conventionnelle, ce qui en fait une clé de\ncarte triée : deux écritures d'une même étiquette — `SR-latn` et\n`sr-Latn` — portent le même texte, donc le même rang, et un index par\nlangue s'écrit dans un ordre qui ne dépend pas de ses insertions.",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?$",
+      "type": "string"
+    },
+    "LayerId": {
+      "description": "Calque texte.\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "LinkGroup": {
+      "additionalProperties": false,
+      "description": "Des clips liés : une opération sur l'un — scission, déplacement,\nrognage, glissement de la source — s'applique à tous, ou à aucun.\n\nAu moins deux membres, chacun sur une piste différente ; un clip\nn'appartient qu'à un groupe. Se construit par\n`Timeline::link`, se lit par\n`Timeline::link_of`, et s'écrit dans le\nfichier tel quel : l'identifiant et les membres, par identifiant\ncroissant.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LinkGroupId"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/ClipId"
+          },
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "members"
+      ],
+      "type": "object"
+    },
+    "LinkGroupId": {
+      "description": "Groupe de clips liés (`LinkGroup`).\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Links": {
+      "description": "Les groupes de liens de la timeline, et le groupe de chaque clip lié.\n\nL'index inverse ne s'écrit pas : il se déduit des groupes, et écrit à\npart il pourrait les contredire. Sérialisés comme la liste des groupes\npar identifiant croissant, relus par `Links::insert`\n(`links/serialize.rs`).",
+      "items": {
+        "$ref": "#/$defs/LinkGroup"
+      },
+      "type": "array"
+    },
+    "Lut": {
+      "additionalProperties": false,
+      "description": "Une LUT 3D `.cube` posée sur l'image, et sa force.",
+      "properties": {
+        "path": {
+          "description": "Le fichier `.cube`, tel que le serveur l'a trouvé et jugé.",
+          "type": "string"
+        },
+        "strength": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Sa force, en centièmes : `100` l'image passée par la LUT, `0`\nl'image telle quelle, entre les deux un mélange ; `100` absente."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "Marker": {
+      "additionalProperties": false,
+      "description": "Instant nommé de la timeline.\n\nSe pose dans les `Markers` de la timeline\n(`Timeline::markers_mut`), qui les\ntiennent triés par position.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Instant marqué."
+        },
+        "color": {
+          "$ref": "#/$defs/MarkerColor",
+          "description": "Catégorie visuelle."
+        },
+        "id": {
+          "$ref": "#/$defs/MarkerId",
+          "description": "Identifiant sous lequel le marqueur est retiré ou modifié."
+        },
+        "label": {
+          "description": "Titre court, montré sur la règle de temps.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Texte libre : la note de l'agent ou du relecteur.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "at",
+        "color",
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "MarkerColor": {
+      "description": "Couleur d'un marqueur : une catégorie, pas une valeur RVB.\n\nLes huit teintes des éditeurs de montage courants. Ce qu'elles signifient\nappartient à qui pose le marqueur ; leur rendu, à l'interface de revue.",
+      "oneOf": [
+        {
+          "const": "Red",
+          "description": "Rouge.",
+          "type": "string"
+        },
+        {
+          "const": "Orange",
+          "description": "Orange.",
+          "type": "string"
+        },
+        {
+          "const": "Yellow",
+          "description": "Jaune.",
+          "type": "string"
+        },
+        {
+          "const": "Green",
+          "description": "Vert.",
+          "type": "string"
+        },
+        {
+          "const": "Cyan",
+          "description": "Cyan.",
+          "type": "string"
+        },
+        {
+          "const": "Blue",
+          "description": "Bleu.",
+          "type": "string"
+        },
+        {
+          "const": "Purple",
+          "description": "Violet.",
+          "type": "string"
+        },
+        {
+          "const": "White",
+          "description": "Blanc.",
+          "type": "string"
+        }
+      ]
+    },
+    "MarkerId": {
+      "description": "Marqueur posé sur la timeline.\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Markers": {
+      "description": "Marqueurs de la timeline, toujours triés par position.\n\nIndexés par instant : la carte tient l'ordre, et les marqueurs d'un même\ninstant se suivent dans l'ordre d'insertion. Un marqueur ne se lit qu'en\nlecture seule, par `Markers::iter` : déplacer un marqueur, c'est le\nretirer puis le réinsérer, pour que l'index ne mente jamais sur `at`.\nSérialisés comme la liste que `Markers::iter` donne, et relus par\n`Markers::insert` (`serialize/lists.rs`) : l'index ne s'écrit pas.",
+      "items": {
+        "$ref": "#/$defs/Marker"
+      },
+      "type": "array"
+    },
+    "Mask": {
+      "additionalProperties": false,
+      "description": "Le masque d'un clip.",
+      "properties": {
+        "feather": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Le contour adouci, en centièmes de la demi-taille ; `0`, franc."
+        },
+        "height": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "La hauteur, en centièmes de celle de l'image ; `50`."
+        },
+        "invert": {
+          "description": "Vrai pour garder le dehors du masque et ôter le dedans.",
+          "type": "boolean"
+        },
+        "shape": {
+          "$ref": "#/$defs/Shape",
+          "description": "Rectangle ou ellipse."
+        },
+        "width": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "La largeur, en centièmes de celle de l'image ; `50`."
+        },
+        "x": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Le centre, en centièmes de la largeur depuis la gauche ; `50`."
+        },
+        "y": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Le centre, en centièmes de la hauteur depuis le haut ; `50`."
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "type": "object"
+    },
+    "Master": {
+      "additionalProperties": false,
+      "description": "La cible de sonie et le plafond de crête du master, chacun facultatif.",
+      "properties": {
+        "lufs_tenths": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "true_peak_tenths": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "MediaEntry": {
+      "additionalProperties": false,
+      "description": "Ce que l'index sait d'un média.",
+      "properties": {
+        "fingerprint": {
+          "$ref": "#/$defs/MediaFingerprint",
+          "description": "Identité du contenu ; c'est elle qui dit si un fichier est ce média."
+        },
+        "imported_at": {
+          "description": "Secondes écoulées depuis l'époque Unix (1970-01-01T00:00:00Z) au\nmoment de l'import, sur l'horloge du système. Un entier, pas une\ndate : le fichier de projet n'a pas de fuseau et le domaine n'a pas\nde dépendance calendaire ; qui affiche convertit.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "info": {
+          "$ref": "#/$defs/MediaInfo",
+          "description": "Ce que la sonde a décrit à l'import."
+        },
+        "path": {
+          "description": "Où le fichier a été vu pour la dernière fois : à l'import, ou au\ndernier `MediaIndex::relink`.",
+          "type": "string"
+        },
+        "proxy": {
+          "description": "Proxy de travail (SV-056), là où le cache l'a écrit ; `None` tant\nqu'il n'est pas généré, ou quand la source est assez petite pour\ns'en passer. Le cache peut l'avoir évincé depuis : qui lit une\nimage le lui redemande (`service/lookup.rs`), ce chemin dit qu'il\nen existe un.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "fingerprint",
+        "imported_at",
+        "info",
+        "path"
+      ],
+      "type": "object"
+    },
+    "MediaFingerprint": {
+      "description": "Identité d'un média par son contenu.\n\nDeux empreintes égales désignent le même média, où qu'il soit sur le\ndisque. Sérialisée, c'est la taille en entier, les deux condensés en\nhexadécimal et la durée en `\"num/den\"`. `Display` donne un nom court\npour un fichier de cache.",
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Durée sondée (`MediaInfo::duration`)."
+        },
+        "head": {
+          "$ref": "#/$defs/Digest",
+          "description": "BLAKE3 du premier mébioctet — du fichier entier s'il est plus court."
+        },
+        "size": {
+          "description": "Taille du fichier, en octets.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tail": {
+          "$ref": "#/$defs/Digest",
+          "description": "BLAKE3 du dernier mébioctet — du fichier entier s'il est plus court,\net `tail` vaut alors `head`."
+        }
+      },
+      "required": [
+        "duration",
+        "head",
+        "size",
+        "tail"
+      ],
+      "type": "object"
+    },
+    "MediaId": {
+      "description": "Média référencé par la timeline (`MediaRef`).\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "MediaIndex": {
+      "additionalProperties": false,
+      "description": "Les médias d'un projet, par identifiant.\n\nUn média n'entre que par `MediaIndex::import`, qui le sonde et\nl'identifie ; un identifiant vient du générateur du projet\n(`IdGen`), le même que celui de la timeline, et ne ressert jamais.",
+      "properties": {
+        "entries": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/MediaEntry"
+            }
+          },
+          "type": "object"
+        },
+        "generated": {
+          "additionalProperties": false,
+          "description": "Les médias générés (SV-512, ADR 0021) : la recette de chacun, sous\nson identifiant, qu'il ait déjà une entrée ou pas encore.\n\nTu quand il est vide : l'index s'écrit aussi hors du fichier de\nprojet (le cache de la fenêtre, les épreuves), où une table vide ne\ndirait rien. Le fichier de projet, lui, la porte à partir du\nschéma 3, que sa migration pose (`project/migrations/generated.rs`).",
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/Generated"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "type": "object"
+    },
+    "MediaInfo": {
+      "additionalProperties": false,
+      "description": "Description d'un média sondé.\n\n`MediaInfo::new` refuse ce que le moteur ne saurait jouer ; les champs\nrestent publics, comme ceux du domaine (`svarog_timeline::MediaRef`).\nLa relecture depuis un fichier ne repasse pas par `MediaInfo::new` :\nl'index qui la porte a été écrit par une sonde qui l'avait acceptée.",
+      "properties": {
+        "container": {
+          "description": "Nom du conteneur : `mp4`, `matroska`, `wav`…",
+          "type": "string"
+        },
+        "duration": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Durée totale du média ; c'est elle qui borne la source d'un clip\n(`svarog_timeline::MediaRef::duration`)."
+        },
+        "sequence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageSequence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "La suite d'images que ce média est, quand il en est une (SV-433) :\nce qu'il faut redonner à ffmpeg à chaque ouverture. Absente d'un\nfichier, et des index écrits avant elle."
+        },
+        "streams": {
+          "description": "Flux dans l'ordre du conteneur.",
+          "items": {
+            "$ref": "#/$defs/Stream"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "container",
+        "duration",
+        "streams"
+      ],
+      "type": "object"
+    },
+    "Motion": {
+      "additionalProperties": false,
+      "description": "Les mouvements de caméra d'un clip.",
+      "properties": {
+        "pulse": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pulse"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "La pulsation, s'il y en a une."
+        },
+        "punch": {
+          "description": "Les coups de zoom.",
+          "items": {
+            "$ref": "#/$defs/Punch"
+          },
+          "type": "array"
+        },
+        "shake": {
+          "description": "Les tremblements.",
+          "items": {
+            "$ref": "#/$defs/Shake"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Outline": {
+      "additionalProperties": false,
+      "description": "Contour tracé autour des glyphes.",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Rgba",
+          "description": "Couleur du contour."
+        },
+        "width_px": {
+          "description": "Épaisseur du contour, en pixels de l'image rendue.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "color",
+        "width_px"
+      ],
+      "type": "object"
+    },
+    "Output": {
+      "description": "Ce qu'un générateur produit.",
+      "oneOf": [
+        {
+          "const": "video",
+          "description": "Une vidéo opaque : un fichier, ou des images numérotées.",
+          "type": "string"
+        },
+        {
+          "const": "video_alpha",
+          "description": "Une vidéo qui garde sa transparence : des PNG numérotés, ou un\nfichier qui la porte.",
+          "type": "string"
+        },
+        {
+          "const": "audio",
+          "description": "Un son.",
+          "type": "string"
+        },
+        {
+          "const": "image",
+          "description": "Une image fixe.",
+          "type": "string"
+        }
+      ]
+    },
+    "Pan": {
+      "description": "Le panoramique, de `-100` à `100`.",
+      "format": "int32",
+      "maximum": 100,
+      "minimum": -100,
+      "type": "integer"
+    },
+    "Position": {
+      "description": "Position d'un calque dans l'image : chaque coordonnée dans `[0, 1]`.\n\nSérialisée comme la paire qu'elle enveloppe : `[\"1/2\", \"9/10\"]`.",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Ratio"
+        },
+        {
+          "$ref": "#/$defs/Ratio"
+        }
+      ],
+      "type": "array"
+    },
+    "ProjectMeta": {
+      "additionalProperties": false,
+      "description": "Ce que le fichier dit de lui-même.",
+      "properties": {
+        "app_version": {
+          "description": "Version du logiciel qui a écrit le fichier en dernier. Indicative :\nc'est `schema_version` qui dit ce que le fichier contient.",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Secondes depuis l'époque Unix à la création.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "modified_at": {
+          "description": "Secondes depuis l'époque Unix à la dernière écriture.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Nom du projet, tel que l'utilisateur le donne.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "app_version",
+        "created_at",
+        "modified_at",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ProjectSettings": {
+      "additionalProperties": false,
+      "description": "Réglages du projet : ce que la localisation lit avant de commencer.",
+      "properties": {
+        "source_language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LanguageTag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Langue parlée dans les médias ; `None` : à détecter."
+        },
+        "target_language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LanguageTag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Langue de la version localisée ; `None` : pas encore choisie."
+        }
+      },
+      "type": "object"
+    },
+    "Pulse": {
+      "additionalProperties": false,
+      "description": "Une pulsation : un petit coup de zoom sur chaque instant, qui retombe\nen 0,4 s (constante de 0,1 s).",
+      "properties": {
+        "at": {
+          "description": "Les instants de la piste où elle bat.",
+          "items": {
+            "$ref": "#/$defs/Timecode"
+          },
+          "type": "array"
+        },
+        "strength": {
+          "description": "L'agrandissement à chaque instant, en centièmes.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "strength"
+      ],
+      "type": "object"
+    },
+    "Punch": {
+      "additionalProperties": false,
+      "description": "Un coup de zoom : l'image grandit d'un coup à `at`, puis retombe en\nexponentielle (constante de 0,13 s) et rejoint sa taille en 0,6 s.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Timecode",
+          "description": "L'instant de la piste où il frappe."
+        },
+        "strength": {
+          "description": "L'agrandissement au pic, en centièmes : `14` grandit de 14 %.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "strength"
+      ],
+      "type": "object"
+    },
+    "Ratio": {
+      "description": "Rapport `num / den`, `num ≥ 0`, fraction réduite.\n\nDeux valeurs sont égales et hachées par valeur : `1/2` et `2/4` sont le\nmême rapport. `Debug` donne la fraction ; sérialisé, c'est la chaîne\n`\"num/den\"`, comme un `Timecode`. La valeur par défaut est `1` : la\nvitesse normale.",
+      "pattern": "^(0|[1-9][0-9]*)/[1-9][0-9]*$",
+      "type": "string"
+    },
+    "Recipe": {
+      "additionalProperties": false,
+      "description": "Ce qu'un média généré est : de quoi le refaire.",
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/Timecode",
+          "description": "La durée du média produit."
+        },
+        "extension": {
+          "description": "Le nom de l'extension qui le génère.",
+          "type": "string"
+        },
+        "frame_rate": {
+          "$ref": "#/$defs/FrameRate",
+          "description": "La cadence de ses images."
+        },
+        "generator": {
+          "description": "L'identifiant du générateur dans l'extension.",
+          "type": "string"
+        },
+        "height": {
+          "description": "La hauteur de ses images, en pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "output": {
+          "$ref": "#/$defs/Output",
+          "description": "Ce que le générateur produit, tel qu'il l'a déclaré à la pose."
+        },
+        "values": {
+          "additionalProperties": true,
+          "description": "Une valeur jugée par paramètre, sous son nom.",
+          "type": "object"
+        },
+        "width": {
+          "description": "La largeur de ses images, en pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "duration",
+        "extension",
+        "frame_rate",
+        "generator",
+        "height",
+        "output",
+        "values",
+        "width"
+      ],
+      "type": "object"
+    },
+    "Region": {
+      "additionalProperties": false,
+      "description": "Intervalle nommé de la timeline.\n\nL'intervalle est un `TimeRange` : jamais vide, semi-ouvert. Deux régions\npeuvent se chevaucher, un chapitre et une zone à revoir par exemple. Se\npose dans les `Regions` de la timeline\n(`Timeline::regions_mut`), qui les\ntiennent triées par instant de début.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/RegionId",
+          "description": "Identifiant sous lequel la région est retirée ou modifiée."
+        },
+        "kind": {
+          "$ref": "#/$defs/RegionKind",
+          "description": "Ce que la région signale."
+        },
+        "label": {
+          "description": "Titre court, montré à la revue et repris comme nom de chapitre.",
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/TimeRange",
+          "description": "Intervalle couvert."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "range"
+      ],
+      "type": "object"
+    },
+    "RegionId": {
+      "description": "Région délimitée sur la timeline.\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "RegionKind": {
+      "description": "Raison d'être d'une `Region`.",
+      "oneOf": [
+        {
+          "const": "Review",
+          "description": "Passage qu'un humain doit revoir avant de valider.",
+          "type": "string"
+        },
+        {
+          "const": "Todo",
+          "description": "Travail que l'agent doit encore faire sur ce passage.",
+          "type": "string"
+        },
+        {
+          "const": "Chapter",
+          "description": "Chapitre du programme fini, repris dans les métadonnées du rendu.",
+          "type": "string"
+        }
+      ]
+    },
+    "Regions": {
+      "description": "Régions de la timeline, toujours triées par instant de début.\n\nIndexées par `range.start` : la carte tient l'ordre, et les régions d'un\nmême début se suivent dans l'ordre d'insertion. Une région ne se lit qu'en\nlecture seule, par `Regions::iter` : déplacer une région, c'est la\nretirer puis la réinsérer, pour que l'index ne mente jamais sur `range`.\nSérialisées comme la liste que `Regions::iter` donne, et relues par\n`Regions::insert` (`serialize/lists.rs`) : l'index ne s'écrit pas.",
+      "items": {
+        "$ref": "#/$defs/Region"
+      },
+      "type": "array"
+    },
+    "Rgb": {
+      "description": "Une couleur sans opacité, huit bits par canal, écrite `#rrggbb`.",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "type": "string"
+    },
+    "Rgba": {
+      "description": "Couleur RVB et opacité, huit bits par canal.\n\n`Display` donne `#rrggbbaa` en minuscules ; `FromStr` accepte les deux\ncasses et rien d'autre que huit chiffres hexadécimaux derrière `#`.\nSérialisée sous cette même forme, par les mêmes deux conversions.",
+      "pattern": "^#[0-9a-fA-F]{8}$",
+      "type": "string"
+    },
+    "Shadow": {
+      "additionalProperties": false,
+      "description": "Ombre portée : les glyphes répétés dessous, décalés, d'une couleur.",
+      "properties": {
+        "blur_px": {
+          "description": "Flou de l'ombre, en pixels de l'image rendue (SV-478) : `0` pour une\nombre franche ; absent d'un fichier d'avant, `0`.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "color": {
+          "$ref": "#/$defs/Rgba",
+          "description": "Couleur de l'ombre, opacité comprise."
+        },
+        "offset_x_px": {
+          "description": "Décalage vers la droite, en pixels de l'image rendue ; négatif vers\nla gauche.",
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "offset_y_px": {
+          "description": "Décalage vers le bas, en pixels de l'image rendue ; négatif vers le\nhaut.",
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "color",
+        "offset_x_px",
+        "offset_y_px"
+      ],
+      "type": "object"
+    },
+    "Shake": {
+      "additionalProperties": false,
+      "description": "Un tremblement : l'image se décale et tourne au hasard — un hasard\nfixé par la trame, le même à chaque rendu —, de moins en moins, de\n`at` à `at + duration`.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Timecode",
+          "description": "L'instant de la piste où il commence, au plus fort."
+        },
+        "duration": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Le temps qu'il met à s'éteindre ; positif."
+        },
+        "strength": {
+          "description": "Sa force, en centièmes : à `100`, un décalage jusqu'à un\ndix-huitième du petit côté du cadre (60 px sur 1080) et une\nrotation jusqu'à 3°.",
+          "format": "int32",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "duration",
+        "strength"
+      ],
+      "type": "object"
+    },
+    "Shape": {
+      "description": "La forme d'un masque.",
+      "oneOf": [
+        {
+          "const": "rectangle",
+          "description": "Un rectangle droit.",
+          "type": "string"
+        },
+        {
+          "const": "ellipse",
+          "description": "Une ellipse inscrite dans le même rectangle.",
+          "type": "string"
+        }
+      ]
+    },
+    "Stream": {
+      "description": "Un flux du conteneur.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Images.",
+          "properties": {
+            "Video": {
+              "additionalProperties": false,
+              "properties": {
+                "codec": {
+                  "description": "Nom du codec : `h264`, `hevc`, `prores`, `av1`, `vp9`…",
+                  "type": "string"
+                },
+                "color": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ColorInfo"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Étiquettes de couleur ; `None` quand le flux n'en porte aucune."
+                },
+                "frame_rate": {
+                  "$ref": "#/$defs/FrameRate",
+                  "description": "Cadence, rationnelle : `24000/1001`, jamais `23.976`."
+                },
+                "height": {
+                  "description": "Hauteur de l'image, en pixels, strictement positive.",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pixel_format": {
+                  "description": "Format des pixels décodés : `yuv420p`, `yuv422p10le`, `rgba`…",
+                  "type": "string"
+                },
+                "width": {
+                  "description": "Largeur de l'image, en pixels, strictement positive.",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "codec",
+                "frame_rate",
+                "height",
+                "pixel_format",
+                "width"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Video"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Son.",
+          "properties": {
+            "Audio": {
+              "additionalProperties": false,
+              "properties": {
+                "channels": {
+                  "description": "Nombre de canaux, strictement positif.",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "codec": {
+                  "description": "Nom du codec : `aac`, `opus`, `pcm_s16le`, `flac`…",
+                  "type": "string"
+                },
+                "language": {
+                  "description": "Langue ISO 639-2 (`fra`, `srp`) ; `None` sans étiquette ou en\n`und`. C'est ce qui distingue les pistes d'une livraison\nmultilingue.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "layout": {
+                  "description": "Disposition des canaux : `mono`, `stereo`, `5.1`… ; `None` quand\nle conteneur ne la nomme pas.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sample_rate": {
+                  "description": "Échantillons par seconde et par canal, strictement positif.",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "channels",
+                "codec",
+                "sample_rate"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Audio"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Sous-titres.",
+          "properties": {
+            "Subtitle": {
+              "additionalProperties": false,
+              "properties": {
+                "codec": {
+                  "description": "Nom du codec : `subrip`, `ass`, `mov_text`, `webvtt`…",
+                  "type": "string"
+                },
+                "language": {
+                  "description": "Langue, code ISO 639-2 (`fra`, `eng`) ; `None` quand le\nconteneur ne l'étiquette pas ou la dit indéterminée.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "codec"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "Subtitle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SubtitleMode": {
+      "description": "Ce que le rendu fait du fichier de sous-titres.",
+      "oneOf": [
+        {
+          "const": "Sidecar",
+          "description": "Le `.srt` livré à côté du fichier de sortie : l'image n'est pas\ntouchée, c'est le lecteur qui affiche ou non.",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Incrustés dans l'image, au style donné : l'image porte le texte,\naucun lecteur n'a à le savoir.",
+          "properties": {
+            "BurnIn": {
+              "additionalProperties": false,
+              "properties": {
+                "style": {
+                  "$ref": "#/$defs/SubtitleStyle",
+                  "description": "Police, taille et marge du texte incrusté."
+                }
+              },
+              "required": [
+                "style"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "BurnIn"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SubtitleStyle": {
+      "additionalProperties": false,
+      "description": "Style d'un sous-titre incrusté.\n\nAucun défaut : la police est celle que le poste a, et en inventer une\nserait inventer ce que fontconfig y trouve. Le style est donc donné\navec le mode, ou le mode n'est pas `BurnIn`.",
+      "properties": {
+        "font": {
+          "description": "Nom de la police, tel que fontconfig la nomme.",
+          "type": "string"
+        },
+        "karaoke": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Karaoke"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Le surlignage mot à mot (SV-424) : groupes de mots, mot prononcé\nsurligné, entrée animée. Absent, la réplique entière, et le champ\nne s'écrit pas."
+        },
+        "margin": {
+          "description": "Distance entre le bas du texte et le bas de l'image, en pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "positions": {
+          "description": "Les hauteurs par passage (SV-486) : posées à la main, ou choisies\npour éviter un sujet qui bouge. Vide, la marge seule, et le champ\nne s'écrit pas.",
+          "items": {
+            "$ref": "#/$defs/CaptionHeight"
+          },
+          "type": "array"
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextPreset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Modèle de style du texte (SV-423) : couleurs, contour, ombre, fond,\ngras. Absent, le blanc contouré de noir d'avant, et le champ ne\ns'écrit pas : une piste d'avant se relit et se réécrit à l'octet."
+        },
+        "size": {
+          "description": "Hauteur de la police, en pixels de l'image rendue.",
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "font",
+        "margin",
+        "size"
+      ],
+      "type": "object"
+    },
+    "SubtitleTrack": {
+      "additionalProperties": false,
+      "description": "Une piste de sous-titres attachée au projet : ce qu'un rendu fait du\nfichier de cette langue.\n\nLa langue n'est pas un champ : c'est la clé sous laquelle le projet\nrange la piste, et l'écrire deux fois laisserait les deux diverger.",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/SubtitleMode",
+          "description": "Livrés à côté de la sortie, ou incrustés dans l'image."
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "TextLayer": {
+      "additionalProperties": false,
+      "description": "Calque texte d'une piste `TrackKind::Text`.\n\nTout est public sauf les deux champs qui portent une règle : `content`,\nborné à `TextLayer::MAX_CONTENT_CHARS` caractères, et `position`, dans\nl'image. Le constructeur, `TextLayer::set_content`,\n`TextLayer::set_position` et la désérialisation appliquent les mêmes\nrègles.",
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/Anchor",
+          "description": "Point du bloc de texte posé sur la position."
+        },
+        "content": {
+          "description": "Texte d'un calque, au plus `TextLayer::MAX_CONTENT_CHARS` caractères,\nsans caractère de commande autre que le saut de ligne et la tabulation.",
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u0008\\u000B-\\u001F\\u007F-\\u009F]*$",
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/LayerId",
+          "description": "Identifiant sous lequel le calque est retiré ou modifié."
+        },
+        "motion": {
+          "$ref": "#/$defs/TextMotion",
+          "description": "Entrée et sortie animées (SV-427) ; tues au fichier sans geste, et\nun projet d'avant se relit immobile."
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "range": {
+          "$ref": "#/$defs/TimeRange",
+          "description": "Intervalle de la timeline pendant lequel le calque est visible."
+        },
+        "style": {
+          "$ref": "#/$defs/TextStyle",
+          "description": "Police, corps, couleurs, alignement."
+        }
+      },
+      "required": [
+        "anchor",
+        "content",
+        "id",
+        "position",
+        "range",
+        "style"
+      ],
+      "type": "object"
+    },
+    "TextMotion": {
+      "additionalProperties": false,
+      "description": "L'entrée et la sortie d'un calque ; `None` de chaque côté sans geste.",
+      "properties": {
+        "entrance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Animation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Le geste qui ouvre le calque, au début de son intervalle."
+        },
+        "exit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Animation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Le geste qui le ferme, à la fin de son intervalle."
+        }
+      },
+      "type": "object"
+    },
+    "TextPreset": {
+      "description": "Un modèle de style prêt à l'emploi.",
+      "oneOf": [
+        {
+          "const": "Tiktok",
+          "description": "Blanc, gras, contour noir d'un quinzième du corps, ombre douce : le\nsous-titre des vidéos courtes.",
+          "type": "string"
+        },
+        {
+          "const": "Neon",
+          "description": "Blanc, contour cyan, ombre magenta floue.",
+          "type": "string"
+        },
+        {
+          "const": "ClassicSubtitle",
+          "description": "Blanc sur un fond noir à 70 %, avec sa marge.",
+          "type": "string"
+        },
+        {
+          "const": "YoutubeTitle",
+          "description": "Jaune, gras, contour noir et ombre douce : la vignette de `YouTube`.",
+          "type": "string"
+        },
+        {
+          "const": "Minimal",
+          "description": "Blanc, une ombre légère et rien d'autre.",
+          "type": "string"
+        },
+        {
+          "const": "Episode",
+          "description": "Blanc, gras, contour noir d'un quinzième du corps et ombre douce :\nle sous-titre des épisodes.",
+          "type": "string"
+        },
+        {
+          "const": "Badge",
+          "description": "Texte presque noir sur un fond jaune plein aux coins arrondis, bordé\nde noir, sans contour ni ombre : l'étiquette « STEP 1 » (SV-478).",
+          "type": "string"
+        },
+        {
+          "const": "Pill",
+          "description": "Texte presque noir sur une gélule blanche pleine, sans contour ni\nombre (SV-478).",
+          "type": "string"
+        }
+      ]
+    },
+    "TextStyle": {
+      "additionalProperties": false,
+      "description": "Apparence d'un calque texte.",
+      "properties": {
+        "align": {
+          "$ref": "#/$defs/Align",
+          "description": "Alignement des lignes d'un texte multiligne dans son bloc."
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rgba"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fond du bloc de texte ; `None` pour un texte posé à même l'image."
+        },
+        "color": {
+          "$ref": "#/$defs/Rgba",
+          "description": "Couleur des glyphes."
+        },
+        "finish": {
+          "$ref": "#/$defs/Finish",
+          "description": "Gras, ombre, interligne et marge du fond (SV-423) ; neutre, il ne\ns'écrit pas, et un style d'avant se relit neutre."
+        },
+        "font_family": {
+          "description": "Famille de police telle que le système la nomme (`DejaVu Sans`) ; sa\nrésolution vers un fichier appartient au rendu.",
+          "type": "string"
+        },
+        "outline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outline"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Contour des glyphes ; `None` sans contour."
+        },
+        "size_px": {
+          "description": "Corps du texte, en pixels de l'image rendue.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "align",
+        "color",
+        "font_family",
+        "size_px"
+      ],
+      "type": "object"
+    },
+    "TimeRange": {
+      "additionalProperties": false,
+      "description": "Intervalle `[start, end)` : `start` en fait partie, `end = start + duration`\nn'en fait pas partie.\n\nLa durée est strictement positive : un intervalle contient toujours au\nmoins l'instant `start`. `Debug` donne `[start, end)` en fractions ;\nsérialisé, ce sont `start` et `duration` (`serialize.rs`).",
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/Timecode"
+        },
+        "start": {
+          "$ref": "#/$defs/Timecode"
+        }
+      },
+      "required": [
+        "duration",
+        "start"
+      ],
+      "type": "object"
+    },
+    "Timecode": {
+      "description": "Instant ou durée, `num / den` secondes.\n\n`num` est signé : une différence d'instants ou un décalage de ripple\npeuvent être négatifs. `Display` donne `HH:MM:SS.mmm`, `Debug` la fraction ;\nsérialisé, c'est la chaîne `\"num/den\"` dans sa base (`serialize.rs`).",
+      "pattern": "^(0|-?[1-9][0-9]*)/[1-9][0-9]*$",
+      "type": "string"
+    },
+    "Timeline": {
+      "additionalProperties": false,
+      "description": "La timeline : des pistes ordonnées, des marqueurs, des régions, des\ngroupes de clips liés.\n\nNi `Clone` ni égalité : elle porte le générateur d'identifiants, dont deux\ncopies serviraient les mêmes identifiants. Les pistes se lisent par\n`Timeline::tracks` et `Timeline::track`, s'écrivent par\n`Timeline::track_mut` pour tout sauf leurs clips, que seuls\n`Timeline::add_clip` et `Timeline::remove_clip` posent et retirent,\net dont `Timeline::split`, `Timeline::insert`,\n`Timeline::overwrite`, `Timeline::trim`, `Timeline::ripple_delete`,\n`Timeline::lift`, `Timeline::extract`, `Timeline::move_clip`,\n`Timeline::slip` et `Timeline::slide` se composent. Des clips liés\n(`Timeline::link`) suivent ensemble la scission, le déplacement, le\nrognage et le glissement de source de l'un d'eux.\n\nS'écrit champ à champ, sans l'index, que la relecture reconstruit depuis\nles pistes avant de prouver les invariants (`timeline/serialize.rs`) —\nou sans les prouver (`Unvalidated`), pour que `Timeline::validate`\nles rapporte tous et `Timeline::repair` rogne au plus court.",
+      "properties": {
+        "ids": {
+          "$ref": "#/$defs/IdGen"
+        },
+        "links": {
+          "$ref": "#/$defs/Links"
+        },
+        "markers": {
+          "$ref": "#/$defs/Markers"
+        },
+        "master": {
+          "$ref": "#/$defs/Master",
+          "default": {}
+        },
+        "regions": {
+          "$ref": "#/$defs/Regions"
+        },
+        "settings": {
+          "$ref": "#/$defs/TimelineSettings"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/$defs/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ids",
+        "links",
+        "markers",
+        "regions",
+        "settings",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "TimelineSettings": {
+      "additionalProperties": false,
+      "description": "Réglages d'une timeline : base de temps, cadence, résolution.\n\nFixés à la construction ; aucune règle ne les lie encore aux clips. Les\nchamps sont privés : une résolution nulle ne se construit pas, même\ndepuis un fichier, où les trois champs s'écrivent sous leur nom.",
+      "properties": {
+        "frame_rate": {
+          "$ref": "#/$defs/FrameRate"
+        },
+        "resolution": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "format": "uint32",
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "format": "uint32",
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "time_base": {
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "frame_rate",
+        "resolution",
+        "time_base"
+      ],
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "description": "Piste de la timeline.\n\n`id` et `kind` ne changent pas après la construction : une piste typée\nreste typée. `name` et `muted` ne portent aucune règle ; `locked` ferme\nla piste au montage, à commencer par\n`Timeline::insert`\n(`Error::TrackLocked`). Les clips ne\ns'écrivent que par la timeline (`Timeline::add_clip`,\nqui refuse un chevauchement, et `Timeline::remove_clip`) ;\nles transitions, par `Track::set_transition`, qui exige une coupe,\n`Track::remove_transition` et le retrait d'un des deux clips ; les\ncalques, par `Timeline::add_layer`, qui exige\nune piste `Text`, refuse un chevauchement et une borne hors trame, par\n`Timeline::replace_layer`, qui refuse\nde même un chevauchement et une plage déplacée hors trame, et par\n`Track::remove_layer`. En lecture, `Track::clips`, `Track::transitions` et\n`Track::layers` rendent ce que la piste porte, dans son ordre.\nSérialisée sans ses index, que la relecture reconstruit par ces mêmes\nécritures (`track/serialize.rs`).",
+      "properties": {
+        "clips": {
+          "items": {
+            "$ref": "#/$defs/Clip"
+          },
+          "type": "array"
+        },
+        "duck": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Duck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tu sans ducking (SV-414)."
+        },
+        "guide": {
+          "description": "Tu hors guide (SV-485) : un projet d'avant se relit sans guide.",
+          "type": "boolean"
+        },
+        "id": {
+          "$ref": "#/$defs/TrackId"
+        },
+        "kind": {
+          "$ref": "#/$defs/TrackKind"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/TextLayer"
+          },
+          "type": "array"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "muted": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pan": {
+          "$ref": "#/$defs/Pan"
+        },
+        "solo": {
+          "description": "Tus hors solo et au centre, comme le volume (SV-413).",
+          "type": "boolean"
+        },
+        "synthetic": {
+          "description": "Tu hors marquage, comme le solo (SV-474).",
+          "type": "boolean"
+        },
+        "transitions": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(0|-?[1-9][0-9]*)/[1-9][0-9]*$": {
+              "$ref": "#/$defs/Transition"
+            }
+          },
+          "type": "object"
+        },
+        "volume": {
+          "$ref": "#/$defs/Volume",
+          "description": "Tu à sa valeur par défaut : une piste dont personne n'a touché le\nvolume s'écrit comme avant qu'il n'existe."
+        }
+      },
+      "required": [
+        "clips",
+        "id",
+        "kind",
+        "layers",
+        "locked",
+        "muted",
+        "name",
+        "transitions"
+      ],
+      "type": "object"
+    },
+    "TrackId": {
+      "description": "Piste de la timeline.\n\nSérialisé comme l'entier qu'il enveloppe.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "TrackKind": {
+      "description": "Nature d'une piste : ce qu'on y pose doit lui correspondre.",
+      "oneOf": [
+        {
+          "const": "Video",
+          "description": "Images.",
+          "type": "string"
+        },
+        {
+          "const": "Audio",
+          "description": "Son.",
+          "type": "string"
+        },
+        {
+          "const": "Subtitle",
+          "description": "Sous-titres.",
+          "type": "string"
+        },
+        {
+          "const": "Text",
+          "description": "Calques texte : titres, cartons.",
+          "type": "string"
+        }
+      ]
+    },
+    "Transform": {
+      "additionalProperties": false,
+      "description": "La transformation de l'image d'un clip : une `Pose` à chaque instant.",
+      "properties": {
+        "crop_bottom": {
+          "$ref": "#/$defs/Animated_0_100",
+          "default": 0,
+          "description": "Part ôtée en bas, en centièmes de sa hauteur."
+        },
+        "crop_left": {
+          "$ref": "#/$defs/Animated_0_100",
+          "default": 0,
+          "description": "Part ôtée à gauche, en centièmes de sa largeur."
+        },
+        "crop_right": {
+          "$ref": "#/$defs/Animated_0_100",
+          "default": 0,
+          "description": "Part ôtée à droite, en centièmes de sa largeur."
+        },
+        "crop_top": {
+          "$ref": "#/$defs/Animated_0_100",
+          "default": 0,
+          "description": "Part de l'image ôtée en haut, en centièmes de sa hauteur."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Animated_0_100",
+          "default": 100,
+          "description": "Opacité, en centièmes : `0` transparente, `100` opaque."
+        },
+        "rotation": {
+          "$ref": "#/$defs/Animated_m360_360",
+          "default": 0,
+          "description": "Rotation autour du centre de l'image, en degrés, sens horaire."
+        },
+        "scale": {
+          "$ref": "#/$defs/Animated_1_1000",
+          "default": 100,
+          "description": "Taille, en centièmes de l'image ramenée au cadre : `100` telle quelle."
+        },
+        "x": {
+          "$ref": "#/$defs/Animated_m16384_16384",
+          "default": 0,
+          "description": "Décalage du centre vers la droite, en pixels du cadre de la timeline."
+        },
+        "y": {
+          "$ref": "#/$defs/Animated_m16384_16384",
+          "default": 0,
+          "description": "Décalage du centre vers le bas, en pixels du cadre de la timeline."
+        }
+      },
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "Fondu posé sur une coupe : `duration` secondes de mélange entre le clip\nsortant et le clip entrant.\n\nLes champs sont publics ; les règles sont celles de la pose\n(`Track::set_transition`) : la durée est\nstrictement positive et n'excède la durée timeline d'aucun des deux clips.",
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/Timecode",
+          "description": "Durée du mélange, en secondes de la timeline."
+        },
+        "kind": {
+          "$ref": "#/$defs/TransitionKind",
+          "description": "Forme du fondu."
+        }
+      },
+      "required": [
+        "duration",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "TransitionKind": {
+      "description": "Forme d'une transition.\n\nChacune est une forme que `xfade` rend directement ; l'audio fait un\n`acrossfade` dans tous les cas.",
+      "oneOf": [
+        {
+          "const": "CrossFade",
+          "description": "Fondu enchaîné : le sortant s'efface pendant que l'entrant apparaît.",
+          "type": "string"
+        },
+        {
+          "const": "DipToBlack",
+          "description": "Fondu au noir, puis depuis le noir.",
+          "type": "string"
+        },
+        {
+          "const": "DipToWhite",
+          "description": "Fondu au blanc, puis depuis le blanc.",
+          "type": "string"
+        },
+        {
+          "const": "WipeFromLeft",
+          "description": "Volet : une frontière nette découvre l'entrant depuis la gauche.",
+          "type": "string"
+        },
+        {
+          "const": "WipeFromRight",
+          "description": "Volet depuis la droite.",
+          "type": "string"
+        },
+        {
+          "const": "WipeFromTop",
+          "description": "Volet depuis le haut.",
+          "type": "string"
+        },
+        {
+          "const": "WipeFromBottom",
+          "description": "Volet depuis le bas.",
+          "type": "string"
+        },
+        {
+          "const": "SlideFromLeft",
+          "description": "Glissement : l'entrant entre par la gauche et recouvre le sortant,\nqui reste en place.",
+          "type": "string"
+        },
+        {
+          "const": "SlideFromRight",
+          "description": "Glissement depuis la droite.",
+          "type": "string"
+        },
+        {
+          "const": "SlideFromTop",
+          "description": "Glissement depuis le haut.",
+          "type": "string"
+        },
+        {
+          "const": "SlideFromBottom",
+          "description": "Glissement depuis le bas.",
+          "type": "string"
+        },
+        {
+          "const": "PushFromLeft",
+          "description": "Poussée : l'entrant entre par la gauche et pousse le sortant hors\nde l'image.",
+          "type": "string"
+        },
+        {
+          "const": "PushFromRight",
+          "description": "Poussée depuis la droite.",
+          "type": "string"
+        },
+        {
+          "const": "PushFromTop",
+          "description": "Poussée depuis le haut.",
+          "type": "string"
+        },
+        {
+          "const": "PushFromBottom",
+          "description": "Poussée depuis le bas.",
+          "type": "string"
+        },
+        {
+          "const": "ZoomIn",
+          "description": "Zoom : le sortant grossit vers le centre et se fond dans l'entrant.",
+          "type": "string"
+        },
+        {
+          "const": "CircleOpen",
+          "description": "Cercle qui s'ouvre : l'entrant apparaît dans un disque qui grandit\ndepuis le centre.",
+          "type": "string"
+        },
+        {
+          "const": "CircleClose",
+          "description": "Cercle qui se ferme : le sortant reste dans un disque qui se\nresserre vers le centre.",
+          "type": "string"
+        },
+        {
+          "const": "Dissolve",
+          "description": "Dissolution : l'entrant gagne point par point, au hasard.",
+          "type": "string"
+        },
+        {
+          "const": "Blur",
+          "description": "Flou : le sortant se brouille dans l'entrant.",
+          "type": "string"
+        },
+        {
+          "const": "Pixelize",
+          "description": "Pixels : l'image se pixellise puis se reforme sur l'entrant.",
+          "type": "string"
+        },
+        {
+          "const": "CurtainHorizontal",
+          "description": "Rideau horizontal : une bande horizontale s'ouvre depuis le milieu.",
+          "type": "string"
+        },
+        {
+          "const": "CurtainVertical",
+          "description": "Rideau vertical : une bande verticale s'ouvre depuis le milieu.",
+          "type": "string"
+        }
+      ]
+    },
+    "VideoEffects": {
+      "additionalProperties": false,
+      "description": "Les effets de l'image d'un clip.",
+      "properties": {
+        "blur": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Flou gaussien : `100` brouille l'image d'un rayon d'un\ncinquante-quatrième de sa hauteur."
+        },
+        "grain": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Grain de pellicule, sur la luminance, renouvelé à chaque trame."
+        },
+        "key": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Key"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Le fond rendu transparent (SV-447) ; aucun par défaut."
+        },
+        "lut": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Lut"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Un look importé, et sa force ; aucun par défaut."
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Mask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "La forme hors de laquelle l'image est transparente (SV-447)."
+        },
+        "monochrome": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Noir et blanc : `100` ôte toute la couleur, `50` la moitié."
+        },
+        "sharpen": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Netteté (masque flou) : `100` relève les contours d'une fois et\ndemie leur écart."
+        },
+        "vignette": {
+          "$ref": "#/$defs/Animated_0_100",
+          "description": "Vignette : les bords assombris, jusqu'au noir aux coins à `100`."
+        }
+      },
+      "type": "object"
+    },
+    "Volume": {
+      "description": "Le volume d'une piste, de `0` à `Volume::MAX`.",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Un projet : sa timeline, ses médias, son glossaire, ses pistes de\nsous-titres, ses réglages, sous une version de schéma.\n\nSe construit par `Project::new`, à la version courante, et s'écrit et\nse relit par `Project::to_json` et `Project::from_json`.",
+  "properties": {
+    "schema_version": {
+      "const": 3
+    },
+    "glossary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Glossary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Les termes que la traduction ne touche pas ; `None` : aucun."
+    },
+    "media": {
+      "$ref": "#/$defs/MediaIndex",
+      "description": "Ce que les clips désignent par identifiant."
+    },
+    "metadata": {
+      "$ref": "#/$defs/ProjectMeta",
+      "description": "Nom, dates, logiciel qui l'a écrit."
+    },
+    "settings": {
+      "$ref": "#/$defs/ProjectSettings",
+      "description": "Réglages du projet."
+    },
+    "subtitles": {
+      "additionalProperties": false,
+      "description": "Les pistes de sous-titres attachées, une par langue ; vide quand\naucune ne l'est. Le texte de chacune vit dans le répertoire frère\n(`subtitles.rs`), à un chemin dérivé de la langue : le fichier ne\nporte que cet index.\n\nRelu par le visiteur de `subtitles.rs`, qui refuse deux graphies\nd'une même étiquette : `{\"fr\": …, \"FR\": …}` sont deux clés JSON\ndistinctes que la remise en forme de `LanguageTag` confondrait,\nla dernière gagnant en silence.",
+      "patternProperties": {
+        "^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?$": {
+          "$ref": "#/$defs/SubtitleTrack"
+        }
+      },
+      "type": "object"
+    },
+    "timeline": {
+      "$ref": "#/$defs/Timeline",
+      "description": "Le montage."
+    }
+  },
+  "required": [
+    "media",
+    "metadata",
+    "schema_version",
+    "settings",
+    "subtitles",
+    "timeline"
+  ],
+  "title": "Project",
+  "type": "object"
+}

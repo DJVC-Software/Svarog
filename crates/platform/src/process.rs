@@ -17,8 +17,10 @@ use std::time::Duration;
 
 use tokio::process::Child;
 
+pub use self::followed::Followed;
 use self::streams::collect;
 
+mod followed;
 mod streams;
 
 /// 1 Mio par flux : au-delà de tout JSON de `ffprobe`, et bien en deçà de ce
@@ -133,12 +135,10 @@ impl Command {
         } else {
             Stdio::null()
         };
-        let mut child = self
-            .spawn(Group::Shared, stdin)
-            .map_err(|source| Error::Spawn {
-                command: line.clone(),
-                source,
-            })?;
+        let mut child = self.command(stdin).spawn().map_err(|source| Error::Spawn {
+            command: line.clone(),
+            source,
+        })?;
         // `id()` n'est `None` qu'une fois l'enfant attendu jusqu'au bout ;
         // personne ne l'a encore attendu.
         let pid = child
@@ -178,27 +178,23 @@ impl Command {
     /// [`Handle::enter`](tokio::runtime::Handle::enter) : l'enfant s'y
     /// enregistre pour être récolté.
     ///
-    /// **L'enfant a son propre groupe de processus** : le
-    /// Ctrl-C du terminal ne l'atteint plus. Un processus suivi ne s'arrête
-    /// que par la demande de son appelant, qui est seul à savoir ce qu'il
-    /// faut effacer derrière — sans cela, le signal tuerait ffmpeg avant
-    /// que l'annulation ne soit lue, et l'appelant lirait un échec
-    /// d'encodage là où il attendait un arrêt.
+    /// **L'enfant a son propre groupe de processus**, et ses descendants
+    /// avec lui : le Ctrl-C du terminal ne les atteint plus, et l'arrêt
+    /// de [`Followed`] les emporte tous (voir `followed.rs`).
     ///
     /// # Errors
     ///
     /// [`Error::Spawn`] si le programme ne démarre pas.
-    pub fn start(&self) -> Result<Child, Error> {
+    pub fn start(&self) -> Result<Followed, Error> {
         let line = self.to_string();
         tracing::debug!(command = %line, "lancement suivi");
-        self.spawn(Group::Own, Stdio::null())
-            .map_err(|source| Error::Spawn {
-                command: line,
-                source,
-            })
+        Followed::spawn(self.command(Stdio::null())).map_err(|source| Error::Spawn {
+            command: line,
+            source,
+        })
     }
 
-    fn spawn(&self, group: Group, stdin: Stdio) -> io::Result<Child> {
+    fn command(&self, stdin: Stdio) -> tokio::process::Command {
         let mut command = tokio::process::Command::new(&self.program);
         command
             .args(&self.args)
@@ -209,43 +205,8 @@ impl Command {
             .stderr(Stdio::piped())
             // Si le futur est abandonné, le processus ne survit pas.
             .kill_on_drop(true);
-        if group == Group::Own {
-            detach(&mut command);
-        }
-        command.spawn()
+        command
     }
-}
-
-/// Qui reçoit le Ctrl-C de la console où le processus est lancé.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Group {
-    /// L'enfant reste dans le groupe de l'appelant : le signal du terminal
-    /// les atteint tous les deux. C'est ce que veut un processus court
-    /// ([`Command::run`]), qu'un Ctrl-C doit emporter avec son appelant.
-    Shared,
-    /// L'enfant a son groupe : le signal du terminal ne l'atteint pas, et
-    /// son appelant décide seul de son arrêt.
-    Own,
-}
-
-/// Sort `command` du groupe de processus de l'appelant.
-///
-/// Sous Unix, le terminal envoie `SIGINT` au groupe de premier plan
-/// entier ; sous Windows, la console diffuse `CTRL_C_EVENT` à tous les
-/// processus qui lui sont attachés. Un groupe à soi ferme les deux voies.
-#[cfg(unix)]
-fn detach(command: &mut tokio::process::Command) {
-    // 0 : l'enfant fonde un groupe dont il est le chef.
-    command.process_group(0);
-}
-
-/// Voir la version Unix ; `CREATE_NEW_PROCESS_GROUP` vaut `0x0000_0200`
-/// (`processthreadsapi.h`). Aucune console n'est créée : le drapeau ne
-/// change que la diffusion du signal, et std y ajoute toujours
-/// `CREATE_UNICODE_ENVIRONMENT`.
-#[cfg(windows)]
-fn detach(command: &mut tokio::process::Command) {
-    command.creation_flags(0x0000_0200);
 }
 
 // Ligne rejouable dans un terminal : un argument vide ou avec un blanc est

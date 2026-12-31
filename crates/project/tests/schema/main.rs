@@ -38,7 +38,7 @@ type R<T> = Result<T, Box<dyn StdError>>;
 
 /// Le fichier publié, tel qu'il est commité. `include_str!` le lit à la
 /// compilation : l'épreuve n'a aucun moyen de l'écrire.
-pub const PUBLISHED: &str = include_str!("../../../../docs/schema/svarog-v2.json");
+pub const PUBLISHED: &str = include_str!("../../../../docs/schema/svarog-v3.json");
 
 /// T1 — le critère d'acceptation du ticket.
 ///
@@ -50,7 +50,7 @@ fn le_schema_genere_est_le_fichier_commite() -> R<()> {
     let generated = svarog_project::schema_json()?;
     assert_eq!(
         generated, PUBLISHED,
-        "docs/schema/svarog-v2.json n'est plus ce que schema_json() produit ; \
+        "docs/schema/svarog-v3.json n'est plus ce que schema_json() produit ; \
          régénérer volontairement, ou reprendre le type qui a changé"
     );
     Ok(())
@@ -64,7 +64,7 @@ fn le_schema_genere_est_le_fichier_commite() -> R<()> {
 /// épreuve rouge.
 #[test]
 fn le_fichier_publie_porte_la_version_courante() {
-    assert_eq!(svarog_project::CURRENT_SCHEMA, 2);
+    assert_eq!(svarog_project::CURRENT_SCHEMA, 3);
 }
 
 /// T2 — le schéma valide chaque projet que le dépôt sait écrire.

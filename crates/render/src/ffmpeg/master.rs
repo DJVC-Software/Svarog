@@ -33,6 +33,7 @@ use svarog_timeline::MixLevels;
 
 use crate::compile::{Assets, Mixing, Shot, compile_shot};
 use crate::domain::{Error, GraphOutput, RenderFile, RenderJob, Streams};
+use crate::effect_book::EffectBook;
 use crate::fonts::FontIndex;
 use crate::graph::{FilterGraph, FilterNode, Input, Labels, Stage};
 use crate::port::Cancel;
@@ -62,6 +63,7 @@ const MARGIN: i32 = 10;
 pub(super) struct Bench<'a> {
     pub(super) job: &'a RenderJob,
     pub(super) fonts: &'a FontIndex,
+    pub(super) effects: &'a EffectBook,
     pub(super) binaries: &'a FfmpegBinaries,
     pub(super) dir: &'a Path,
 }
@@ -123,6 +125,7 @@ impl Bench<'_> {
         let assets = Assets {
             media: &self.job.media_index,
             fonts: self.fonts,
+            effects: self.effects,
         };
         // Ce que le rendu tait ne compte pas : le master se mesure sur ce
         // qui reste (SV-484). Une piste guide non plus, même dans une

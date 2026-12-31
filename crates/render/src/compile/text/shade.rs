@@ -20,24 +20,26 @@ use svarog_timeline::Shadow;
 use crate::graph::VideoLabel;
 
 use super::super::Builder;
-use super::rounded::pair;
+use super::rounded::{Options, pair};
 use super::style::color;
 
 impl Builder<'_> {
     /// Pose sur `from` l'ombre `shadow` du texte d'options `drawn` (celles
-    /// d'une passe du texte, ses gestes compris), la branche coupée à la
+    /// d'une passe du texte, ses gestes compris, une par image d'un geste
+    /// qui change le corps), la branche coupée à la
     /// fenêtre `(start, end)` où le calque se montre ; écrit `to`.
     pub(super) fn soft_shadow(
         &mut self,
         (from, to): (VideoLabel, VideoLabel),
         shadow: Shadow,
-        (drawn, (start, end)): (Vec<(String, String)>, (&str, &str)),
+        (drawn, (start, end)): (Vec<Options>, (&str, &str)),
     ) {
         let [kept, base, cut, blurred] = [(); 4].map(|()| self.labels.video());
         self.node("split", Vec::new(), (&[from], &[kept, base]));
         let window = vec![pair("start", start), pair("end", end)];
         self.node("trim", window, (&[base], &[cut]));
-        let painted = self.painted(cut, cast(drawn, shadow));
+        let casts = drawn.into_iter().map(|one| cast(one, shadow));
+        let painted = self.painted(cut, casts.collect());
         let hundredths = u32::from(shadow.blur_px.max(1)) * 50;
         let sigma = format!("{}.{:02}", hundredths / 100, hundredths % 100);
         let blur = vec![pair("sigma", &sigma)];

@@ -7,7 +7,11 @@
 //!
 //! Mesuré sur ffmpeg 9 : `fontsize`, `alpha`, `x` et `y` se réévaluent à
 //! chaque trame, et `text_w`/`text_h` suivent le corps de la trame — un
-//! bloc qui grandit reste posé sur son ancre. Chaque geste donne une
+//! bloc qui grandit reste posé sur son ancre. Le corps ne s'écrit
+//! pourtant jamais en fonction de `t` dans un nœud : le ffmpeg 8.0.1
+//! d'Ubuntu 26.04 en meurt, et `frames.rs` pose un nœud par image du
+//! geste, l'expression de [`scale_at`] prise à l'instant de cette image
+//! (SV-516). Chaque geste donne une
 //! avancée `p`, de 0 au début de l'entrée (ou à la fin de la sortie) à 1
 //! en place ; la sortie est l'entrée jouée à rebours. Les deux se
 //! composent : opacités et corps se multiplient, décalages s'ajoutent.
@@ -19,7 +23,7 @@ use svarog_timeline::{Animation, AnimationKind, TextLayer};
 
 /// Ce que les gestes d'un calque changent ; `None` laisse l'option telle
 /// qu'un calque immobile l'écrit.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct Moving {
     /// L'opacité, de 0 à 1.
     pub(super) alpha: Option<String>,
@@ -51,12 +55,28 @@ struct Effect {
 
 /// Les expressions des gestes de `layer`, aux instants de `clock`.
 pub(super) fn moving(layer: &TextLayer, clock: &Clock) -> Moving {
+    composed(layer, clock, "t")
+}
+
+/// Le facteur du corps de `layer` à l'instant `at`, une expression sans
+/// `t` ; `None` si aucun geste ne touche au corps.
+pub(super) fn scale_at(layer: &TextLayer, clock: &Clock, at: &str) -> Option<String> {
+    composed(layer, clock, at).scale
+}
+
+/// Vrai si le geste `kind` change le corps.
+pub(super) fn scales(kind: AnimationKind) -> bool {
+    effect(kind, "").scale.is_some()
+}
+
+/// Les expressions des gestes de `layer`, le temps lu dans `time`.
+fn composed(layer: &TextLayer, clock: &Clock, time: &str) -> Moving {
     let entrance = layer.motion.entrance.map(|animation| {
-        let p = format!("clip((t-{})/{},0,1)", clock.start, length(animation));
+        let p = format!("clip(({time}-{})/{},0,1)", clock.start, length(animation));
         (animation.kind, p, 1)
     });
     let exit = layer.motion.exit.map(|animation| {
-        let p = format!("clip(({}-t)/{},0,1)", clock.end, length(animation));
+        let p = format!("clip(({}-{time})/{},0,1)", clock.end, length(animation));
         (animation.kind, p, -1)
     });
     let mut moving = Moving::default();

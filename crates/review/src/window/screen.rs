@@ -24,6 +24,7 @@ use super::timeline::{self, Sight, View};
 use super::{Window, bar, help, keys, panes, style};
 use crate::album::Album;
 use crate::domain::{Desk, Edit, Export, Hush, Order, Phase, Reading, Shelf, Subtitles, TrackId};
+use crate::extension::Offers;
 use crate::insight::curves::Overlay;
 use crate::shelf::Shelves;
 use crate::split::Pane;
@@ -118,6 +119,8 @@ pub(super) struct Parts<'a> {
     pub(super) shelves: Option<&'a mut Shelves>,
     /// Les extensions du projet, si le binaire en a lancé (SV-408).
     pub(super) extensions: Option<&'a mut Lab>,
+    /// Les effets que ces extensions offrent aux clips (SV-510).
+    pub(super) offers: &'a Offers,
     /// Vrai si l'onglet « Texte » est ouvert (SV-426).
     pub(super) lettered: &'a mut bool,
     /// Vrai si l'onglet « Transitions » est ouvert (SV-444).
@@ -155,6 +158,7 @@ impl Window {
             },
             shelves: self.shelves.as_mut(),
             extensions: self.extensions.as_mut(),
+            offers: &self.offers,
             album: &self.album,
             lettered: &mut self.letters.open,
             shaped: &mut self.shapes.open,

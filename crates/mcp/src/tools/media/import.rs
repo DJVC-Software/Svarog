@@ -115,7 +115,7 @@ impl SvarogServer {
     }
 
     /// Joue le lot de la pose, et en rend la réponse dans `answer`.
-    fn lay(&self, laid: Laid, answer: &mut Value) -> Result<(), ToolFailure> {
+    pub(super) fn lay(&self, laid: Laid, answer: &mut Value) -> Result<(), ToolFailure> {
         // La pose passe par `timeline_edit`, qui reprend le verrou du
         // projet : celui de l'import est rendu avant (`placed.rs`).
         let placed = self.edit_on_behalf(laid.batch)?;

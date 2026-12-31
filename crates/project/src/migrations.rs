@@ -12,9 +12,10 @@
 //! [`CURRENT_SCHEMA`](crate::CURRENT_SCHEMA) sans sa migration le fait
 //! échouer, comme une montée sans la fixture du nouveau schéma dans
 //! `tests/fixtures/` (`tests/migrations.rs` en exige une par schéma, du
-//! premier au courant). Elle porte aujourd'hui une étape, celle du schéma
-//! 2 (`subtitles.rs`, SV-147) : l'index des pistes de sous-titres, vide,
-//! posé sur un fichier qui n'en avait pas. Sa mécanique, elle, se prouve
+//! premier au courant). Elle porte aujourd'hui deux étapes : celle du
+//! schéma 2 (`subtitles.rs`, SV-147), l'index des pistes de sous-titres,
+//! vide, posé sur un fichier qui n'en avait pas ; celle du schéma 3
+//! (`generated.rs`, SV-512), la table des médias générés, vide. Sa mécanique, elle, se prouve
 //! sur des migrations d'essai qui n'existent que dans les tests
 //! (`samples.rs`) : une vraie étape est écrite pour un schéma donné, et
 //! elle ne sait pas jouer les cas qu'un garde-fou doit voir tomber.
@@ -29,6 +30,7 @@ use serde_json::Value;
 
 use crate::error::Error;
 
+mod generated;
 #[cfg(test)]
 pub(crate) mod samples;
 mod subtitles;
@@ -65,7 +67,7 @@ pub(crate) trait Migration {
 
 /// La chaîne des migrations, du premier schéma au courant, une par
 /// incrément et dans l'ordre.
-pub(crate) const CHAIN: &[&dyn Migration] = &[&subtitles::AddSubtitles];
+pub(crate) const CHAIN: &[&dyn Migration] = &[&subtitles::AddSubtitles, &generated::AddGenerated];
 
 /// Les étapes de `chain` devant une valeur au schéma `from` : chacune à
 /// partir de `from`, dans l'ordre de la chaîne. Aucune si `from` est au

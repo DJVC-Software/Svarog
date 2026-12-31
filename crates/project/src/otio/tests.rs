@@ -111,6 +111,7 @@ fn clip(timeline: &mut Timeline, at: i64, seconds: i64) -> Result<Clip, Box<dyn 
         video_effects: svarog_timeline::VideoEffects::NEUTRAL,
         reverse: false,
         freeze: false,
+        extension_effects: Vec::new(),
     })
 }
 
@@ -240,7 +241,7 @@ fn the_timeline_names_the_project_and_keeps_its_schema_and_settings() -> TestRes
     assert_eq!(
         otio["metadata"],
         json!({"svarog": {
-            "schema_version": 2,
+            "schema_version": 3,
             "settings": {"time_base": 48_000, "frame_rate": "25/1", "resolution": [1920, 1080]}
         }})
     );
