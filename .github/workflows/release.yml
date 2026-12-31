@@ -23,7 +23,7 @@ jobs:
   notes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # git-cliff lit l'historique et les tags ; un clone superficiel n'en a pas.
           fetch-depth: 0
@@ -53,7 +53,7 @@ jobs:
           - { os: macos-latest, target: aarch64-apple-darwin }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # rustup lit rust-toolchain.toml et installe la version épinglée ; la
       # cible croisée s'ajoute à cette toolchain-là.
       - run: rustup show
