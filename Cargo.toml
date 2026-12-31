@@ -178,7 +178,7 @@ tracing-subscriber = { version = "=0.3.23", default-features = false }
 # en texture. Le rasteriseur qu'epaint prend déjà pour ses glyphes, à la
 # même version et aux mêmes features : aucun crate de plus dans l'arbre.
 # Apache-2.0 OR MIT.
-vello_cpu = { version = "=0.1.0", default-features = false }
+vello_cpu = { version = "=0.5.0", default-features = false }
 # Transcription locale (SV-096) : liaison sûre de whisper.cpp, sans `unsafe`
 # de notre côté. `whisper-rs-sys` 0.15 embarque les sources de whisper.cpp
 # 1.8.3 et les compile par CMake, ses liaisons par bindgen : CMake et
