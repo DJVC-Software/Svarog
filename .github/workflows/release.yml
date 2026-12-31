@@ -34,7 +34,7 @@ jobs:
       # il ne reste que la section de cette release.
       - run: git cliff --latest --strip all --output release-notes.md
       - run: cat release-notes.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: release-notes.md
@@ -86,7 +86,7 @@ jobs:
             tar -C dist -czf "dist/${name}.tar.gz" "${name}"
           fi
           ls -l dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: archive-${{ matrix.target }}
           path: |
