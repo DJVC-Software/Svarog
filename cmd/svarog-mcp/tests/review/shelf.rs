@@ -187,7 +187,12 @@ const EFFECTS_PICTURE: &str = "../../target/captures/bibliotheque-bruitages.png"
 pub(super) fn effects_shown(shown: &mut Shown) -> TestResult {
     shown.harness.get_by_label("Bruitages").click();
     shown.harness.step();
-    shown.until_shown("boing 1")?;
+    // La génération finit sur son fil, qui ne réveille que la fenêtre :
+    // `until_shown` n'attend que les réponses du serveur, et la dernière
+    // est souvent déjà passée. Sur un runner lent, la génération dépasse
+    // ce moment et rien ne refaisait d'image ; l'attente se fait donc
+    // image par image (SV-509).
+    shown.until(|shown| shown.shows("boing 1"))?;
     Ok(())
 }
 

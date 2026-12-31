@@ -247,11 +247,15 @@ fn a_caption_from_generate_opens_publish_with_it_in_the_caption_field() -> TestR
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1_200.0, 760.0))
         .build_ui_state(show, tabs);
+    // Le champ attendu, pas seulement l'onglet : Publier se montre une fois
+    // les comptes lus au faux Buffer, que « Lecture en cours… » précède.
+    // Deux images ne suffisaient pas à un runner lent (SV-509).
+    let field = egui::accesskit::Role::MultilineTextInput;
     settle(&mut harness, |harness| {
-        harness.state().current() == crate::tabs::Tab::Broadcast
+        harness.query_by_role(field).is_some()
     });
-    harness.run_steps(2);
-    let field = harness.get_by_role(egui::accesskit::Role::MultilineTextInput);
+    assert_eq!(harness.state().current(), crate::tabs::Tab::Broadcast);
+    let field = harness.get_by_role(field);
     assert_eq!(field.accesskit_node().value().as_deref(), Some(caption));
     Ok(())
 }

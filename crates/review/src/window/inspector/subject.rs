@@ -27,7 +27,7 @@ use super::gauge::{self, Gauge, Gauged};
 use crate::domain::{Edit, ItemId, PunchIn, Tracking, read_seconds, shown_seconds};
 use crate::picker::{Pick, Picker};
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(in crate::window) use report::{KEYS, OUTSIDE};
 
 /// Le libellé du fichier de suivi.
@@ -73,7 +73,7 @@ pub(super) struct Tracker {
 impl Tracker {
     /// Le sélecteur du fichier remplacé par `program`, qu'une épreuve fait
     /// répondre à la place de zenity.
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(super) fn picking_with(&mut self, program: PathBuf) {
         self.picker = Picker::new(program);
     }

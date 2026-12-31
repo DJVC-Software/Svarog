@@ -64,9 +64,28 @@ fn montage(dir: &Path) -> Result<Option<Reel>, Box<dyn Error>> {
 }
 
 /// Le lecteur de l'épreuve, son haut-parleur écrivant dans `heard`.
+///
+/// Sans `-probesize 32`, que `Speaker::ffplay` pose aussi, ffmpeg 8.0
+/// sonde 5 Mo de son avant d'écrire quoi que ce soit, soit plus que les
+/// quatre secondes de l'épreuve : le fichier n'existait pas encore à sa
+/// lecture (SV-509). ffmpeg 9 n'attend pas.
 fn player(heard: &Path) -> FfmpegPlayer {
     let args = [
-        "-y", "-v", "error", "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", "pipe:0",
+        "-y",
+        "-v",
+        "error",
+        "-probesize",
+        "32",
+        "-analyzeduration",
+        "0",
+        "-f",
+        "s16le",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-i",
+        "pipe:0",
     ];
     let mut args: Vec<_> = args.into_iter().map(Into::into).collect();
     args.extend(["-flush_packets", "1", "-f", "s16le"].map(Into::into));

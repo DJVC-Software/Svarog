@@ -34,7 +34,12 @@ type Probed = (String, u32, u32);
 /// instant : l'aller-retour WebP avec perte (ou PNG, sans) sur le dégradé
 /// défilant du motif `testsrc`, qui avance de dix à onze niveaux par trame
 /// — une image à un instant éloigné est hors tolérance, la voisine non.
-const TOLERANCE: u8 = 8;
+///
+/// L'écart de la perte dépend de la version de libwebp : 7 au plus ici
+/// (Fedora, ffmpeg 9.0.3), 9 sur le runner macOS (Homebrew, ffmpeg 9.1),
+/// où la borne de 8 tombait sur une case pourtant juste (SV-509). À 16,
+/// deux trames d'écart, vingt niveaux et plus, restent hors tolérance.
+const TOLERANCE: u8 = 16;
 
 // Oracle indépendant de l'adaptateur : le système résout `ffmpeg` sur le
 // `PATH`, ou ne le trouve pas.

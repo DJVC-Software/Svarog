@@ -50,7 +50,9 @@ use super::{Ask, style};
 use crate::domain::{Block, Followed, Hushed, ItemId, Lane, Row, Said, Scene, Subtitles, TrackId};
 
 #[cfg(test)]
-pub(super) use subject::{FILE, FOLLOW, KEYS, OUTSIDE};
+pub(super) use subject::{FILE, FOLLOW};
+#[cfg(all(test, unix))]
+pub(super) use subject::{KEYS, OUTSIDE};
 
 use clip::{Clip, ClipSheet};
 use cue::{CueSheet, Picked};
@@ -217,7 +219,7 @@ pub(super) fn range(range: TimeRange) -> String {
     format!("{} – {}", range.start(), range.end())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 impl super::Window {
     /// Le sélecteur du fichier de suivi remplacé par `program`, qu'une
     /// épreuve fait répondre à la place de zenity.

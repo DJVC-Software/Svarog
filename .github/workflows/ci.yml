@@ -152,6 +152,42 @@ jobs:
           echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
       - run: ffmpeg -version | head -1
         shell: bash
+      # Liberation Sans (SV-509) : les épreuves du rendu des titres la
+      # nomment, pour des mesures en pixels qui ne dépendent pas de la police
+      # par défaut du poste. L'image Ubuntu l'a ; macOS et Windows non, et
+      # la première CI publique est tombée sur « police Liberation Sans
+      # absente ». Sous macOS, le cask l'installe dans ~/Library/Fonts, que
+      # le fontconfig de Homebrew lit ; sous Windows, la police est
+      # déclarée pour la session dans le registre, que lit FontIndex
+      # (crates/render/src/fonts/windows.rs). Même archive, même empreinte
+      # que le cask.
+      - name: polices (brew)
+        if: runner.os == 'macOS'
+        run: |
+          brew install --cask font-liberation
+          fc-cache -f
+          fc-list : family | grep -qx "Liberation Sans"
+      - name: polices (registre)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = "liberation-fonts-ttf-2.1.5"
+          $url = "https://github.com/liberationfonts/liberation-fonts/files/7261482/$archive.tar.gz"
+          Invoke-WebRequest $url -OutFile "$env:RUNNER_TEMP\$archive.tar.gz"
+          $sum = (Get-FileHash "$env:RUNNER_TEMP\$archive.tar.gz" -Algorithm SHA256).Hash
+          if ($sum -ne "7191C669BF38899F73A2094ED00F7B800553364F90E2637010A69C0E268F25D0") {
+            throw "empreinte inattendue : $sum"
+          }
+          tar -xzf "$env:RUNNER_TEMP\$archive.tar.gz" -C "$env:RUNNER_TEMP"
+          $fonts = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
+          New-Item -ItemType Directory -Force $fonts | Out-Null
+          $key = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+          New-Item -Force $key -ErrorAction SilentlyContinue | Out-Null
+          foreach ($face in @(@("Regular", "Liberation Sans"), @("Bold", "Liberation Sans Bold"))) {
+            $file = "$fonts\LiberationSans-$($face[0]).ttf"
+            Copy-Item "$env:RUNNER_TEMP\$archive\LiberationSans-$($face[0]).ttf" $file
+            New-ItemProperty -Path $key -Name "$($face[1]) (TrueType)" -Value $file -Force | Out-Null
+          }
       # otiostat et otiotool (SV-116) : la bibliothèque OTIO de référence
       # relit l'export des fixtures ; sans eux sur le PATH,
       # crates/project/tests/otio.rs se saute en le disant. pipx est sur les

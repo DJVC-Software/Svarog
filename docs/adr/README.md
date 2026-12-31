@@ -29,6 +29,7 @@ la fusion vaut acceptation.
 | [0018](0018-licence-libre.md) | Licence libre : GPL-3.0 | accepté | 2026-12-23 |
 | [0019](0019-extensions.md) | Des extensions, qui montent par le serveur | accepté | 2026-12-23 |
 | [0020](0020-secondes-decimales.md) | Des secondes décimales, exactes, aux frontières | accepté | 2026-12-23 |
+| [0021](0021-medias-generes.md) | Des médias générés par une extension, réglables à la main | accepté | 2026-12-31 |
 
 Statuts de l'index, et rien d'autre :
 

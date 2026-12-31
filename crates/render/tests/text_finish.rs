@@ -10,10 +10,14 @@
 //! allume plus de blanc que le maigre ; le modèle « Titre `YouTube` » allume
 //! du jaune que le sous-titre d'avant n'allume pas.
 //!
-//! La police est `Liberation Sans`, qui a un fichier gras ; le gras simulé
-//! se mesure sur `Noto Sans`, police variable. Sans l'une d'elles, ou sans
-//! ffmpeg, le test le dit sur stderr et rend `Ok(())` — une erreur sous
-//! `SVAROG_REQUIRE_FFMPEG`.
+//! La police est `Liberation Sans`, qui a un fichier gras. Le gras simulé
+//! se mesure sur une famille dont le gras est le fichier de la graisse
+//! normale, ce que fontconfig déclare d'une police variable : l'index de
+//! l'épreuve la pose ainsi sur le fichier maigre de `Liberation Sans`,
+//! plutôt que d'exiger une police variable du poste — `Noto Sans` n'est pas
+//! sur le runner Ubuntu, et y serait en fichiers statiques (SV-509). Sans
+//! `Liberation Sans`, ou sans ffmpeg, le test le dit sur stderr et rend
+//! `Ok(())` — une erreur sous `SVAROG_REQUIRE_FFMPEG`.
 
 #![allow(clippy::print_stderr)]
 
@@ -181,11 +185,20 @@ fn weights(family: &str, test: &str) -> Result<Option<(usize, usize)>, Box<dyn S
     let Some(machine) = machine(test, family)? else {
         return Ok(None);
     };
-    let thin = titled(&machine, style(family), &format!("{test}-maigre"))?;
+    Ok(Some(measured(&machine, family, test)?))
+}
+
+/// Combien de blanc le même texte allume dans `family`, maigre puis gras.
+fn measured(
+    machine: &(FfmpegBinaries, FontIndex),
+    family: &str,
+    test: &str,
+) -> Result<(usize, usize), Box<dyn StdError>> {
+    let thin = titled(machine, style(family), &format!("{test}-maigre"))?;
     let mut bold = style(family);
     bold.finish.bold = true;
-    let thick = titled(&machine, bold, &format!("{test}-gras"))?;
-    Ok(Some((thin.points(white).len(), thick.points(white).len())))
+    let thick = titled(machine, bold, &format!("{test}-gras"))?;
+    Ok((thin.points(white).len(), thick.points(white).len()))
 }
 
 #[test]
@@ -196,11 +209,21 @@ fn a_bold_face_lights_more_of_the_text_than_the_regular_one() -> TestResult {
     Ok(())
 }
 
+/// La mutation qu'elle tue, dans `compile/text/plan.rs` : le gras demandé
+/// perdu quand la famille n'a pas de fichier gras à elle.
 #[test]
 fn a_faux_bold_on_a_variable_font_lights_more_of_the_text_too() -> TestResult {
-    if let Some((thin, thick)) = weights("Noto Sans", "gras-simule")? {
-        assert!(thick * 100 > thin * 115, "maigre {thin}, gras {thick}");
-    }
+    let Some((binaries, fonts)) = machine("gras-simule", "Liberation Sans")? else {
+        return Ok(());
+    };
+    let regular = fonts.resolve("Liberation Sans").ok_or("police maigre")?;
+    let family = "Variable";
+    let variable: FontIndex = [(family, regular), ("Variable Bold", regular)]
+        .into_iter()
+        .collect();
+    assert_eq!(variable.resolve_bold(family), None, "un gras à part");
+    let (thin, thick) = measured(&(binaries, variable), family, "gras-simule")?;
+    assert!(thick * 100 > thin * 115, "maigre {thin}, gras {thick}");
     Ok(())
 }
 

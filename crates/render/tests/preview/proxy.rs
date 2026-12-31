@@ -133,9 +133,16 @@ fn decibels(squares: u64, samples: u64) -> f64 {
 /// proxy est plus petite que celle de la trame **voisine** de la source :
 /// c'est la seule qui tombe si l'aperçu dérivait d'une trame, et son
 /// plancher est mesuré ici même. (2) aucun canal ne s'écarte de plus de
-/// 64 sur 255. (3) au moins 40 dB de rapport signal/bruit. (4) les deux
+/// 128 sur 255. (3) au moins 40 dB de rapport signal/bruit. (4) les deux
 /// tampons **diffèrent** : l'écart n'est pas nul, et le prétendre serait
 /// le mensonge que le ticket refuse.
+///
+/// Le pire canal est un seul échantillon sur un demi-million. Il vaut 43
+/// sur un Ryzen 5600H, avec ffmpeg 9.0.3 comme avec le 8.0.1 d'Ubuntu
+/// 26.04, et 68 sur le runner Ubuntu de GitHub, au même ffmpeg : ce qui
+/// change est le poste, sans doute le chemin SIMD de swscale et x264. Le
+/// proxy agrandi à 1920 de large, lui, donne 213 et 31,8 dB. La borne de 128 sépare encore les deux cas ;
+/// celle de 64 tombait sur le runner sans que rien ne soit faux (SV-509).
 ///
 /// Mutations qui les font tomber : présenter la source au lieu du proxy
 /// (les tampons deviennent identiques, la clause 4 tombe) ; laisser
@@ -166,7 +173,7 @@ fn the_gap_with_the_source_is_bounded_and_smaller_than_a_neighbouring_frame() ->
          voisine ({drifted}) : l'aperçu pourrait rendre une autre trame"
     );
     assert!(
-        worst <= 64,
+        worst <= 128,
         "un canal s'écarte de {worst} sur 255 : le proxy a été agrandi"
     );
     // 40 dB ⟺ Σ × 10 000 ≤ 65 025 × N, sans flottant dans la décision.

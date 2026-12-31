@@ -160,8 +160,11 @@ fn write(veil: Veil, rank: usize, value: i32) -> Veil {
 fn shape_row(ui: &mut Ui, held: &Held<'_, Veil>) -> Option<Veil> {
     column::label(ui, "Forme");
     let value = held.value;
+    // Les trois boutons passent à la ligne quand ils ne tiennent pas : en
+    // DejaVu Sans, plus large que Cantarell, « Inverser » sortait de la
+    // carte au panneau le plus étroit (SV-509).
     let asked = ui
-        .horizontal(|ui| {
+        .horizontal_wrapped(|ui| {
             let mut asked = None;
             for (name, shape) in [("Rectangle", Shape::Rectangle), ("Ellipse", Shape::Ellipse)] {
                 let button = Button::new(name).selected(value.shape == Some(shape));
