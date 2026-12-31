@@ -59,7 +59,7 @@ egui = { version = "=0.36.2", default-features = false }
 # image par image, lu par son arbre d'accessibilité. Sans features : `eframe`
 # rallumerait `accesskit`, et aucune épreuve ne compare de pixels
 # (`snapshot`, `wgpu`).
-egui_kittest = "=0.36.2"
+egui_kittest = "=0.37.0"
 # Le nom du poste écrit dans le fichier de verrou d'un projet (SV-115) : un
 # appel système que `std` n'expose pas, et dont le succédané par variables
 # d'environnement n'a de réponse ni sur macOS ni sur un Linux dont le shell
