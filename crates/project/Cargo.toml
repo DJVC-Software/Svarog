@@ -1,0 +1,86 @@
+[package]
+name = "svarog-project"
+description = "Persistance : format .svarog versionné, migrations, OTIO"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Le fichier de projet (ADR 0005) assemble ce que les domaines savent déjà
+# écrire par derive — la timeline, l'index des médias, le glossaire — sous
+# une version de schéma à lui. serde_json écrit la forme canonique et la
+# relit : c'est ici que le format existe, pas dans les domaines.
+[dependencies]
+# Le poste déclaré dans le fichier de verrou (SV-115) : sur un partage
+# réseau, ni `flock` ni le mode de partage de Windows ne traversent
+# toujours, et c'est alors le seul indice de qui l'a écrit.
+gethostname.workspace = true
+# Le schéma JSON publié du fichier (SV-118) est dérivé des types qui l'écrivent
+# (ADR 0015) et assemblé ici, derrière la feature `schema`. Optionnelle : sans
+# elle, l'arbre normal de ce crate est inchangé.
+schemars = { workspace = true, optional = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+svarog-media.workspace = true
+# Le glossaire et l'étiquette de langue, sans les adaptateurs de parole : ni
+# client HTTP, ni pile TLS, ni ffmpeg pour écrire un fichier.
+svarog-speech.workspace = true
+svarog-timeline.workspace = true
+thiserror.workspace = true
+# La reprise d'un verrou périmé se dit (SV-115) : elle arrive après un
+# arrêt brutal, et rien d'autre ne la signale.
+tracing.workspace = true
+
+# Un exemplaire de chaque variante d'`Error` (SV-141) : la table des codes
+# du serveur MCP se prouve exhaustive dessus, comme celle de `timeline` sur
+# la sienne (ADR 0007). Du code de test dans la bibliothèque, compilé sur
+# demande seulement ; les tests du crate le voient sans la feature.
+[features]
+fixtures = []
+# `schema_json` et le schéma publié (SV-118) : la dérivation traverse les trois
+# domaines que le fichier assemble, donc leurs features viennent avec.
+schema = [
+  "dep:schemars",
+  "svarog-media/schema",
+  "svarog-speech/schema",
+  "svarog-timeline/schema",
+]
+
+[dev-dependencies]
+# Le validateur des épreuves du schéma publié (SV-118) : c'est lui qui rend T2,
+# T3 et T11 capables de tomber, là où un contrôle écrit ici partagerait le bogue
+# du schéma qu'il juge.
+boon.workspace = true
+# Banc du budget « ouverture d'un projet de 10 000 clips < 200 ms »
+# (docs/INGENIERIE.md § 4.2) ; le harnais est celui de criterion, pas celui
+# de `cargo bench`.
+criterion.workspace = true
+# Instantané du projet de référence : la forme écrite est un contrat, tout
+# changement passe par une version de schéma, avec sa migration et sa
+# fixture (src/migrations.rs, tests/fixtures/). Sans couleurs : le journal
+# de CI est brut.
+insta.workspace = true
+# L'exactitude du temps OTIO (SV-116), tenue sur n'importe quel instant :
+# `std` seul, comme dans `timeline`.
+proptest = { workspace = true, features = ["std"] }
+# Le crate se consomme lui-même avec `schema` : c'est ce qui rend la feature
+# active pour ses propres épreuves, que `cargo nextest run --workspace` et
+# `cargo clippy --all-targets` construisent alors sans `--features`. Sans cela,
+# les épreuves du schéma publié seraient compilées hors, donc muettes.
+svarog-project = { workspace = true, features = ["schema"] }
+# Les timelines de référence de `timeline` (SV-045), derrière leur feature.
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+
+# L'écriture canonique et la relecture typée de `fixtures::large(10_000)`,
+# taille du texte comprise (ADR 0005, « Coût mesuré »).
+[[bench]]
+name = "format"
+harness = false
+
+[[example]]
+name = "schema"
+required-features = ["schema"]
+
+[lints]
+workspace = true

@@ -1,0 +1,174 @@
+---
+source: crates/project/src/format/tests.rs
+expression: reference()?.to_json()?
+---
+{
+  "schema_version": 2,
+  "glossary": {
+    "entries": [
+      {
+        "pronunciation": "Svarogue",
+        "source": "Svarog",
+        "target": "Сварог"
+      }
+    ]
+  },
+  "media": {
+    "entries": {}
+  },
+  "metadata": {
+    "app_version": "0.0.0",
+    "created_at": 1700000000,
+    "modified_at": 1700000000,
+    "name": "Référence"
+  },
+  "settings": {
+    "source_language": "fr",
+    "target_language": "sr-Latn"
+  },
+  "subtitles": {
+    "fr": {
+      "mode": "Sidecar"
+    },
+    "sr-Latn": {
+      "mode": {
+        "BurnIn": {
+          "style": {
+            "font": "DejaVu Sans",
+            "margin": 40,
+            "size": 48
+          }
+        }
+      }
+    }
+  },
+  "timeline": {
+    "ids": {
+      "next": 11
+    },
+    "links": [],
+    "markers": [],
+    "regions": [],
+    "settings": {
+      "frame_rate": "25/1",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "time_base": 48000
+    },
+    "tracks": [
+      {
+        "clips": [
+          {
+            "enabled": true,
+            "id": 1,
+            "media": 2,
+            "position": "0/1",
+            "source": {
+              "duration": "2/1",
+              "start": "0/1"
+            },
+            "speed": "1/1"
+          },
+          {
+            "enabled": true,
+            "id": 3,
+            "media": 4,
+            "position": "2/1",
+            "source": {
+              "duration": "3/1",
+              "start": "0/1"
+            },
+            "speed": "1/1"
+          }
+        ],
+        "id": 0,
+        "kind": "Video",
+        "layers": [],
+        "locked": false,
+        "muted": false,
+        "name": "V1",
+        "transitions": {}
+      },
+      {
+        "clips": [
+          {
+            "enabled": true,
+            "id": 6,
+            "media": 7,
+            "position": "0/1",
+            "source": {
+              "duration": "5/1",
+              "start": "0/1"
+            },
+            "speed": "1/1"
+          }
+        ],
+        "id": 5,
+        "kind": "Audio",
+        "layers": [],
+        "locked": false,
+        "muted": false,
+        "name": "A1",
+        "transitions": {}
+      },
+      {
+        "clips": [],
+        "id": 8,
+        "kind": "Text",
+        "layers": [
+          {
+            "anchor": "Center",
+            "content": "Titre",
+            "id": 9,
+            "position": [
+              "1/2",
+              "1/2"
+            ],
+            "range": {
+              "duration": "2/1",
+              "start": "0/1"
+            },
+            "style": {
+              "align": "Center",
+              "background": null,
+              "color": "#ffffffff",
+              "font_family": "DejaVu Sans",
+              "outline": null,
+              "size_px": 48
+            }
+          },
+          {
+            "anchor": "BottomCenter",
+            "content": "Tiers inférieur",
+            "id": 10,
+            "position": [
+              "1/2",
+              "9/10"
+            ],
+            "range": {
+              "duration": "3/1",
+              "start": "2/1"
+            },
+            "style": {
+              "align": "Center",
+              "background": null,
+              "color": "#ffffffff",
+              "font_family": "DejaVu Sans",
+              "outline": {
+                "color": "#000000ff",
+                "width_px": 2
+              },
+              "size_px": 48
+            }
+          }
+        ],
+        "locked": false,
+        "muted": false,
+        "name": "Titres",
+        "transitions": {}
+      }
+    ]
+  }
+}

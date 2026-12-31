@@ -1,0 +1,31 @@
+[package]
+name = "svarog"
+description = "Binaire de la CLI de Svarog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+svarog-cli.workspace = true
+# Configuration depuis l'environnement et journal : chargés ici, injectés
+# dans l'adaptateur (docs/INGENIERIE.md § 2.1).
+svarog-platform.workspace = true
+
+[dev-dependencies]
+# Les tests lisent l'erreur JSON que le binaire écrit sur stderr, et le
+# projet de fixture de `render` s'écrit par la même sérialisation.
+serde_json.workspace = true
+# Le projet que `svarog render` relit n'existe pas dans le dépôt : le banc
+# le compose de la timeline de référence (SV-045) et des médias de
+# `just fixtures`, sondés comme un import les sonderait.
+svarog-media.workspace = true
+svarog-project.workspace = true
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+# `FfmpegBinaries::discover` est asynchrone : un exécuteur `current_thread`
+# le temps de trouver le `ffprobe` qui sonde ces médias.
+tokio = { workspace = true, features = ["rt"] }
+
+[lints]
+workspace = true

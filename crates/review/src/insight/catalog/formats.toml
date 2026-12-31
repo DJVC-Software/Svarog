@@ -1,0 +1,113 @@
+# Les formats (SV-438) : la forme d'ensemble du contenu, quelle que soit
+# son accroche. Mêmes règles que `hooks.toml` ; les indices sont cherchés
+# dans tout le texte du post et l'ouverture de la vidéo.
+
+version = 1
+
+[[formats]]
+id = "tutorial"
+fr = { name = "Tuto", definition = "Apprendre à faire quelque chose, étape par étape.", example = "Comment changer une chambre à air, de A à Z." }
+en = { name = "Tutorial", definition = "Teaching how to do something, step by step.", example = "How to change a bike inner tube, start to finish." }
+cues = { words = ["tuto", "tutoriel", "comment faire", "étape", "étapes", "apprends", "tutorial", "how to", "step by step", "learn"], emojis = ["📝", "👨‍🏫"] }
+
+[[formats]]
+id = "storytime"
+fr = { name = "Storytime", definition = "Le créateur raconte une histoire vécue, face caméra ou en voix off.", example = "Storytime : le pire client de ma carrière." }
+en = { name = "Storytime", definition = "The creator tells a lived story, to camera or in voice-over.", example = "Storytime: the worst client of my career." }
+cues = { words = ["storytime", "histoire vraie", "je vous raconte", "il m'est arrivé", "true story", "let me tell you"] }
+
+[[formats]]
+id = "sketch"
+fr = { name = "Sketch", definition = "Une scène jouée et écrite, souvent comique, avec personnages.", example = "Le client qui négocie le prix d'un café." }
+en = { name = "Sketch", definition = "A written, acted scene, often comic, with characters.", example = "The customer haggling over a coffee price." }
+cues = { words = ["sketch", "parodie", "personnage", "skit", "parody", "character"], emojis = ["🎭", "😂"] }
+
+[[formats]]
+id = "reaction"
+fr = { name = "Réaction", definition = "Le créateur commente à chaud un contenu qu'on voit à l'écran.", example = "Je réagis au nouveau trailer." }
+en = { name = "Reaction", definition = "The creator comments live on a piece of content shown on screen.", example = "Reacting to the new trailer." }
+cues = { words = ["réaction", "je réagis", "react", "reaction", "reacting"] }
+
+[[formats]]
+id = "before-after"
+fr = { name = "Avant / après", definition = "Une transformation montrée par ses deux états.", example = "Rénovation de ma cuisine, avant et après." }
+en = { name = "Before / after", definition = "A transformation shown through its two states.", example = "My kitchen renovation, before and after." }
+cues = { words = ["avant/après", "avant après", "transformation", "relooking", "before and after", "before/after", "glow up", "makeover"] }
+
+[[formats]]
+id = "top-list"
+fr = { name = "Top N", definition = "Une liste classée ou numérotée d'éléments.", example = "Top 5 des jeux indés de l'année." }
+en = { name = "Top N", definition = "A ranked or numbered list of items.", example = "Top 5 indie games of the year." }
+cues = { words = ["top", "classement", "les meilleurs", "les pires", "ranking", "best", "worst"], number = true }
+
+[[formats]]
+id = "pov"
+fr = { name = "POV", definition = "Une scène filmée en point de vue, où le spectateur tient un rôle.", example = "POV : ton premier jour en cuisine étoilée." }
+en = { name = "POV", definition = "A scene shot as a point of view where the viewer plays a role.", example = "POV: your first day in a Michelin kitchen." }
+cues = { starts = ["pov"], words = ["pov:", "pov :"] }
+
+[[formats]]
+id = "vlog"
+fr = { name = "Vlog", definition = "Le quotidien du créateur, filmé au fil d'une journée ou d'un moment.", example = "Une journée dans ma vie de boulanger." }
+en = { name = "Vlog", definition = "The creator's daily life, filmed through a day or a moment.", example = "A day in my life as a baker." }
+cues = { words = ["vlog", "une journée", "ma journée", "day in my life", "daily", "routine", "morning routine"] }
+
+[[formats]]
+id = "explainer"
+fr = { name = "Explication", definition = "Un sujet expliqué simplement, souvent avec schémas ou visuels.", example = "L'inflation expliquée en une minute." }
+en = { name = "Explainer", definition = "A topic explained simply, often with diagrams or visuals.", example = "Inflation explained in one minute." }
+cues = { words = ["expliqué", "explication", "c'est quoi", "comprendre", "pourquoi", "explained", "what is", "understand", "why"] }
+
+[[formats]]
+id = "comparison"
+fr = { name = "Comparatif", definition = "Deux options ou plus confrontées sur les mêmes critères.", example = "iPhone contre Pixel : l'appareil photo." }
+en = { name = "Comparison", definition = "Two or more options compared on the same criteria.", example = "iPhone vs Pixel: the camera." }
+cues = { words = [" vs ", "versus", "comparatif", "comparaison", "contre", "compared", "comparison"] }
+
+[[formats]]
+id = "challenge"
+fr = { name = "Défi", definition = "Une épreuve relevée, avec sa règle et son issue.", example = "30 jours sans sucre : le bilan." }
+en = { name = "Challenge", definition = "A challenge taken on, with its rule and its outcome.", example = "30 days without sugar: the results." }
+cues = { words = ["défi", "challenge", "jours sans", "pendant 30 jours", "days without", "for 30 days", "i tried"] }
+
+[[formats]]
+id = "behind-the-scenes"
+fr = { name = "Coulisses", definition = "La fabrication d'un contenu, d'un produit ou d'un événement.", example = "Comment on a tourné ce clip en une nuit." }
+en = { name = "Behind the scenes", definition = "How a piece of content, product or event gets made.", example = "How we shot this music video in one night." }
+cues = { words = ["coulisses", "making-of", "making of", "envers du décor", "behind the scenes", "bts", "process"] }
+
+[[formats]]
+id = "comment-reply"
+fr = { name = "Réponse à un commentaire", definition = "Le contenu répond à un commentaire affiché à l'écran.", example = "Réponse à @lucie : oui, ça marche aussi au four." }
+en = { name = "Comment reply", definition = "The content answers a comment shown on screen.", example = "Replying to @lucie: yes, it works in the oven too." }
+cues = { words = ["réponse à", "en réponse", "vous m'avez demandé", "replying to", "you asked", "reply to"], starts = ["réponse à", "replying to"] }
+
+[[formats]]
+id = "series-episode"
+fr = { name = "Série à épisodes", definition = "Un épisode numéroté d'une suite qui revient.", example = "Épisode 12 : le dernier boss." }
+en = { name = "Episodic series", definition = "A numbered episode of a recurring series.", example = "Episode 12: the final boss." }
+cues = { words = ["épisode", "ep.", "partie", "part", "episode", "saison", "season", "suite"], number = true }
+
+[[formats]]
+id = "compilation"
+fr = { name = "Compilation", definition = "Un montage de moments courts autour d'un thème.", example = "Les meilleurs fails de la semaine." }
+en = { name = "Compilation", definition = "An edit of short moments around a theme.", example = "Best fails of the week." }
+cues = { words = ["compilation", "compil", "best of", "moments", "fails", "highlights"] }
+
+[[formats]]
+id = "product-test"
+fr = { name = "Test produit", definition = "Un produit essayé et jugé, avec un verdict.", example = "J'ai testé l'aspirateur à 89 € : verdict." }
+en = { name = "Product test", definition = "A product tried and judged, with a verdict.", example = "I tested the $89 vacuum: verdict." }
+cues = { words = ["test", "testé", "avis", "verdict", "unboxing", "déballage", "review", "tested", "worth it"] }
+
+[[formats]]
+id = "debate"
+fr = { name = "Débat", definition = "Une prise de position argumentée sur une question qui divise.", example = "Le télétravail rend-il moins productif ? Mon avis." }
+en = { name = "Debate", definition = "An argued position on a divisive question.", example = "Does remote work make us less productive? My take." }
+cues = { words = ["débat", "mon avis", "avis impopulaire", "pour ou contre", "debate", "my take", "hot take", "pros and cons"] }
+
+[[formats]]
+id = "trend"
+fr = { name = "Tendance", definition = "Le contenu reprend un son, un mème ou un format du moment, adapté à la niche.", example = "La tendance « on ne parle pas de… » version comptable." }
+en = { name = "Trend", definition = "The content rides a current sound, meme or format, adapted to the niche.", example = "The \"we don't talk about…\" trend, accountant edition." }
+cues = { words = ["tendance", "trend", "mème", "meme", "challenge du moment", "trending"] }

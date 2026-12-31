@@ -1,0 +1,49 @@
+[package]
+name = "svarog-cli"
+description = "Adaptateur entrant : commandes clap -> cas d'usage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# `derive` : la ligne de commande se lit sur `Cli`, pas dans un constructeur
+# à la main ; les features par défaut donnent l'aide et les suggestions.
+clap = { workspace = true, features = ["derive"] }
+# La ligne `--json` de `probe` : le chemin et la `MediaInfo`, par derive.
+serde = { workspace = true, features = ["derive"] }
+# Les erreurs sous `--json` : une ligne `{"error":{"code":…,"message":…}}`.
+serde_json.workspace = true
+# `probe` (SV-170) : les binaires ffmpeg trouvés par `media`, la sonde
+# `FfprobeProber` et la `MediaInfo` qu'elle rend.
+svarog-media.workspace = true
+# `--log-level` et `--log-file` se posent sur le `LogConfig` que le binaire
+# a chargé ; la configuration et le journal restent à `platform`.
+svarog-platform.workspace = true
+# `render` (SV-172) relit le projet à rendre : sa timeline et l'index de
+# ses médias sont la tâche qu'on soumet.
+svarog-project.workspace = true
+# La file de rendu (SV-080), son moteur ffmpeg et les états qu'elle rend :
+# `render` ne réécrit ni le lancement, ni le suivi, ni l'arrêt.
+svarog-render.workspace = true
+thiserror.workspace = true
+# `FfmpegBinaries::discover` est asynchrone et la CLI ne l'est pas : un
+# exécuteur `current_thread` le temps de la détection, comme `media` le
+# fait pour chaque lancement. `rt-multi-thread` pour le rendu, dont
+# l'attente bloque un fil pendant que la tâche de suivi doit avancer — un
+# exécuteur à un seul fil gèlerait la file (`render/engine.rs`) ; `signal`
+# pour le Ctrl-C dont SV-172 tire son code 4.
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "signal"] }
+tracing.workspace = true
+
+[dev-dependencies]
+# Un exemplaire de chaque variante de `render::Error` : la table des codes
+# de sortie se prouve exhaustive dessus, un code par exemplaire.
+svarog-render = { workspace = true, features = ["fixtures"] }
+# Les timelines de référence (SV-045), de quoi soumettre un rendu réel, et
+# le temps rationnel que la progression et l'issue portent.
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+
+[lints]
+workspace = true

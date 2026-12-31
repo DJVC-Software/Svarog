@@ -1,0 +1,5 @@
+---
+source: crates/render/src/domain/presets.rs
+expression: "line(&OutputPreset::ProResProxy)"
+---
+-c:v prores_ks -profile:v 0 -pix_fmt yuv422p10le -c:a pcm_s16le -movflags +faststart -f mov

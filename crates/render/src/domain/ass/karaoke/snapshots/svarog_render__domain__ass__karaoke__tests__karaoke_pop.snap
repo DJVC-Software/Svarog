@@ -1,0 +1,14 @@
+---
+source: crates/render/src/domain/ass/karaoke/tests.rs
+expression: "lines.join(\"\\n\")"
+---
+Dialogue: 0,0:00:00.00,0:00:00.20,Default,,0,0,0,,{\an2\pos(540,1320)\q2\fscx70\fscy70\t(0,120,\fscx100\fscy100)}{\alpha&HFF&}Une{\r\fscx70\fscy70\t(0,120,\fscx100\fscy100)} Deu Tro Qua Cin
+Dialogue: 1,0:00:00.00,0:00:00.20,Default,,0,0,0,,{\an5\pos(358,1300)\1c&H00D4FF&\1a&H00&\fscx72\fscy84\t(0,120,\fscx103\fscy120)}Une
+Dialogue: 0,0:00:00.20,0:00:00.40,Default,,0,0,0,,{\an2\pos(540,1320)\q2}Une {\alpha&HFF&}Deu{\r} Tro Qua Cin
+Dialogue: 1,0:00:00.20,0:00:00.40,Default,,0,0,0,,{\an5\pos(449,1300)\1c&H00D4FF&\1a&H00&\fscx103\fscy120}Deu
+Dialogue: 0,0:00:00.40,0:00:00.60,Default,,0,0,0,,{\an2\pos(540,1320)\q2}Une Deu {\alpha&HFF&}Tro{\r} Qua Cin
+Dialogue: 1,0:00:00.40,0:00:00.60,Default,,0,0,0,,{\an5\pos(540,1300)\1c&H00D4FF&\1a&H00&\fscx103\fscy120}Tro
+Dialogue: 0,0:00:00.60,0:00:00.80,Default,,0,0,0,,{\an2\pos(540,1320)\q2}Une Deu Tro {\alpha&HFF&}Qua{\r} Cin
+Dialogue: 1,0:00:00.60,0:00:00.80,Default,,0,0,0,,{\an5\pos(631,1300)\1c&H00D4FF&\1a&H00&\fscx103\fscy120}Qua
+Dialogue: 0,0:00:00.80,0:00:01.35,Default,,0,0,0,,{\an2\pos(540,1320)\q2}Une Deu Tro Qua {\alpha&HFF&}Cin{\r}
+Dialogue: 1,0:00:00.80,0:00:01.35,Default,,0,0,0,,{\an5\pos(722,1300)\1c&H00D4FF&\1a&H00&\fscx103\fscy120}Cin

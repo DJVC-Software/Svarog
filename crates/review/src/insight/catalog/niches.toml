@@ -1,0 +1,181 @@
+# Les profils de niche livrés (SV-438). Une niche ajoute au catalogue
+# commun ses sujets (`topics`, devinés par leurs mots) et ses accroches
+# propres (`hooks`, mêmes champs que `hooks.toml`). Un compte ou une série
+# reçoit une niche dans l'écran Analyse ; l'analyse elle-même ne connaît
+# que des étiquettes.
+#
+# L'utilisateur en ajoute ou en complète dans `niches.toml` de son dossier
+# de données (à côté de `buffer.json`), de même forme : une niche du même identifiant y gagne ses
+# sujets et ses accroches en plus de ceux d'ici.
+
+version = 1
+
+[[niches]]
+id = "humor"
+fr = "Humour / sketch"
+en = "Comedy / sketch"
+topics = [
+  { id = "work-life", fr = "Vie de bureau", en = "Office life", words = ["bureau", "patron", "collègue", "réunion", "boss", "office", "coworker", "meeting"] },
+  { id = "family", fr = "Famille", en = "Family", words = ["maman", "papa", "mère", "père", "frère", "sœur", "mom", "dad", "sister", "brother"] },
+  { id = "couple", fr = "Couple", en = "Couples", words = ["copine", "copain", "mon mec", "ma meuf", "couple", "girlfriend", "boyfriend"] },
+  { id = "school", fr = "École", en = "School", words = ["prof", "école", "lycée", "fac", "teacher", "school", "class"] },
+]
+
+[[niches.hooks]]
+id = "humor-character"
+fr = { name = "Personnage récurrent", definition = "Un personnage que le public reconnaît ouvre la scène dès la première image.", example = "Le retour du stagiaire qui répond « ok » à tout." }
+en = { name = "Recurring character", definition = "A character the audience knows opens the scene from the first frame.", example = "The intern who says \"ok\" to everything is back." }
+cues = { words = ["le retour", "encore lui", "is back", "again"] }
+
+[[niches]]
+id = "tech"
+fr = "Tech"
+en = "Tech"
+topics = [
+  { id = "smartphones", fr = "Smartphones", en = "Smartphones", words = ["iphone", "android", "pixel", "samsung", "smartphone", "téléphone", "phone"] },
+  { id = "ai-tools", fr = "Outils d'IA", en = "AI tools", words = ["ia", "ai", "chatgpt", "claude", "gemini", "prompt", "llm"] },
+  { id = "setup", fr = "Setup et matériel", en = "Setup and gear", words = ["setup", "bureau", "clavier", "écran", "pc", "desk", "keyboard", "monitor"] },
+  { id = "code", fr = "Programmation", en = "Programming", words = ["code", "coder", "python", "rust", "javascript", "dev", "développeur", "developer"] },
+]
+
+[[niches.hooks]]
+id = "tech-hidden-feature"
+fr = { name = "Fonction cachée", definition = "Une fonction méconnue d'un appareil ou d'un logiciel que le public possède déjà.", example = "Ton iPhone sait faire ça depuis deux ans." }
+en = { name = "Hidden feature", definition = "A little-known feature of a device or app the audience already owns.", example = "Your iPhone could do this for two years." }
+cues = { words = ["fonction cachée", "sait faire ça", "personne n'utilise", "hidden feature", "can do this", "nobody uses"] }
+
+[[niches]]
+id = "education"
+fr = "Éducation"
+en = "Education"
+topics = [
+  { id = "science", fr = "Sciences", en = "Science", words = ["science", "physique", "chimie", "biologie", "physics", "chemistry", "biology"] },
+  { id = "history", fr = "Histoire", en = "History", words = ["histoire", "siècle", "guerre", "roi", "history", "century", "war", "king"] },
+  { id = "languages", fr = "Langues", en = "Languages", words = ["anglais", "espagnol", "vocabulaire", "grammaire", "english", "spanish", "vocabulary", "grammar"] },
+  { id = "study-tips", fr = "Méthodes d'étude", en = "Study tips", words = ["réviser", "examen", "bac", "mémoriser", "study", "exam", "memorize"] },
+]
+
+[[niches.hooks]]
+id = "education-fact"
+fr = { name = "Fait étonnant", definition = "Un fait vrai et surprenant, énoncé sans préambule.", example = "Les requins existaient avant les arbres." }
+en = { name = "Surprising fact", definition = "A true, surprising fact stated without preamble.", example = "Sharks existed before trees." }
+cues = { words = ["le saviez-vous", "fait étonnant", "en réalité", "did you know", "fun fact", "actually"] }
+
+[[niches]]
+id = "finance"
+fr = "Finance"
+en = "Finance"
+topics = [
+  { id = "investing", fr = "Investir", en = "Investing", words = ["bourse", "etf", "action", "actions", "investir", "pea", "stocks", "invest", "index"] },
+  { id = "budget", fr = "Budget", en = "Budgeting", words = ["budget", "épargne", "économiser", "dépenses", "savings", "save money", "spending"] },
+  { id = "crypto", fr = "Crypto", en = "Crypto", words = ["bitcoin", "crypto", "ethereum", "blockchain"] },
+  { id = "side-income", fr = "Revenus complémentaires", en = "Side income", words = ["side business", "revenu passif", "freelance", "passive income", "side hustle"] },
+]
+
+[[niches.hooks]]
+id = "finance-money-amount"
+fr = { name = "Montant concret", definition = "Une somme précise, gagnée, perdue ou économisée, ouvre le post.", example = "J'ai mis 100 € par mois pendant 10 ans. Voilà le résultat." }
+en = { name = "Concrete amount", definition = "A precise amount, earned, lost or saved, opens the post.", example = "I put $100 a month for 10 years. Here's the result." }
+cues = { words = ["€", "$", "euros", "par mois", "dollars", "a month", "per month"], number = true }
+
+[[niches]]
+id = "food"
+fr = "Cuisine"
+en = "Food"
+topics = [
+  { id = "quick-recipe", fr = "Recette rapide", en = "Quick recipe", words = ["rapide", "minutes", "facile", "express", "quick", "easy", "minute"] },
+  { id = "baking", fr = "Pâtisserie", en = "Baking", words = ["gâteau", "pâtisserie", "cookies", "pain", "brioche", "cake", "baking", "bread"] },
+  { id = "budget-food", fr = "Petit budget", en = "Budget meals", words = ["pas cher", "petit budget", "€", "cheap", "budget"] },
+  { id = "healthy", fr = "Équilibré", en = "Healthy", words = ["healthy", "protéines", "léger", "équilibré", "protein", "light"] },
+]
+
+[[niches.hooks]]
+id = "food-final-dish"
+fr = { name = "Plat fini d'abord", definition = "Le plat terminé, en gros plan appétissant, avant toute étape.", example = "(la lasagne coupée, le fromage qui file)" }
+en = { name = "Finished dish first", definition = "The finished dish, in a mouth-watering close-up, before any step.", example = "(the lasagna sliced, cheese pulling)" }
+cues = { words = ["regarde ce", "voilà le plat", "look at this", "this is"], emojis = ["🤤", "😋"] }
+
+[[niches]]
+id = "sport"
+fr = "Sport"
+en = "Sport"
+topics = [
+  { id = "workout", fr = "Entraînement", en = "Workout", words = ["séance", "entraînement", "muscu", "exercice", "workout", "training", "exercise", "gym"] },
+  { id = "running", fr = "Course à pied", en = "Running", words = ["course", "running", "marathon", "km", "footing", "run"] },
+  { id = "nutrition", fr = "Nutrition sportive", en = "Sports nutrition", words = ["protéine", "nutrition", "repas", "protein", "meal", "macros"] },
+  { id = "matches", fr = "Matchs et résultats", en = "Matches and results", words = ["match", "but", "score", "victoire", "goal", "win", "league"] },
+]
+
+[[niches.hooks]]
+id = "sport-transformation"
+fr = { name = "Transformation physique", definition = "Le corps ou la performance d'avant face à ceux d'aujourd'hui.", example = "De 0 à 10 tractions en 8 semaines." }
+en = { name = "Body transformation", definition = "The body or performance of before against today's.", example = "From 0 to 10 pull-ups in 8 weeks." }
+cues = { words = ["de 0 à", "semaines", "kilos", "kg", "weeks", "from 0 to", "pounds"], number = true }
+
+[[niches]]
+id = "beauty-fashion"
+fr = "Beauté / mode"
+en = "Beauty / fashion"
+topics = [
+  { id = "makeup", fr = "Maquillage", en = "Makeup", words = ["maquillage", "makeup", "fond de teint", "mascara", "rouge à lèvres", "lipstick", "foundation"] },
+  { id = "skincare", fr = "Soin de la peau", en = "Skincare", words = ["skincare", "peau", "crème", "sérum", "routine soin", "skin", "serum"] },
+  { id = "outfits", fr = "Tenues", en = "Outfits", words = ["tenue", "look", "outfit", "ootd", "style", "mode", "fashion"] },
+  { id = "hair", fr = "Cheveux", en = "Hair", words = ["cheveux", "coiffure", "hair", "hairstyle", "boucles", "curls"] },
+]
+
+[[niches.hooks]]
+id = "beauty-get-ready"
+fr = { name = "Prépare-toi avec moi", definition = "Le créateur se prépare face caméra en parlant au spectateur (GRWM).", example = "GRWM pour un premier rendez-vous." }
+en = { name = "Get ready with me", definition = "The creator gets ready on camera while talking to the viewer (GRWM).", example = "GRWM for a first date." }
+cues = { starts = ["grwm", "prépare-toi avec moi", "get ready with me"], words = ["grwm", "getting ready"] }
+
+[[niches]]
+id = "music"
+fr = "Musique"
+en = "Music"
+topics = [
+  { id = "covers", fr = "Reprises", en = "Covers", words = ["reprise", "cover", "version"] },
+  { id = "production", fr = "Production", en = "Production", words = ["beat", "prod", "mix", "mastering", "daw", "ableton", "fl studio", "production"] },
+  { id = "instrument", fr = "Instrument", en = "Instrument", words = ["guitare", "piano", "batterie", "basse", "guitar", "drums", "bass"] },
+  { id = "release", fr = "Sortie", en = "Release", words = ["nouveau son", "sortie", "single", "album", "clip", "new song", "out now"] },
+]
+
+[[niches.hooks]]
+id = "music-drop"
+fr = { name = "Le refrain d'abord", definition = "Le passage le plus fort du morceau dès la première seconde.", example = "(le drop, puis « comment je l'ai fait »)" }
+en = { name = "Drop first", definition = "The strongest part of the track from the first second.", example = "(the drop, then \"how I made it\")" }
+cues = { words = ["drop", "refrain", "écoute ça", "listen to this", "chorus"], emojis = ["🎧", "🎵", "🎶"] }
+
+[[niches]]
+id = "gaming"
+fr = "Jeux vidéo"
+en = "Gaming"
+topics = [
+  { id = "tips", fr = "Astuces de jeu", en = "Game tips", words = ["astuce", "build", "stratégie", "tips", "strategy", "guide"] },
+  { id = "news", fr = "Actualité du jeu", en = "Gaming news", words = ["sortie", "trailer", "mise à jour", "patch", "release", "update"] },
+  { id = "clips", fr = "Moments de partie", en = "Gameplay clips", words = ["clip", "kill", "victoire", "top 1", "clutch", "win", "ranked"] },
+  { id = "retro", fr = "Rétro", en = "Retro", words = ["rétro", "retro", "nintendo", "ps1", "snes", "n64"] },
+]
+
+[[niches.hooks]]
+id = "gaming-clutch"
+fr = { name = "Action décisive", definition = "Le moment le plus fou de la partie, montré tout de suite.", example = "1 contre 4, 2 PV restants." }
+en = { name = "Clutch moment", definition = "The game's wildest moment, shown right away.", example = "1v4, 2 HP left." }
+cues = { words = ["1v", "1 contre", "clutch", "pv", "hp left", "last second"], number = true }
+
+[[niches]]
+id = "animation-3d"
+fr = "Animation / 3D"
+en = "Animation / 3D"
+topics = [
+  { id = "process", fr = "Fabrication", en = "Process", words = ["blender", "modélisation", "rendu", "rig", "modeling", "render", "process"] },
+  { id = "short-film", fr = "Court métrage", en = "Short film", words = ["court métrage", "épisode", "histoire", "short film", "episode", "story"] },
+  { id = "characters", fr = "Personnages", en = "Characters", words = ["personnage", "mascotte", "character", "mascot"] },
+  { id = "tools", fr = "Outils", en = "Tools", words = ["tuto blender", "addon", "plugin", "logiciel", "software", "tool"] },
+]
+
+[[niches.hooks]]
+id = "animation-wip-to-final"
+fr = { name = "De l'ébauche au rendu", definition = "Le passage du fil de fer ou de la maquette au rendu final, en quelques secondes.", example = "(gris → textures → lumière → rendu)" }
+en = { name = "Wireframe to final", definition = "The jump from wireframe or blockout to final render, in seconds.", example = "(grey → textures → lighting → render)" }
+cues = { words = ["wip", "avant rendu", "du blockout", "wireframe", "blockout", "breakdown"] }

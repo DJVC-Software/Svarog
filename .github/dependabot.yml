@@ -1,0 +1,33 @@
+# Dépendances tenues à jour par Dependabot (docs/INGENIERIE.md § 5.6) : cargo et
+# GitHub Actions, un passage par semaine le lundi. Les mineures et les patch
+# arrivent groupées en une PR par écosystème ; une majeure reste seule, parce
+# qu'elle se justifie à part.
+version: 2
+
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Dependabot ajoute lui-même « : » après une parenthèse fermante.
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      cargo-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]

@@ -1,0 +1,170 @@
+---
+source: crates/timeline/src/timeline/serialize.rs
+expression: json
+---
+{
+  "settings": {
+    "time_base": 48000,
+    "frame_rate": "25/1",
+    "resolution": [
+      1920,
+      1080
+    ]
+  },
+  "tracks": [
+    {
+      "id": 0,
+      "kind": "Video",
+      "name": "V1",
+      "muted": false,
+      "locked": false,
+      "clips": [
+        {
+          "id": 1,
+          "media": 2,
+          "source": {
+            "start": "0/1",
+            "duration": "2/1"
+          },
+          "position": "0/1",
+          "speed": "1/1",
+          "enabled": true
+        },
+        {
+          "id": 3,
+          "media": 4,
+          "source": {
+            "start": "1/2",
+            "duration": "3/2"
+          },
+          "position": "2/1",
+          "speed": "3/2",
+          "enabled": true
+        },
+        {
+          "id": 5,
+          "media": 6,
+          "source": {
+            "start": "0/1",
+            "duration": "1/1"
+          },
+          "position": "4/1",
+          "speed": "1/2",
+          "enabled": false
+        }
+      ],
+      "transitions": {
+        "2/1": {
+          "kind": "CrossFade",
+          "duration": "1/2"
+        }
+      },
+      "layers": []
+    },
+    {
+      "id": 7,
+      "kind": "Audio",
+      "name": "A1",
+      "muted": false,
+      "locked": false,
+      "clips": [
+        {
+          "id": 8,
+          "media": 4,
+          "source": {
+            "start": "1/2",
+            "duration": "3/2"
+          },
+          "position": "2/1",
+          "speed": "3/2",
+          "enabled": true
+        }
+      ],
+      "transitions": {},
+      "layers": []
+    },
+    {
+      "id": 10,
+      "kind": "Text",
+      "name": "Titres",
+      "muted": false,
+      "locked": true,
+      "clips": [],
+      "transitions": {},
+      "layers": [
+        {
+          "id": 11,
+          "range": {
+            "start": "1/1",
+            "duration": "2/1"
+          },
+          "content": "Bonjour",
+          "style": {
+            "font_family": "DejaVu Sans",
+            "size_px": 48,
+            "color": "#ffffffff",
+            "outline": {
+              "color": "#000000ff",
+              "width_px": 2
+            },
+            "background": null,
+            "align": "Center"
+          },
+          "anchor": "BottomCenter",
+          "position": [
+            "1/2",
+            "9/10"
+          ]
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "id": 12,
+      "at": "1/1",
+      "label": "Vérifier la voix",
+      "color": "Red",
+      "note": "Débit trop rapide"
+    },
+    {
+      "id": 13,
+      "at": "5/2",
+      "label": "Titre",
+      "color": "Blue",
+      "note": null
+    }
+  ],
+  "regions": [
+    {
+      "id": 14,
+      "range": {
+        "start": "0/1",
+        "duration": "3/1"
+      },
+      "label": "Introduction",
+      "kind": "Chapter"
+    },
+    {
+      "id": 15,
+      "range": {
+        "start": "2/1",
+        "duration": "2/1"
+      },
+      "label": "À revoir",
+      "kind": "Review"
+    }
+  ],
+  "links": [
+    {
+      "id": 9,
+      "members": [
+        3,
+        8
+      ]
+    }
+  ],
+  "ids": {
+    "next": 16
+  }
+}

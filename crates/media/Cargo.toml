@@ -1,0 +1,68 @@
+[package]
+name = "svarog-media"
+description = "Port Prober/FrameSource et adaptateur ffmpeg : sonder, extraire, proxys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Le port parle le temps du domaine : durée en `Timecode`, cadence en
+# `FrameRate`, jamais un flottant (docs/INGENIERIE.md § 2.3). Les adaptateurs
+# (SV-050, SV-051) amènent `svarog-platform` et ses processus ; le port, lui,
+# ne sait pas comment on sonde.
+[dependencies]
+# L'index et l'empreinte sont dans le fichier de projet, donc dans son schéma
+# publié (SV-118), dérivé d'ici (ADR 0015). Optionnelle : sans la feature,
+# l'arbre normal de ce crate est inchangé. `std` est requise, `MediaEntry::path`
+# étant un `PathBuf`.
+schemars = { workspace = true, optional = true, features = ["derive", "std"] }
+# L'adaptateur ffprobe (SV-050) lit `-print_format json` dans des structures
+# privées, et le domaine (MediaInfo, empreinte) s'écrit par derive dans le fichier
+# de projet : serde sert aux deux (docs/INGENIERIE.md § 2.2 l'autorise en derive).
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+# Empreinte d'un média (SV-052) : BLAKE3 de ses deux bouts, jamais du
+# fichier entier.
+blake3.workspace = true
+# Octets d'une trame (SV-054) : un `Bytes` se partage par compte de
+# références entre l'aperçu, le cache et le compositing, là où un `Vec<u8>`
+# se copierait (docs/INGENIERIE.md § 4.3).
+bytes.workspace = true
+svarog-timeline.workspace = true
+# Processus sans shell (docs/INGENIERIE.md § 7) et configuration :
+# `SVAROG_FFMPEG_DIR` arrive par `Config`, jamais par `std::env` ici.
+svarog-platform.workspace = true
+thiserror.workspace = true
+# Le port `Prober` est synchrone et `platform::process` ne l'est pas :
+# l'adaptateur ffprobe bloque sur un exécuteur `current_thread` le temps
+# d'une sonde.
+tokio = { workspace = true, features = ["rt"] }
+# Un span par opération, une ligne par processus lancé (SV-065) ; l'abonné
+# est celui du binaire (`platform::log`), jamais posé ici.
+tracing.workspace = true
+
+# Un exemplaire de chaque variante d'`Error` (SV-142) : la table des codes
+# du serveur MCP se prouve exhaustive dessus, comme celles de `timeline` et
+# de `project` sur les leurs (ADR 0007). Du code de test dans la
+# bibliothèque, compilé sur demande seulement ; les tests du crate le voient
+# sans la feature.
+[features]
+fixtures = []
+# `JsonSchema` sur l'index des médias et l'empreinte (SV-118). `MediaInfo` porte
+# un `Timecode` et un `FrameRate` : la feature de `timeline` vient avec.
+schema = ["dep:schemars", "svarog-timeline/schema"]
+
+[dev-dependencies]
+# Aller-retour de l'empreinte sur un format réel : la forme écrite est un
+# contrat du fichier de projet.
+serde_json.workspace = true
+# `platform::process` est asynchrone : les tests qui lancent un ffmpeg, vrai
+# ou faux, ont besoin d'un exécuteur.
+tokio = { workspace = true, features = ["macros", "rt"] }
+# Le journal capturé d'un test (`tests/journal/`) : ce que
+# `RUST_LOG=svarog_media=debug` montre, relu ligne à ligne.
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt"] }
+
+[lints]
+workspace = true

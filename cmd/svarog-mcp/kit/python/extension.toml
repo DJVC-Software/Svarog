@@ -1,0 +1,7 @@
+# Le manifeste de l'extension (docs/extensions/manifeste.md). Le changer la
+# rend inactive : réactive-la dans Réglages › Extensions.
+name = "{{nom}}"
+title = "{{titre}}"
+version = "0.1.0"
+description = "Dit où en est la fenêtre. Remplace cette phrase par ce que fait ton extension."
+command = ["python3", "main.py"]

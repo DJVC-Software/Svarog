@@ -1,0 +1,109 @@
+# cargo-deny : licences, advisories, doublons, sources. Bloquant en CI
+# (docs/INGENIERIE.md § 3.1 et § 7). Chaque section dit pourquoi elle est
+# réglée ainsi ; une exception se justifie sur place, jamais en silence.
+
+[graph]
+# Toutes les features : une dépendance optionnelle non auditée est une
+# dépendance non auditée.
+all-features = true
+
+[advisories]
+# Format v2 : toute advisory (vulnérabilité, non maintenu, unsound) est une
+# erreur ; une exception passe par `ignore` avec son identifiant et une raison.
+version = 2
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Liste fermée. MPL-2.0 est acceptée parce que ses obligations ne portent que
+# sur la modification des fichiers couverts, ce qu'on ne fait pas ; toute autre
+# licence copyleft (GPL, LGPL, AGPL, EUPL) est refusée par absence de la liste.
+version = 2
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "MPL-2.0",
+]
+confidence-threshold = 0.9
+# La liste est écrite avant les dépendances : une licence pas encore rencontrée
+# n'est pas une erreur.
+unused-allowed-license = "allow"
+# Une exception nomme le crate et dit pourquoi.
+exceptions = [
+  # Les certificats racine de Mozilla, en données : `rustls-platform-verifier`
+  # (SV-100) les embarque pour Linux en repli quand le magasin de l'OS est
+  # vide. La CDLA-Permissive-2.0 est une licence de données sans obligation
+  # au-delà de garder son texte, l'équivalent de MIT pour une table.
+  { crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] },
+  # La liaison de whisper.cpp (SV-096), derrière la feature `whisper` de
+  # `speech`. L'Unlicense verse le code au domaine public, sans obligation
+  # aucune ; nommée crate par crate plutôt qu'ajoutée à `allow`, pour qu'une
+  # autre dépendance sous elle se décide aussi. whisper.cpp, compilé dans
+  # `whisper-rs-sys`, est sous MIT, que la liste admet déjà.
+  { crate = "whisper-rs", allow = ["Unlicense"] },
+  { crate = "whisper-rs-sys", allow = ["Unlicense"] },
+  # Le presse-papiers Windows de la fenêtre de revue (SV-240) : eframe prend
+  # `egui-winit` avec sa feature `clipboard` en dur, qu'aucune feature
+  # d'eframe ne coupe ; elle tire `arboard`, qui tire ce crate sous
+  # `cfg(windows)`. La BSL-1.0 est permissive et n'exige sa notice que dans
+  # les copies du source, pas dans un binaire. Nommée par crate et non
+  # ajoutée à `allow`, pour qu'un troisième crate BSL soit une décision, pas
+  # un effet de bord.
+  { crate = "clipboard-win", allow = ["BSL-1.0"] },
+  # Le type d'erreur de `clipboard-win`, qui le prend : même auteur, même
+  # licence, même chemin dans l'arbre.
+  { crate = "error-code", allow = ["BSL-1.0"] },
+]
+
+[licenses.private]
+# Les crates du workspace portent `license = "GPL-3.0-or-later"` (ADR 0018) et
+# ne partent pas vers crates.io : on ne les juge pas. Leurs dépendances, si ;
+# toutes celles que la liste admet se combinent avec la GPL-3.0.
+ignore = true
+
+[bans]
+# Deux versions d'un même crate doublent la surface d'audit et le temps de
+# compilation ; on avertit, et SV-221 réduit les doublons. L'arbre
+# egui/eframe/winit de la fenêtre de revue (SV-240) en ajoute dix-huit :
+# Cargo.lock porte 24 noms à plusieurs versions, contre 6 avant lui
+# (bitflags, objc2, rustix, windows-sys, thiserror…).
+multiple-versions = "warn"
+# Un `*` en version rend la compilation non reproductible.
+wildcards = "deny"
+highlight = "all"
+# Ce que les features retenues pour la fenêtre de revue (SV-240) tiennent
+# hors de l'arbre, et qu'aucune licence ni advisory ne rattraperait à coup
+# sûr si une feature le ramenait.
+deny = [
+  { crate = "accesskit_winit", reason = "feature `accesskit` d'eframe : zbus et atspi sous Linux (SV-240)" },
+  { crate = "webbrowser", reason = "feature `links` d'eframe : l'interface n'ouvre aucun lien (SV-240)" },
+  { crate = "sctk-adwaita", reason = "`winit/default` : décorations Wayland dessinées par le client, et ttf-parser (SV-240)" },
+  { crate = "egui-wgpu", reason = "la fenêtre rend par glow tant que SV-195 n'a pas livré wgpu" },
+  # La fenêtre qui dépendrait du cycle de vie d'un projet pourrait ouvrir le
+  # `.svarog` elle-même, et poser un second verrou à côté de celui du
+  # serveur. `wrappers` : les seuls crates admis à en dépendre directement.
+  # `svarog-project` lui-même : il se prend en `dev-dependencies` pour
+  # activer `schema` dans ses propres épreuves (SV-118), ce qui n'ouvre
+  # aucun projet ailleurs que chez lui.
+  { crate = "svarog-project", wrappers = [
+    "svarog",
+    "svarog-cli",
+    "svarog-mcp",
+    "svarog-mcp-server",
+    "svarog-project",
+  ], reason = "la fenêtre de revue n'ouvre jamais un projet : le serveur en tient le verrou (SV-240)" },
+  { crate = "svarog-mcp", wrappers = [
+    "svarog-mcp-server",
+  ], reason = "la fenêtre de revue parle le contrat JSON des outils, pas les types du serveur (SV-240)" },
+  { crate = "aws-lc-sys", reason = "TLS par ring seulement (Cargo.toml, reqwest) ; la feature `reqwest` de rmcp l'amènerait" },
+]
+
+[sources]
+# crates.io seulement ; un dépôt git ou un registre tiers est une décision.
+unknown-registry = "deny"
+unknown-git = "deny"

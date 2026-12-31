@@ -1,0 +1,22 @@
+# L'exemple complet d'un connecteur de publication (SV-498) : Diffusion
+# publie et relève par « Carnet », un service fictif dont l'API est
+# décrite dans le README. Rien ici ne joint un vrai service.
+name = "carnet"
+title = "Carnet"
+version = "0.1.0"
+description = "Relie Diffusion à un service Carnet : comptes, publication, chiffres des posts."
+command = ["python3", "main.py"]
+provides = ["connector"]
+
+[connector]
+name = "Carnet"
+glyph = "C"
+color = "#3a7bd5"
+key_page = "https://carnet.example/reglages/jetons"
+key_hint = "jeton@instance"
+can = ["accounts", "publish", "schedule", "post_figures"]
+
+[connector.why]
+status = "l'API de Carnet ne dit pas l'état d'un post programmé"
+delete = "l'API de Carnet ne supprime pas un post"
+account_figures = "l'API de Carnet ne compte pas les abonnés"

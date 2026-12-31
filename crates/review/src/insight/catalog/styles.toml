@@ -1,0 +1,143 @@
+# Les tons, les appels à l'action et les structures (SV-438). Mêmes règles
+# que `hooks.toml`. Un appel à l'action se cherche dans tout le texte ; un
+# post sans appel n'a pas d'étiquette.
+
+version = 1
+
+[[tones]]
+id = "humorous"
+fr = { name = "Humoristique", definition = "Faire rire est le but premier, même sur un sujet sérieux.", example = "La compta racontée comme un film d'horreur." }
+en = { name = "Humorous", definition = "Making people laugh comes first, even on a serious topic.", example = "Accounting told as a horror movie." }
+cues = { words = ["mdr", "ptdr", "lol", "lmao", "drôle", "funny"], emojis = ["😂", "🤣", "💀", "😅"] }
+
+[[tones]]
+id = "educational"
+fr = { name = "Pédagogique", definition = "Clair, posé, orienté vers ce que le spectateur retient.", example = "Trois notions à connaître avant d'investir." }
+en = { name = "Educational", definition = "Clear, measured, focused on what the viewer takes away.", example = "Three ideas to know before investing." }
+cues = { words = ["apprendre", "comprendre", "explication", "à retenir", "learn", "understand", "lesson", "explained"], emojis = ["📚", "💡", "🧠"] }
+
+[[tones]]
+id = "inspiring"
+fr = { name = "Inspirant", definition = "Motiver, donner envie d'agir ou de croire en soi.", example = "Il y a un an, je ne savais pas dessiner." }
+en = { name = "Inspiring", definition = "Motivating; making people want to act or believe in themselves.", example = "A year ago I couldn't draw." }
+cues = { words = ["motivation", "crois en toi", "n'abandonne", "rêve", "inspire", "never give up", "believe", "dream", "you can do it"], emojis = ["💪", "✨", "🚀"] }
+
+[[tones]]
+id = "provocative"
+fr = { name = "Provocateur", definition = "Bousculer, prendre le contre-pied, assumer de diviser.", example = "Ton diplôme ne vaut plus rien." }
+en = { name = "Provocative", definition = "Shaking things up, going against the grain, owning division.", example = "Your degree is worthless now." }
+cues = { words = ["avis impopulaire", "personne n'ose", "j'assume", "désolé mais", "unpopular opinion", "hot take", "sorry but"], emojis = ["🔥", "😤"] }
+
+[[tones]]
+id = "emotional"
+fr = { name = "Émouvant", definition = "Toucher : tendresse, nostalgie, tristesse ou fierté.", example = "La dernière recette de ma grand-mère." }
+en = { name = "Emotional", definition = "Moving people: tenderness, nostalgia, sadness or pride.", example = "My grandmother's last recipe." }
+cues = { words = ["émouvant", "souvenir", "fier", "fière", "merci", "touching", "memory", "proud", "grateful"], emojis = ["🥹", "❤️", "😢", "🥲"] }
+
+[[tones]]
+id = "calm"
+fr = { name = "Calme / apaisant", definition = "Lent, doux, sans pression : ASMR, ambiance, contemplation.", example = "Dix minutes de pluie sur l'atelier." }
+en = { name = "Calm / soothing", definition = "Slow, soft, pressure-free: ASMR, ambience, contemplation.", example = "Ten minutes of rain over the workshop." }
+cues = { words = ["asmr", "relaxant", "apaisant", "ambiance", "calme", "relaxing", "satisfying", "chill"], emojis = ["🌙", "🌧️", "🍃"] }
+
+[[tones]]
+id = "energetic"
+fr = { name = "Énergique", definition = "Rythme haut, coupes rapides, voix forte, enthousiasme.", example = "On part à fond : trois séries, zéro pause !" }
+en = { name = "Energetic", definition = "High pace, fast cuts, loud voice, enthusiasm.", example = "Let's go all out: three sets, zero rest!" }
+cues = { words = ["à fond", "c'est parti", "go", "let's go", "hype"], emojis = ["🔥", "⚡", "🚀", "💥"] }
+
+[[tones]]
+id = "expert"
+fr = { name = "Expert", definition = "Précis, technique, chiffré : l'autorité du spécialiste.", example = "Ce que dit la norme ISO 9001, article par article." }
+en = { name = "Expert", definition = "Precise, technical, data-driven: the specialist's authority.", example = "What ISO 9001 says, clause by clause." }
+cues = { words = ["étude", "données", "selon", "analyse", "norme", "study", "data", "according to", "analysis"] }
+
+[[tones]]
+id = "authentic"
+fr = { name = "Spontané", definition = "Brut, sans mise en scène, comme entre amis.", example = "Petit point du soir, pas maquillé, pas préparé." }
+en = { name = "Casual / authentic", definition = "Raw, unstaged, as between friends.", example = "Quick evening update, no makeup, no script." }
+cues = { words = ["sans filtre", "vrai", "honnêtement", "pas préparé", "no filter", "honestly", "real talk", "unfiltered"] }
+
+[[ctas]]
+id = "follow"
+fr = { name = "Abonne-toi", definition = "Demander de suivre le compte.", example = "Abonne-toi pour la partie 2." }
+en = { name = "Follow", definition = "Asking people to follow the account.", example = "Follow for part 2." }
+cues = { words = ["abonne-toi", "abonnez-vous", "abonne toi", "suis-moi", "suivez-moi", "follow", "subscribe"], emojis = ["🔔"] }
+
+[[ctas]]
+id = "comment"
+fr = { name = "Commente", definition = "Demander une réponse en commentaire, souvent par une question.", example = "Dis-moi en commentaire ta pire erreur." }
+en = { name = "Comment", definition = "Asking for a reply in the comments, often via a question.", example = "Tell me your worst mistake in the comments." }
+cues = { words = ["commentaire", "commente", "dis-moi", "dites-moi", "écris", "comment below", "tell me", "let me know", "drop a"], emojis = ["👇", "💬"] }
+
+[[ctas]]
+id = "share"
+fr = { name = "Partage", definition = "Demander d'envoyer le post à quelqu'un ou de le partager.", example = "Envoie ça à ton pote qui fait toujours ça." }
+en = { name = "Share", definition = "Asking people to send the post to someone or share it.", example = "Send this to the friend who always does this." }
+cues = { words = ["partage", "envoie", "envoie ça", "share", "send this", "send it"], emojis = ["📤", "🔁"] }
+
+[[ctas]]
+id = "save"
+fr = { name = "Enregistre", definition = "Demander d'enregistrer le post pour plus tard.", example = "Enregistre-le pour ta prochaine séance." }
+en = { name = "Save", definition = "Asking people to save the post for later.", example = "Save this for your next workout." }
+cues = { words = ["enregistre", "sauvegarde", "garde-le", "save this", "save it", "bookmark"], emojis = ["📌", "🔖"] }
+
+[[ctas]]
+id = "link-in-bio"
+fr = { name = "Lien en bio", definition = "Renvoyer vers un lien du profil ou de la description.", example = "La recette complète est en bio." }
+en = { name = "Link in bio", definition = "Sending people to a link in the profile or description.", example = "Full recipe in bio." }
+cues = { words = ["lien en bio", "en bio", "lien dans la bio", "lien en description", "link in bio", "in bio", "link below"], emojis = ["🔗"] }
+
+[[ctas]]
+id = "next-episode"
+fr = { name = "Épisode suivant", definition = "Annoncer la suite pour faire revenir.", example = "Partie 2 demain, même heure." }
+en = { name = "Next episode", definition = "Announcing what comes next to bring people back.", example = "Part 2 tomorrow, same time." }
+cues = { words = ["partie 2", "la suite", "épisode suivant", "demain", "part 2", "next episode", "to be continued", "tomorrow"] }
+
+[[ctas]]
+id = "tag-a-friend"
+fr = { name = "Identifie quelqu'un", definition = "Demander de mentionner une personne en commentaire.", example = "Identifie celui qui mange toujours tes frites." }
+en = { name = "Tag a friend", definition = "Asking people to mention someone in the comments.", example = "Tag the one who always steals your fries." }
+cues = { words = ["identifie", "tague", "mentionne", "tag a friend", "tag someone", "tag the"] }
+
+[[ctas]]
+id = "watch-till-end"
+fr = { name = "Regarde jusqu'au bout", definition = "Inviter à rester jusqu'à la fin, où quelque chose attend.", example = "Reste jusqu'au bout, la fin vaut le coup." }
+en = { name = "Watch till the end", definition = "Inviting people to stay to the end, where something waits.", example = "Stay till the end, it's worth it." }
+cues = { words = ["jusqu'au bout", "jusqu'à la fin", "reste jusqu", "till the end", "until the end", "wait for the end"] }
+
+[[structures]]
+id = "hook-content-payoff"
+fr = { name = "Accroche – contenu – chute", definition = "Une ouverture qui retient, le contenu, puis une fin qui récompense.", example = "Question, trois astuces, la meilleure gardée pour la fin." }
+en = { name = "Hook – content – payoff", definition = "An opening that holds, the content, then a rewarding ending.", example = "Question, three tips, the best one saved for last." }
+cues = { words = ["et le meilleur", "pour finir", "la dernière", "and the best", "last one", "finally"] }
+
+[[structures]]
+id = "problem-solution"
+fr = { name = "Problème – solution", definition = "Un problème que le public connaît, puis sa solution.", example = "Ta pâte colle ? Farine le plan de travail comme ça." }
+en = { name = "Problem – solution", definition = "A problem the audience knows, then its fix.", example = "Dough sticking? Flour the counter like this." }
+cues = { words = ["problème", "solution", "règle", "résoudre", "fix", "problem", "solve", "solution"] }
+
+[[structures]]
+id = "loop"
+fr = { name = "Boucle", definition = "La fin s'enchaîne sur le début : la vidéo se revoit sans couture.", example = "La dernière phrase reprend la première." }
+en = { name = "Loop", definition = "The ending flows back into the start: the video replays seamlessly.", example = "The last line picks up the first." }
+cues = { words = ["boucle", "loop", "en boucle", "on repart"], emojis = ["🔁", "♾️"] }
+
+[[structures]]
+id = "list"
+fr = { name = "Liste", definition = "Des éléments qui se suivent, chacun annoncé.", example = "Un, deux, trois : chaque astuce a son titre." }
+en = { name = "List", definition = "Items in sequence, each one announced.", example = "One, two, three: each tip gets a title." }
+cues = { words = ["premièrement", "deuxièmement", "numéro", "1.", "2.", "first", "second", "number"], number = true }
+
+[[structures]]
+id = "story-arc"
+fr = { name = "Récit", definition = "Situation, complication, résolution : une histoire avec un tournant.", example = "Tout allait bien… puis la panne… et l'idée qui a tout sauvé." }
+en = { name = "Story arc", definition = "Setup, complication, resolution: a story with a turn.", example = "All was fine… then the breakdown… and the idea that saved it." }
+cues = { words = ["et puis", "soudain", "jusqu'au jour", "finalement", "and then", "suddenly", "until one day", "in the end"] }
+
+[[structures]]
+id = "question-answer"
+fr = { name = "Question – réponse", definition = "Une question posée d'entrée, la réponse développée.", example = "Peut-on congeler du fromage ? Oui, mais…" }
+en = { name = "Question – answer", definition = "A question asked up front, the answer developed.", example = "Can you freeze cheese? Yes, but…" }
+cues = { words = ["réponse", "oui mais", "la réponse", "answer", "yes but", "the answer"], question = true }

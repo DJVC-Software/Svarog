@@ -1,0 +1,47 @@
+//! Ce qui se lit dans l'index sans le changer : une entrée, toutes les
+//! entrées, et le média tel que la timeline le voit.
+
+use svarog_timeline::{MediaCatalog, MediaId, MediaRef};
+
+use super::{MediaEntry, MediaIndex, reference};
+
+impl MediaIndex {
+    /// Ce que l'index sait du média `id` ; `None` s'il ne le connaît pas.
+    #[must_use]
+    pub fn entry(&self, id: MediaId) -> Option<&MediaEntry> {
+        self.entries.get(&id)
+    }
+
+    /// Toutes les entrées, par identifiant croissant — l'ordre d'import,
+    /// puisqu'un identifiant ne ressert jamais.
+    #[must_use]
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = (MediaId, &MediaEntry)> {
+        self.entries.iter().map(|(id, entry)| (*id, entry))
+    }
+
+    /// Le média `id` tel que la timeline le lit ; `None` si l'index ne le
+    /// connaît pas. Le choix des flux, quand il y en a plusieurs, est celui
+    /// de `reference.rs` : le premier de chaque sorte.
+    #[must_use]
+    pub fn media_ref(&self, id: MediaId) -> Option<MediaRef> {
+        self.entries
+            .get(&id)
+            .map(|entry| reference::media_ref(id, &entry.info))
+    }
+
+    /// Tous les médias tels que la timeline les lit.
+    ///
+    /// C'est ce que réclament les opérations de montage qui bornent la
+    /// source d'un clip — rogner, déplacer, glisser : elles ont besoin de
+    /// la durée du média de chaque clip touché, et la timeline ne la garde
+    /// pas. Un catalogue plutôt qu'un média seul, parce qu'une opération
+    /// peut toucher des clips liés jouant des médias différents.
+    #[must_use]
+    pub fn catalog(&self) -> MediaCatalog {
+        let mut catalog = MediaCatalog::new();
+        for (id, entry) in self.iter() {
+            catalog.insert(reference::media_ref(id, &entry.info));
+        }
+        catalog
+    }
+}

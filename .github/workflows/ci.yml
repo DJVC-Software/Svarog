@@ -1,0 +1,241 @@
+# Gate de `main` (docs/INGENIERIE.md § 5.1). Les recettes sont celles du
+# justfile : ce qui passe sur un poste passe ici, et inversement.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_LOG: debug
+  RUST_BACKTRACE: "1"
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      # rustup lit rust-toolchain.toml et installe la version épinglée.
+      - run: rustup show
+      - run: just fmt
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fmt-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: just lint
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clippy-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-deny
+      - run: rustup show
+      - run: just deny
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: deny-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  machete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-machete
+      - run: rustup show
+      - run: just machete
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: machete-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  test:
+    needs: [fmt, clippy, deny, machete]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    # Ce job installe ffmpeg plus bas : un test d'acceptation qui se
+    # mesure dessus doit échouer ici, jamais se sauter en silence
+    # (SV-081, crates/render/tests/common/mod.rs). `just test` pose la
+    # même variable sur un poste, où la barrière commence par
+    # `just fixtures`, qui exige déjà ffmpeg.
+    #
+    # Même règle pour otiostat et otiotool, que ce job installe aussi
+    # (SV-116, SV-117 critère 3) : sans la variable, un poste sans
+    # opentimelineio rend Ok(()) et un PASS muet, et les critères qui se
+    # mesurent sur la bibliothèque de référence ne sont prouvés par rien.
+    # `just test` ne la pose pas : la barrière n'exige pas cet outil par
+    # ailleurs, et un poste nu doit pouvoir la jouer.
+    env:
+      SVAROG_REQUIRE_FFMPEG: "1"
+      SVAROG_REQUIRE_OTIOTOOL: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-nextest
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      # ffmpeg par OS : la version est celle du gestionnaire de paquets du
+      # runner ; SV-051 exige au moins 7.0 et SV-236 teste une matrice.
+      - name: ffmpeg (apt)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: ffmpeg (choco)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --no-progress -y
+      # ffmpeg-full (SV-383) : la formule ffmpeg de Homebrew n'a plus
+      # freetype, donc plus drawtext, que le rendu des titres demande ; et
+      # fontconfig, qu'elle amène, est l'index des polices du poste que
+      # lit FontIndex hors Windows. Formule à part, hors du PATH par défaut.
+      - name: ffmpeg (brew)
+        if: runner.os == 'macOS'
+        run: |
+          brew install ffmpeg-full
+          echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
+      - run: ffmpeg -version | head -1
+        shell: bash
+      # otiostat et otiotool (SV-116) : la bibliothèque OTIO de référence
+      # relit l'export des fixtures ; sans eux sur le PATH,
+      # crates/project/tests/otio.rs se saute en le disant. pipx est sur les
+      # trois runners hébergés ; le dossier de ses binaires est ajouté au
+      # PATH du job, que l'image ne le connaisse ou non.
+      # Python épinglé (SV-381) : l'image macOS est passée à Python 3.15, où
+      # le module compilé d'opentimelineio 0.18.1 tombe à l'import (« bad
+      # any cast »). pipx prenait le Python de l'image, quel qu'il soit.
+      - uses: actions/setup-python@v7
+        id: python
+        with:
+          python-version: "3.13"
+      - name: opentimelineio (pipx)
+        run: |
+          pipx install --python "${{ steps.python.outputs.python-path }}" opentimelineio
+          pipx environment --value PIPX_BIN_DIR >> "$GITHUB_PATH"
+        shell: bash
+      - run: otiostat --help | head -1
+        shell: bash
+      - run: just fixtures
+        shell: bash
+      - run: just test
+        shell: bash
+      - uses: dorny/test-reporter@v3
+        if: always()
+        with:
+          name: tests (${{ matrix.os }})
+          path: target/nextest/ci/junit.xml
+          reporter: java-junit
+          fail-on-error: false
+          # false : un check run dans l'onglet Checks, pas seulement le résumé du job.
+          use-actions-summary: false
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-${{ matrix.os }}-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  build:
+    needs: [fmt, clippy, deny, machete]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --workspace
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: build-${{ matrix.os }}-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  doc:
+    needs: [clippy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: just doc
+      # Toujours, même en échec : c'est la matière première de toute correction.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: doc-logs
+          path: |
+            target/ci-logs/
+            target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 30

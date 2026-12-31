@@ -1,0 +1,149 @@
+# Nocturne (docs/INGENIERIE.md § 5.5) : essai de mise à jour des dépendances,
+# fuzz, bancs, propriétés à cent mille cas. Rien ici ne bloque une PR ; ce
+# qui casse ouvre une issue ou laisse un journal. Les recettes sont celles du
+# justfile, comme dans ci.yml.
+name: nightly
+
+on:
+  schedule:
+    # 03:00 UTC : après la journée européenne, avant la suivante.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+
+jobs:
+  update-check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      # Le journal finit dans une issue : pas de couleur, sinon les séquences
+      # ANSI s'affichent en clair dans le bloc de code.
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: rustup show
+      # Pas de rust-cache : la copie temporaire a son propre Cargo.lock, une
+      # clé calculée sur celui du dépôt ne correspondrait à rien.
+      - id: update
+        run: just update-check
+      # La recette travaille dans une copie ; on le vérifie plutôt que de le croire.
+      - name: Cargo.lock intact
+        if: always()
+        run: git diff --exit-code -- Cargo.lock
+      - name: issue « dépendances »
+        if: failure() && steps.update.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MARKER: "<!-- nightly: update-check -->"
+        run: |
+          # Gris comme les autres labels transverses ;
+          # --force met à jour sans échouer si le label existe déjà.
+          gh label create dépendances --force --color ededed \
+            --description "Une mise à jour des dépendances casse la compilation"
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "$MARKER"
+            echo "\`just update-check\` échoue avec les dernières versions compatibles : $RUN_URL"
+            echo
+            echo '```'
+            tail -n 200 target/ci-logs/update-check.log
+            echo '```'
+          } > "$body"
+          # Une seule issue ouverte à la fois : la nuit suivante commente au lieu
+          # de dupliquer.
+          existing="$(gh issue list --label dépendances --state open --json number,body \
+            --jq "[.[] | select(.body | contains(\"$MARKER\"))][0].number // empty")"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$body"
+          else
+            gh issue create --title "Dépendances : la mise à jour casse la compilation" \
+              --label dépendances --body-file "$body"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-check-logs
+          path: target/ci-logs/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  fuzz:
+    # SV-211 pose les cibles dans fuzz/ et choisit la toolchain de cargo-fuzz ;
+    # d'ici là `cargo fuzz list` échoue et le job n'a pas le droit de rougir la
+    # nocturne.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-fuzz
+      - run: rustup show
+      - run: just fuzz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzz-logs
+          path: target/ci-logs/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  bench:
+    # `just bench` joue les bancs de `timeline` (SV-046, résultats dans
+    # docs/perf/timeline.md) ; la suite complète arrive avec SV-179. Le job
+    # n'a pas le droit de rougir la nocturne : rien ne lit encore ses mesures,
+    # la comparaison arrive avec SV-180.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: just bench
+      # 90 jours : c'est l'historique des bancs (§ 5.5), pas un simple journal.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-logs
+          path: |
+            target/ci-logs/
+            target/criterion/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  properties:
+    # Cent mille cas de la propriété globale des invariants de la timeline
+    # (SV-047), dix fois ce que `ci` joue. Un cas trouvé rougit la nuit et
+    # laisse son journal : le cas minimisé devient un test nommé.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-nextest
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: just properties
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: properties-logs
+          path: target/ci-logs/
+          if-no-files-found: ignore
+          retention-days: 30

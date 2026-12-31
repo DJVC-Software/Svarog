@@ -1,0 +1,65 @@
+[package]
+name = "svarog-timeline"
+description = "Domaine timeline : temps rationnel, pistes, clips, calques, opérations, invariants"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Domaine pur : `std`, `serde` (derive), `thiserror`, rien d'autre
+# (docs/INGENIERIE.md § 2.2). Tout le domaine est sérialisable, la timeline
+# entière comprise (SV-040) ; le format de fichier appartient à `project`.
+[dependencies]
+# Le schéma JSON publié du fichier de projet (SV-118) est dérivé des types qui
+# l'écrivent, donc d'ici : l'ADR 0015 ouvre la liste de § 2.2 à `schemars`, en
+# `derive` et attributs seulement. Optionnelle, pour que
+# `cargo tree -e normal -p svarog-timeline` continue de ne montrer que `serde`
+# et `thiserror` à qui consomme ce crate sans la feature. `std` est requise :
+# c'est derrière elle que les types de `std::collections` en ont une
+# implémentation.
+schemars = { workspace = true, optional = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive"] }
+thiserror.workspace = true
+
+# Timelines de référence (SV-045) et un exemplaire de chaque variante
+# d'`Error` (SV-139) : le rendu, le projet et le MCP se testent contre les
+# mêmes, en `dev-dependencies` avec cette feature. Du code de test dans la
+# bibliothèque, compilé sur demande seulement ; les tests du crate le voient
+# sans elle.
+[features]
+fixtures = []
+# `JsonSchema` sur ce que le fichier de projet écrit ; `project` l'active pour
+# publier `docs/schema/svarog-v<N>.json` (SV-118).
+schema = ["dep:schemars"]
+
+[dev-dependencies]
+# Bancs du budget « < 1 ms par opération sur 10 000 clips » (SV-046) ; le
+# harnais est celui de criterion, pas celui de `cargo bench`.
+criterion.workspace = true
+# Instantané du JSON d'une timeline de référence (SV-040) : la forme écrite
+# est un contrat, tout changement passe par une version de schéma (SV-111).
+# Sans couleurs : rien de plus que la comparaison, le journal de CI est brut.
+insta.workspace = true
+# `std` seul : ni fork, ni délai, ni bit-set ; les invariants se testent en
+# processus (docs/INGENIERIE.md § 3.5).
+proptest = { workspace = true, features = ["std"] }
+# Aller-retour du domaine (SV-028, SV-040) sur un format réel. En test
+# seulement : « `timeline` ne connaît ni ffmpeg, ni tokio, ni serde_json »
+# (docs/INGENIERIE.md § 2.2) vaut pour la bibliothèque, que
+# `cargo tree -e normal -p svarog-timeline` montre inchangée.
+serde_json.workspace = true
+# Le crate se consomme lui-même avec `fixtures` : c'est ce qui rend la
+# feature active pour ses propres bancs, que `cargo bench --workspace` et
+# `cargo clippy --all-targets` construisent alors sans `--features`. Le
+# `required-features` du banc reste : il dit de quoi le banc a besoin.
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+
+# Les opérations sur `fixtures::large(10_000)` (docs/perf/timeline.md).
+[[bench]]
+name = "ops"
+harness = false
+required-features = ["fixtures"]
+
+[lints]
+workspace = true

@@ -1,0 +1,127 @@
+[package]
+# Le paquet s'appelle autrement que le binaire : `svarog-mcp` est le nom de la
+# bibliothèque de l'adaptateur (crates/mcp), et un workspace refuse deux
+# paquets du même nom.
+name = "svarog-mcp-server"
+description = "Binaire du serveur MCP de Svarog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "svarog-mcp"
+path = "src/main.rs"
+# Le binaire et la bibliothèque `svarog-mcp` produiraient le même dossier de doc.
+doc = false
+
+[features]
+# La transcription locale (SV-451) : whisper.cpp compilé dans le binaire,
+# ce qui demande CMake et libclang et plusieurs minutes de C++. Hors du
+# défaut, comme dans `svarog-speech` : la CI ne la paie pas ; `just app`
+# et l'installation la construisent.
+whisper = ["svarog-speech/whisper"]
+
+[dependencies]
+# Le jeton du transport HTTP se compare par son empreinte (`http/guard.rs`) :
+# l'égalité de `blake3::Hash` est en temps constant, et hacher d'abord efface
+# la longueur du jeton présenté.
+blake3.workspace = true
+# Le corps des refus de la porte HTTP, du même type que celui de `rmcp`.
+bytes.workspace = true
+http-body-util.workspace = true
+# Le serveur HTTP/1 qui loge le service de `rmcp` (SV-166) ; `tokio` pour
+# l'adaptateur d'entrée-sortie de `hyper-util`.
+hyper = { workspace = true, features = ["server", "http1"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+# Le transport est le choix du binaire (docs/INGENIERIE.md § 2.6) : stdio par
+# défaut, HTTP streamable sur `--http` (SV-166). Cette feature tire le
+# service de session de `rmcp` ; elle fait entrer cinq crates dans
+# Cargo.lock (async-trait, chacha20, rand 0.10, rand_core 0.10,
+# sse-stream), tous MIT OR Apache-2.0.
+rmcp = { workspace = true, features = [
+  "server",
+  "transport-io",
+  "transport-streamable-http-server",
+] }
+svarog-mcp.workspace = true
+# Les quatre adaptateurs ffmpeg et le cache que le service des médias
+# exige : le câblage les construit, aucun ne lance de processus tant
+# qu'aucun média n'est importé (SV-142).
+svarog-media.workspace = true
+svarog-platform.workspace = true
+# Les fournisseurs de génération de la fenêtre (SV-471), que
+# `media_import {generate}` appelle (SV-472, `generator.rs`) : le livre
+# sans clé, le trousseau par `secret-tool`, les adaptateurs. Aussi le
+# client de la fenêtre que les épreuves lancent contre ce binaire
+# (`tests/review.rs`). Aucun crate n'entre : il y était déjà en
+# `dev-dependencies`, et l'interface egui n'est tirée qu'au lien.
+svarog-review.workspace = true
+# Le cycle de vie du projet, que les outils `project_*` appellent (SV-141).
+svarog-project.workspace = true
+# La file de rendu et son adaptateur ffmpeg, que le câblage construit au
+# premier rendu demandé et jamais au démarrage (SV-152, `render.rs`).
+svarog-render.workspace = true
+# Les deux adaptateurs de synthèse que le câblage construit (SV-102) ; ni
+# l'ajustement de durée ni le magasin de modèles tant qu'aucun outil ne les
+# appelle (SV-148).
+svarog-speech = { workspace = true, features = ["elevenlabs", "google-tts"] }
+# La sonde du poste gardée dans le cache (SV-417, `poste.rs`) : `derive`
+# pour sa forme, `serde_json` pour l'écrire. Déjà dans l'arbre par
+# `svarog-mcp`.
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+# `async` n'existe que dans les binaires et les adaptateurs (§ 2.2) ; `io-std`
+# pour le stdin/stdout asynchrones que le transport lit et écrit.
+# `sync` pour la cellule qui ne construit la file de rendu qu'une fois,
+# et sérialise deux premiers rendus concurrents sur la même sonde.
+# `net` pour l'écoute TCP du transport HTTP, `sync` aussi pour la borne de
+# ses connexions, `signal` pour son arrêt sur Ctrl-C, qui fait tomber les
+# rendus en cours (`http.rs`) ; `crates/cli` l'active déjà, aucun crate
+# n'entre.
+tokio = { workspace = true, features = [
+  "io-std",
+  "macros",
+  "net",
+  "rt-multi-thread",
+  "signal",
+  "sync",
+] }
+tracing.workspace = true
+
+[dev-dependencies]
+# L'image que `preview` rend arrive en base64 dans son bloc (SV-149,
+# `tests/preview/`) : l'épreuve la décode pour la comparer octet pour
+# octet. Déjà dans l'arbre par `svarog-mcp`, à cette version.
+base64 = { workspace = true, features = ["std"] }
+# La fenêtre de revue (SV-240) menée dans un harnais contre ce binaire
+# (`tests/review/opening.rs`) : `egui` pour lire les titres qu'elle
+# demande, `egui_kittest` pour lire ce qu'elle montre.
+egui.workspace = true
+egui_kittest.workspace = true
+# L'image que `preview` rend à l'agent, décodée pour la comparer pixel pour
+# pixel à celle que le moniteur de la fenêtre montre
+# (`tests/review/shared_monitor.rs`).
+image-webp.workspace = true
+# L'image de la fenêtre que `just capture` écrit (`tests/review/capture.rs`).
+png.workspace = true
+# Le client des épreuves du transport HTTP (`tests/http/`) : en mode
+# bloquant, que `svarog-speech` active déjà dans l'arbre de ce binaire —
+# aucun crate n'entre. Un client écrit à la main sur `TcpStream` devrait
+# décoder le découpage par blocs de HTTP/1.1, que le flux SSE de `rmcp`
+# emploie. `svarog-speech` le tire sans fournisseur TLS
+# (`rustls-no-provider`), et il panique à la construction sans pile
+# assemblée : `rustls` sur `ring`, déjà dans l'arbre, la lui donne.
+reqwest = { workspace = true, features = ["blocking"] }
+rustls = { workspace = true, features = ["ring", "std"] }
+# Le test d'intégration parle JSON-RPC au binaire et lit ses réponses.
+serde_json.workspace = true
+# Le marqueur posé dans le projet de test de la vue timeline, qu'aucun
+# outil publié ne pose, et `fixtures::large(1_000)` qu'elle fait défiler
+# (SV-242, `tests/review/montage.rs`, `tests/review/scroll.rs`).
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,131 @@
+//! `project_open` sous son délai, sans tenir le projet pendant la lecture
+//! (SV-493).
+//!
+//! Le verrou du fichier et la lecture se font sur un fil de la réserve
+//! bloquante, **hors du `Mutex` du projet** : une lecture qui ne rend pas
+//! la main n'immobilise qu'elle, et les autres sessions continuent de
+//! servir — `no_project` tant que rien n'est ouvert. Le service n'est
+//! verrouillé que deux instants : pour refuser un second projet avant de
+//! poser un `.lock`, puis pour installer ce qui a été lu
+//! (`ProjectService::opening`, `ProjectService::install`).
+//!
+//! **Le verrou du projet est rendu à l'expiration.** Il vit dans une
+//! cellule que l'attente partage avec le fil de lecture : passé le délai,
+//! l'attente l'en retire et le laisse tomber, ce qui ferme son descripteur
+//! et rend le `flock`, même si le fil reste figé dans la lecture. Un fil
+//! qui n'a pas encore posé le verrou quand le délai tombe le trouve
+//! abandonné en le posant, et le rend aussitôt. Le fichier `.lock`, vidé,
+//! reste à côté du projet, comme après toute fermeture (`io/lock.rs`).
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
+
+use rmcp::model::CallToolResult;
+use svarog_project::{LoadReport, PathGuard, ProjectLock, load};
+
+use super::report::open_report;
+use crate::error::adapter::timed_out;
+use crate::error::{ToolError, ToolFailure};
+use crate::server::SvarogServer;
+use crate::tools::blocking::off_the_executor;
+
+/// Le nom de l'outil, pour le refus `timeout`.
+const OPEN: &str = "project_open";
+
+/// Le verrou du projet, entre le fil qui le prend et l'attente qui peut
+/// cesser.
+#[derive(Debug, Default)]
+struct Cell(Mutex<Hold>);
+
+#[derive(Debug, Default)]
+enum Hold {
+    /// Le fil n'a pas encore pris le verrou.
+    #[default]
+    Waiting,
+    /// Le verrou est pris, et attend d'être installé.
+    Held(ProjectLock),
+    /// L'attente a cessé : un verrou posé ici tombe aussitôt.
+    Abandoned,
+}
+
+impl Cell {
+    /// Pose `lock` ; faux si l'attente a déjà cessé, et le verrou est alors
+    /// rendu.
+    fn hold(&self, lock: ProjectLock) -> bool {
+        let mut hold = self.state();
+        if matches!(*hold, Hold::Abandoned) {
+            return false;
+        }
+        *hold = Hold::Held(lock);
+        true
+    }
+
+    /// Le verrou posé, retiré de la cellule.
+    fn take(&self) -> Option<ProjectLock> {
+        match std::mem::take(&mut *self.state()) {
+            Hold::Held(lock) => Some(lock),
+            Hold::Waiting | Hold::Abandoned => None,
+        }
+    }
+
+    /// L'attente cesse : le verrou posé tombe, celui à venir tombera.
+    fn abandon(&self) {
+        let gone = std::mem::replace(&mut *self.state(), Hold::Abandoned);
+        drop(gone);
+    }
+
+    // Aucune section critique de la cellule ne panique : un poison ne
+    // laisse qu'un état entier.
+    fn state(&self) -> MutexGuard<'_, Hold> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl SvarogServer {
+    /// Ouvre `path`, déjà jugé sous les racines, en au plus le délai
+    /// d'ouverture.
+    pub(super) async fn opened(&self, path: PathBuf) -> Result<CallToolResult, ToolFailure> {
+        let bounds = self.project()?.opening().map_err(ToolError::from)?;
+        let limit = self.deadlines().open;
+        let cell = Arc::new(Cell::default());
+        let work = {
+            let (cell, path) = (Arc::clone(&cell), path.clone());
+            move || read(&cell, &path, bounds.as_ref())
+        };
+        let Ok(read) = tokio::time::timeout(limit, off_the_executor(work)).await else {
+            cell.abandon();
+            tracing::warn!(
+                limit_s = limit.as_secs(),
+                "ouverture sans réponse : verrou du projet rendu"
+            );
+            return Err(timed_out(OPEN, limit).into());
+        };
+        let report = read?;
+        let lock = cell
+            .take()
+            .ok_or_else(|| ToolFailure::from(timed_out(OPEN, limit)))?;
+        let opened = self
+            .project()?
+            .install(&path, lock, report)
+            .map_err(ToolError::from)?;
+        Ok(CallToolResult::structured(open_report(&opened)))
+    }
+}
+
+/// Le verrou de `path` posé dans `cell`, puis le fichier lu.
+///
+/// # Errors
+///
+/// Ce que la prise du verrou et le chargement refusent ; `timeout` si
+/// l'attente a cessé avant que le verrou ne soit posé.
+fn read(cell: &Cell, path: &Path, bounds: &dyn PathGuard) -> Result<LoadReport, ToolError> {
+    let lock = ProjectLock::acquire(path)?;
+    if !cell.hold(lock) {
+        // Personne n'attend plus ce refus : il ne fait qu'arrêter le fil.
+        return Err(timed_out(OPEN, Duration::ZERO));
+    }
+    // Aucun répertoire candidat déclaré : le chargement fouille déjà celui
+    // du projet et son `media/` (SV-113).
+    Ok(load(path, &[], bounds)?)
+}

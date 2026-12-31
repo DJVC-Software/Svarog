@@ -1,0 +1,144 @@
+# Écrire une extension Svarog
+
+Une extension ajoute des outils à la page Montage de la fenêtre Svarog, un
+onglet ou une carte fait de blocs, ou un connecteur de publication à
+Diffusion. C'est
+un programme que vous installez, qui parle [MCP](https://modelcontextprotocol.io)
+sur son entrée et sa sortie standard. La décision et ses raisons sont dans
+l'[ADR 0019](../adr/0019-extensions.md).
+
+> **Une extension s'exécute avec vos droits.** Svarog ne la confine pas : elle
+> lit et écrit ce que vous pouvez lire et écrire. N'activez que celles dont
+> vous connaissez l'auteur, et relisez la commande que Réglages montre.
+
+| Page | Ce qu'elle tient |
+|---|---|
+| ce guide | la première extension, pas à pas |
+| [`manifeste.md`](manifeste.md) | chaque champ d'`extension.toml` |
+| [`outils.md`](outils.md) | ce que la fenêtre fait des outils : formulaire, objet `svarog`, réponses, bornes |
+| [`blocs.md`](blocs.md) | un onglet ou une carte fait de blocs, et l'exemple Plans |
+| [`connecteur.md`](connecteur.md) | un connecteur de publication pour Diffusion, et l'exemple Carnet |
+
+## 1. Créer le squelette
+
+```sh
+svarog-mcp extension new mon-outil            # Python, le défaut
+svarog-mcp extension new mon-outil --node     # JavaScript, Node 20 ou plus
+svarog-mcp extension new mon-outil --rust     # Rust, `rmcp`
+```
+
+La commande écrit un dossier `mon-outil/` dans le dossier des extensions de
+Svarog, là où la fenêtre les cherche ; `--dir <dossier>` le pose ailleurs. Le
+nom est fait de `a-z`, `0-9` et `-` ; un dossier qui existe déjà n'est jamais
+écrasé.
+
+| Système | Dossier des extensions |
+|---|---|
+| Linux | `~/.local/share/svarog/extensions/` (ou `$XDG_DATA_HOME/svarog/extensions/`) |
+| macOS | `~/Library/Application Support/svarog/extensions/` |
+| Windows | `%APPDATA%\svarog\data\extensions\` |
+
+`SVAROG_DATA_DIR` remplace le dossier des données. Réglages › Extensions
+montre le chemin exact.
+
+Le squelette porte :
+
+| Fichier | Python | Node | Rust |
+|---|---|---|---|
+| le manifeste | `extension.toml` | `extension.toml` | `extension.toml` |
+| l'outil d'exemple, « Dire bonjour » | `main.py` | `server.mjs` (lancé par `main.mjs`) | `src/main.rs` |
+| son épreuve | `test_main.py` | `server.test.mjs` | dans `src/main.rs` |
+| ce qu'il faut, et comment le brancher | `README.md` | `README.md` | `README.md` |
+
+## 2. L'essayer hors de Svarog
+
+| Langage | Ce qu'il faut | L'épreuve |
+|---|---|---|
+| Python | `pip install --user "mcp>=2"` | `python3 -m unittest` |
+| Node | `npm install` | `npm test` |
+| Rust | Rust 1.85 | `cargo test`, puis `cargo build --release` |
+
+L'épreuve parle à l'outil en MCP, comme la fenêtre le fera : elle liste les
+outils, appelle « Dire bonjour » avec un objet `svarog` d'essai, et lit sa
+réponse.
+
+## 3. L'activer
+
+1. Ouvrez **Réglages › Extensions** : l'extension y est listée avec sa
+   commande exacte, un argument par bloc. Un manifeste faux y est montré
+   refusé, avec sa raison.
+2. Cochez-la. L'activation est retenue avec l'empreinte SHA-256
+   d'`extension.toml` : si le manifeste change, l'extension redevient
+   inactive jusqu'à ce que vous la cochiez de nouveau.
+3. Ouvrez un projet. La fenêtre lance chaque extension activée, et l'onglet
+   **Extensions**, à côté de Médias dans le panneau de gauche, montre ses
+   outils, chacun avec son formulaire et son bouton **Lancer**.
+
+Une extension se lance la première fois à l'ouverture d'un projet : c'est là
+que la fenêtre choisit de servir son projet en HTTP pour que les extensions
+y montent.
+
+## 4. La changer, et Recharger
+
+Changez le code de l'outil (`main.py`, `server.mjs`, ou `src/main.rs` puis
+`cargo build --release`), puis cliquez **Recharger** dans Réglages ›
+Extensions. La fenêtre relit le dossier, tue les extensions du projet ouvert
+et les relance : leurs nouveaux outils et leurs nouveaux formulaires
+paraissent, sans relancer la fenêtre ni le projet. Sur l'accueil, Recharger
+choisit ce que le prochain projet ouvert lancera. Recharger branche aussi
+à Diffusion le connecteur d'une extension activée, et retire celui d'une
+extension désactivée (`connecteur.md`).
+
+Recharger ne réactive pas un manifeste modifié : cochez-le de nouveau après
+l'avoir relu. Si aucune extension n'était active à l'ouverture du projet, le
+projet n'est pas servi en HTTP : fermez-le et rouvrez-le pour lancer la
+première.
+
+Les traces de l'extension (sa sortie d'erreur) sont gardées dans le cache de
+Svarog, `extensions/<nom>.log`, vidé à chaque lancement. Écrivez-y, **jamais
+sur la sortie standard**, qui porte MCP.
+
+## 5. Monter sur le projet
+
+Une extension ne touche jamais le fichier du projet : elle se connecte au
+serveur de Svarog nommé par `svarog.server`, en MCP sur HTTP, avec l'en-tête
+`Authorization: Bearer <svarog.token>`, et appelle ses outils publics comme
+un agent : `timeline_inspect`, `timeline_edit`, `media_import`… (voir
+`docs/mcp/`). Ce qu'elle écrit entre dans l'historique du projet : la fenêtre
+le voit arriver, et Ctrl+Z le défait. Le jeton est neuf à chaque ouverture et
+n'est donné qu'à l'appel : ne l'écrivez nulle part.
+
+L'exemple complet est `examples/extensions/marqueur/` : il pose un marqueur à
+la tête de lecture. Il est écrit en Python avec le SDK MCP officiel,
+version 2 :
+
+```sh
+pip install --user "mcp>=2"
+cp -r examples/extensions/marqueur ~/.local/share/svarog/extensions/
+```
+
+L'essentiel du code :
+
+```python
+server = MCPServer("marqueur", version="0.1.0")
+
+@server.tool(title="Poser un marqueur")
+async def place_marker(label: str = "Repère", svarog: dict | None = None) -> str:
+    operation = {"op": "set_marker", "at": svarog["playhead"], "label": label}
+    async with Client(svarog["server"], auth=Bearer(svarog["token"])) as svarog_client:
+        await svarog_client.call_tool("timeline_edit", operation)
+    return f"Marqueur « {label} » posé."
+
+server.run("stdio")
+```
+
+Deux autres exemples complets montrent le reste :
+
+| Exemple | Ce qu'il fournit | Guide |
+|---|---|---|
+| [`examples/extensions/plans`](../../examples/extensions/plans) | un onglet fait de blocs : la durée des plans, un bouton qui marque les plans longs | [`blocs.md`](blocs.md) |
+| [`examples/extensions/carnet`](../../examples/extensions/carnet) | un connecteur de publication pour Diffusion | [`connecteur.md`](connecteur.md) |
+
+Une extension peut être écrite dans n'importe quel langage qui sait parler
+JSON-RPC sur stdio ; un SDK MCP vous épargne la poignée de main et les
+schémas.

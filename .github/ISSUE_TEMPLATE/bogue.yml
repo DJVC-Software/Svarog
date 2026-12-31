@@ -1,0 +1,66 @@
+# Signalement de bogue. Les champs suivent SV-011 : ce qu'il faut pour
+# reproduire, sur quelle version et quel environnement, avec le journal.
+name: Bogue
+description: Comportement obtenu différent de l'attendu.
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. svarog …
+        2. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Attendu
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Obtenu
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: svarog --version, ou le SHA du commit
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Linux
+        - Windows
+        - macOS
+    validations:
+      required: true
+
+  - type: input
+    id: ffmpeg
+    attributes:
+      label: ffmpeg
+      placeholder: ffmpeg -version | head -1
+    validations:
+      required: true
+
+  # Rendu en bloc `shell` : la sortie brute de RUST_LOG=debug reste lisible
+  # et c'est ce qu'on lit en premier.
+  - type: textarea
+    id: log
+    attributes:
+      label: Journal
+      render: shell
+    validations:
+      required: false

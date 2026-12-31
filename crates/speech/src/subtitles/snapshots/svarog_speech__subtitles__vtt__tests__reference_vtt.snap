@@ -1,0 +1,33 @@
+---
+source: crates/speech/src/subtitles/vtt.rs
+expression: reference()?.to_vtt()
+---
+WEBVTT
+
+00:00:00.000 --> 00:00:02.333
+Bonjour à tous, et bienvenue.
+
+00:00:02.500 --> 00:00:07.200
+Svarog est un moteur de montage vidéo
+piloté par un agent, qui transcrit,
+
+00:00:07.200 --> 00:00:11.000
+traduit et synthétise la voix dans la
+langue cible.
+
+00:00:11.500 --> 00:00:15.500
+Сварог је мотор за монтажу видеа којим
+управља агент: он преписује говор, преводи
+
+00:00:15.500 --> 00:00:19.500
+га и синтетише глас.
+
+00:00:20.000 --> 00:00:21.500
+Prva linija,
+druga linija.
+
+00:00:21.500 --> 00:00:22.500
+Questions &amp; réponses : &lt;en direct&gt;
+
+01:01:01.500 --> 01:01:03.250
+Une heure plus tard.

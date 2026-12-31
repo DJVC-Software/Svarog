@@ -1,0 +1,15 @@
+[package]
+name = "{{nom}}"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Une extension est son propre projet, même posée sous un autre.
+[workspace]
+
+[dependencies]
+# Le SDK MCP officiel en Rust, sans ses macros : l'outil se déclare à la
+# main, son schéma en JSON.
+rmcp = { version = "3.11", default-features = false, features = ["server", "transport-io"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "io-std"] }

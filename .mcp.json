@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "svarog": {
+      "type": "stdio",
+      "command": "svarog-mcp",
+      "args": [
+        "--root",
+        "."
+      ],
+      "env": {}
+    }
+  }
+}

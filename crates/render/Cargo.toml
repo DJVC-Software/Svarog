@@ -1,0 +1,96 @@
+[package]
+name = "svarog-render"
+description = "Port Renderer et compilateur timeline -> filter_complex ffmpeg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Le port et le modèle de tâche sont du domaine : `std`, `serde` (derive),
+# `thiserror` (docs/INGENIERIE.md § 2.2), le temps rationnel de `timeline`
+# (ADR 0003) et l'index des médias de `media`, que la tâche porte pour dire
+# où sont les fichiers de ses clips.
+#
+# tokio et `platform` entrent avec l'adaptateur ffmpeg (SV-079, `ffmpeg.rs`),
+# et derrière le port seulement : c'est lui qui lance le processus, lit son
+# stderr et porte le `Handle` de l'exécuteur du binaire. Le domaine, le
+# compilateur et le port n'en savent rien.
+[dependencies]
+# Les octets d'une trame d'aperçu (SV-082) : `svarog_media::Frame` les
+# porte en `Bytes`, un compte de références, parce qu'une trame 1080p
+# pèse huit mébioctets et se passe de main en main sans se copier.
+bytes.workspace = true
+serde = { workspace = true, features = ["derive"] }
+svarog-media.workspace = true
+# `platform::process` lance ffmpeg : tableau d'arguments, jamais de shell,
+# ligne de commande journalisée et rejouable (docs/INGENIERIE.md § 7).
+svarog-platform.workspace = true
+svarog-timeline.workspace = true
+# Les mesures d'une police (SV-478) : le cadratin et la hauteur que libass
+# donne au corps, la graisse, l'avance des glyphes. Lues par l'adaptateur
+# (`fonts/metrics.rs`), jamais par le compilateur. `std` comme la fenêtre.
+skrifa = { workspace = true, features = ["std"] }
+thiserror.workspace = true
+# L'adaptateur seul : `process` pour l'enfant et ses flux, `io-util` pour
+# lire stderr au fil de l'eau, `sync` pour le canal où remonte l'issue,
+# `time` pour interroger l'annulation quand ffmpeg n'écrit rien, `rt` pour
+# la tâche de suivi et le `spawn_blocking` de la sonde du poste.
+tokio = { workspace = true, features = [
+    "io-util",
+    "process",
+    "rt",
+    "sync",
+    "time",
+] }
+# La détection des encodeurs matériels (SV-083) dit ce qu'elle retient et
+# quand elle se replie sur le logiciel, en `info` ; l'abonné est celui du
+# binaire (`platform::log`), jamais posé ici.
+tracing.workspace = true
+
+# Les polices installées se lisent dans le registre sous Windows (SV-076,
+# `src/fonts/windows.rs`) : fontconfig n'y répond pas et `unsafe_code`
+# est interdit, donc ni appel Win32 direct, ni `reg.exe` dont la sortie
+# passerait par la page de code de la console. Ailleurs, `fc-list` répond
+# par un processus, sans rien ajouter à l'arbre.
+[target.'cfg(windows)'.dependencies]
+windows-registry.workspace = true
+
+# Un exemplaire de chaque variante d'`Error` (SV-260) : le serveur MCP s'y
+# teste, en `dev-dependencies` avec cette feature. Du code de test dans la
+# bibliothèque, compilé sur demande seulement ; les tests du crate le
+# voient sans elle.
+[features]
+fixtures = []
+
+[dev-dependencies]
+# Le parseur de progression (SV-078) rend la même suite de blocs quel que
+# soit le découpage du flux : les points de coupe sont tirés au sort sur
+# une capture réelle (`tests/progress.rs`). `std` seul, comme `timeline`.
+proptest = { workspace = true, features = ["std"] }
+# Instantané des arguments ffmpeg de chaque preset (SV-070) : un argument
+# qui bouge change ce que ffmpeg produit, et le changement se relit dans le
+# `.snap`. Sans couleurs : rien de plus que la comparaison, le journal de
+# CI est brut.
+insta.workspace = true
+# Aller-retour de la sortie et de la progression sur un format réel : la
+# forme écrite est celle que le serveur MCP montrera. En test seulement,
+# la bibliothèque ne connaît pas serde_json.
+serde_json.workspace = true
+# Les timelines de référence (SV-045) : une tâche se valide contre une
+# timeline qui a une durée.
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+# Les rendus réels (`tests/renderer.rs`, `tests/sidecar.rs`,
+# `tests/journal.rs`) tournent sur un exécuteur à plusieurs fils :
+# l'attente d'une `RenderHandle` bloque le fil du test, et la tâche de
+# suivi doit avancer pendant ce temps — un exécuteur à un seul fil ne
+# rendrait jamais la main. Le reste de tokio vient des dépendances.
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+# Le journal du crate, capturé et relu après coup (`tests/common/journal.rs`),
+# comme `tests/journal/` de `media` : la ligne `info` du repli logiciel
+# (`tests/hardware.rs`), et ce qu'un rendu en échec laisse derrière lui
+# (`tests/journal.rs`).
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt"] }
+
+[lints]
+workspace = true

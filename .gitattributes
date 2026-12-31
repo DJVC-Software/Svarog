@@ -1,0 +1,24 @@
+# LF partout dans l'index et le dépôt : une checkout Windows ne doit jamais
+# changer le contenu d'un fichier, ni le hachage d'un artefact.
+* text=auto eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+# Fixtures de projet (crates/project/tests/fixtures) : comparées à l'octet
+# près à ce que le logiciel écrit, LF seul.
+*.svarog text eol=lf
+# Schéma publié (docs/schema) : `include_str!` le compare à l'octet à ce que
+# `schema_json()` engendre, qui écrit des LF. Un CR ici rendrait l'épreuve
+# rouge sur une checkout Windows et verte ailleurs.
+*.json text eol=lf
+
+# Binaires : jamais de conversion.
+*.png -text
+*.jpg -text
+*.webp -text
+*.mp4 -text
+*.wav -text
+*.woff2 -text

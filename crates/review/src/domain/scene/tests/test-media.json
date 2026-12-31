@@ -1,0 +1,33 @@
+{
+  "media": [
+    {
+      "duration": "4/1",
+      "duration_display": "00:00:04.000",
+      "file_name": "plan1.mp4",
+      "has_proxy": false,
+      "id": "0"
+    },
+    {
+      "duration": "4/1",
+      "duration_display": "00:00:04.000",
+      "file_name": "plan2.mp4",
+      "has_proxy": false,
+      "id": "1"
+    },
+    {
+      "duration": "4/1",
+      "duration_display": "00:00:04.000",
+      "file_name": "plan3.mp4",
+      "has_proxy": false,
+      "id": "2"
+    },
+    {
+      "duration": "10/1",
+      "duration_display": "00:00:10.000",
+      "file_name": "voix.wav",
+      "has_proxy": false,
+      "id": "3"
+    }
+  ],
+  "next_cursor": null
+}

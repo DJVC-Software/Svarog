@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Svarog
+GenericName=Montage vidéo
+Comment=Monter, convertir et publier ses vidéos
+Exec=@EXEC@ %u
+Icon=svarog
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-svarog;x-scheme-handler/svarog;
+StartupWMClass=svarog-review

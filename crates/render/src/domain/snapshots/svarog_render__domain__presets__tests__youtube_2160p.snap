@@ -1,0 +1,5 @@
+---
+source: crates/render/src/domain/presets.rs
+expression: "line(&OutputPreset::YouTube2160p)"
+---
+-c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -f mp4

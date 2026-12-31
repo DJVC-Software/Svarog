@@ -1,0 +1,5 @@
+# Limites de docs/INGENIERIE.md § 3.2 : dépasser n'est pas un refus, c'est le
+# signal qu'il faut découper par responsabilité.
+too-many-arguments-threshold = 4
+too-many-lines-threshold = 40
+cognitive-complexity-threshold = 15

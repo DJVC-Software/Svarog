@@ -1,0 +1,13 @@
+[package]
+name = "svarog-localize"
+description = "Cas d'usage : pipeline de localisation, points de contrôle, lots"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

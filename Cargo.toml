@@ -1,0 +1,221 @@
+[workspace]
+resolver = "2"
+members = ["cmd/*", "crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+# Libre, GPL-3.0 ou ultérieure : ADR 0018, qui remplace l'ADR 0004.
+# `publish = false` sur chaque crate — rien ne part vers crates.io.
+license = "GPL-3.0-or-later"
+repository = "https://github.com/DJVC-Software/Svarog"
+
+# Toute dépendance passe par ici : une version, un endroit. Version exacte
+# (`=`) : une montée est une PR, jamais un effet de bord de `cargo update`.
+# Les features se choisissent dans le crate qui en a besoin.
+[workspace.dependencies]
+# L'audio de Google TTS (SV-101) arrive en base64 dans un JSON. Déjà dans
+# l'arbre par reqwest, à cette version ; sans features par défaut pour ne pas
+# choisir ici, `std` se prend dans le crate.
+base64 = { version = "=0.23.1", default-features = false }
+# Empreinte des médias (SV-052). Licence « CC0-1.0 OR Apache-2.0 OR
+# Apache-2.0 WITH LLVM-exception » : cargo-deny retient Apache-2.0.
+blake3 = "=1.8.7"
+# Validateur JSON Schema 2020-12 des épreuves du schéma publié (SV-118), en
+# `dev-dependencies` seulement. Un contrôle maison partagerait le bogue du
+# schéma qu'il juge, et `pattern` en JSON Schema est de l'ECMA-262, pas du
+# `regex` de Rust. MIT OR Apache-2.0.
+boon = "=0.6.1"
+# Tampons de trames (SV-054) : partagés par compte de références, jamais
+# copiés entre étapes (docs/INGENIERIE.md § 4.3). Déjà dans l'arbre par
+# tokio ; la version épinglée est celle du Cargo.lock.
+bytes = "=1.12.1"
+# Ligne de commande de `svarog` (SV-169) : analyse dérivée, aide, suggestions.
+# Les features par défaut restent : `help`, `color` et `suggestions` sont ce
+# qui rend `--help` et un refus lisibles ; `derive` se prend dans `cli`.
+# Déjà dans l'arbre par criterion : une seule version pour les deux.
+clap = "=4.6.7"
+# Bancs des budgets de docs/INGENIERIE.md § 4.2 (SV-046). Sans `rayon`, sans
+# `plotters` : l'analyse tient sur un fil et le rapport est le texte du
+# terminal, ce que `just bench` journalise ; les tracés arrivent avec SV-179.
+criterion = { version = "=0.8.2", default-features = false }
+directories = "=6.0.0"
+# L'intégration native d'egui, pour la fenêtre de revue (SV-240) : seul le
+# binaire `cmd/svarog-review` la prend, derrière sa feature `review`, et y
+# choisit `glow` et `x11`. Sans features par défaut, parce que chacune fait
+# entrer ce que deny.toml refuse ou bannit : `default_fonts` des polices
+# sous OFL-1.1 et Ubuntu-font-1.0, `winit/default` sctk-adwaita et son
+# ttf-parser sous advisory (RUSTSEC-2026-0192, non maintenu), `accesskit`
+# zbus et atspi sous Linux, `links` webbrowser, `wgpu` un second moteur de
+# rendu avant SV-195. Restent deux
+# crates BSL-1.0 du presse-papiers Windows, exceptés un à un dans deny.toml.
+eframe = { version = "=0.36.2", default-features = false }
+# L'interface elle-même, que `crates/review` dessine sans rien savoir de la
+# fenêtre qui l'accueille. Sans `default_fonts` : la police est celle du
+# système, et les polices embarquées ne sont pas sous une licence de la
+# liste de deny.toml.
+egui = { version = "=0.36.2", default-features = false }
+# Les épreuves de l'interface sans fenêtre ni carte graphique : egui mené
+# image par image, lu par son arbre d'accessibilité. Sans features : `eframe`
+# rallumerait `accesskit`, et aucune épreuve ne compare de pixels
+# (`snapshot`, `wgpu`).
+egui_kittest = "=0.36.2"
+# Le nom du poste écrit dans le fichier de verrou d'un projet (SV-115) : un
+# appel système que `std` n'expose pas, et dont le succédané par variables
+# d'environnement n'a de réponse ni sur macOS ni sur un Linux dont le shell
+# n'exporte pas `HOSTNAME`. Le crate n'est que cet appel, et ce dont il
+# dépend est déjà dans l'arbre.
+gethostname = "=1.1.0"
+# Le jeton que la fenêtre donne au serveur qu'elle sert en HTTP quand une
+# extension est active (SV-407, ADR 0019) : 32 octets du générateur de
+# l'OS. Déjà dans l'arbre par `rand` de `rmcp`, à cette version. Sans
+# features : `fill` suffit. MIT OR Apache-2.0.
+getrandom = { version = "=0.4.3", default-features = false }
+# Le corps d'une réponse du transport HTTP (SV-166) : `rmcp` rend un
+# `BoxBody<Bytes, Infallible>`, et un refus de la porte doit rendre le même
+# type. Déjà dans l'arbre par `rmcp` et `reqwest`, à cette version. MIT.
+http-body-util = "=0.1.5"
+# Le serveur HTTP/1 qui loge le service de `rmcp` (SV-166) : `rmcp` ne
+# fournit qu'un service tower et sa fonction `handle`, jamais d'écoute.
+# Hyper nu plutôt qu'axum, qui ajoutait quatre crates pour une seule route.
+# Déjà dans l'arbre par `reqwest`, à ces versions. Sans features par
+# défaut : elles se prennent dans le binaire. MIT.
+hyper = { version = "=1.11.1", default-features = false }
+hyper-util = { version = "=0.1.20", default-features = false }
+# L'image que `preview` rend en WebP (SV-149), décodée par le moniteur de la
+# fenêtre (SV-357) : en Rust pur, de l'organisation `image-rs`, sans code
+# natif à lier. Seul crate neuf du moniteur. MIT ou Apache-2.0.
+image-webp = "=0.2.4"
+insta = { version = "=1.48.0", default-features = false }
+# L'image de la fenêtre que `just capture` écrit (SV-346), et l'image que
+# `preview` rend en PNG quand ffmpeg n'écrit pas le WebP, que le moniteur
+# décode (SV-357). Déjà dans l'arbre par `image`, que l'`arboard` d'eframe
+# tire, à cette version. MIT ou Apache-2.0.
+png = "=0.18.1"
+proptest = { version = "=1.11.0", default-features = false }
+# Client HTTP des adaptateurs distants (SV-100, SV-101). Sans TLS par défaut :
+# la pile rustls est assemblée dans l'adaptateur, avec `ring` et le
+# vérificateur de la plateforme, pour que ni OpenSSL ni aws-lc n'entrent
+# dans l'arbre (docs/INGENIERIE.md § 7).
+reqwest = { version = "=0.13.5", default-features = false }
+# SDK MCP officiel (docs/INGENIERIE.md § 2.6, SV-138). Sans features par
+# défaut : `macros` et `base64` n'ont pas d'usage tant qu'aucun outil n'existe ;
+# `server` dans l'adaptateur, le transport dans le binaire qui le choisit ;
+# `client` dans la fenêtre de revue (SV-240), qui lance le serveur.
+# Licence Apache-2.0. La 3.11 plutôt que la dernière (SV-374) : elle corrige
+# RUSTSEC-2026-0457, 0461 et 0462 (dès la 3.9), et c'est la dernière avant
+# que `process-wrap` 11 n'amène `windows` 0.101 et `jiff` dans l'arbre.
+rmcp = { version = "=3.11.0", default-features = false }
+# Configuration TLS explicite du client : fournisseur `ring`, jamais installé
+# globalement. Même version que celle qu'exige reqwest. La 0.23.47 (SV-374)
+# corrige RUSTSEC-2026-0346 à 0349 ; la 0.23.48 déprécie le fournisseur
+# `ring` sans remplaçant hors aws-lc, que deny.toml bannit.
+rustls = { version = "=0.23.47", default-features = false }
+# Certificats racine de l'OS : ceux auxquels le poste fait déjà confiance.
+rustls-platform-verifier = "=0.7.0"
+# Le schéma JSON publié du fichier de projet (SV-118), dérivé des types qui
+# l'écrivent au lieu d'être redit à la main (ADR 0015). Déjà dans l'arbre
+# normal par `rmcp`, à cette version, `derive` et `std` déjà actives : aucun
+# crate neuf n'entre. Licence MIT. Sans features par défaut : elles se
+# prennent dans les crates, derrière leur feature `schema`.
+schemars = { version = "=1.2.2", default-features = false }
+serde = "=1.0.230"
+serde_json = "=1.0.157"
+# Somme de contrôle des modèles whisper (SV-095), calculée au fil de l'eau sur
+# ce qui se télécharge ou se relit. Sans features par défaut : ni `alloc` ni
+# `oid`, le condensé se lit dans son tableau. MIT OR Apache-2.0.
+sha2 = { version = "=0.11.0", default-features = false }
+# Le façonnage des titres que la fenêtre dessine pendant la lecture
+# (SV-470) : le portage de HarfBuzz qu'epaint prend déjà, à cette version.
+# `drawtext` façonne par HarfBuzz, crénage compris : sans lui, « AVA »
+# s'écarterait de 14 pixels à 100. MIT OR Apache-2.0.
+harfrust = { version = "=0.12.0", default-features = false }
+# La lecture de police qu'epaint fait au chargement, refaite par la fenêtre
+# de revue (SV-240) avant de lui confier des octets : epaint panique sur un
+# fichier qui n'est pas une police, skrifa rend une erreur. Déjà dans
+# l'arbre par epaint, à cette version. Sans features par défaut : `std` se
+# prend dans le crate, `autohint_shaping` n'y sert à rien. MIT OR
+# Apache-2.0.
+skrifa = { version = "=0.44.0", default-features = false }
+# Les crates du workspace passent par ici aussi. La version est celle de
+# `[workspace.package]` et monte avec elle : sans elle, cargo-deny lit un
+# chemin nu comme un joker (`bans.wildcards`).
+svarog-timeline = { path = "crates/timeline", version = "=0.0.0" }
+# Crates du workspace : chemin et version, parce que cargo-deny compte un
+# chemin sans version comme un joker (`wildcards = "deny"`). La version est
+# celle de `[workspace.package]` ; une montée la change ici aussi.
+svarog-platform = { path = "crates/platform", version = "=0.0.0" }
+# L'adaptateur CLI (SV-169), consommé par le binaire `cmd/svarog`.
+svarog-cli = { path = "crates/cli", version = "=0.0.0" }
+# `speech` est au-dessus de `media` (SV-103) : l'ajustement de durée sonde
+# et rééchantillonne par les binaires ffmpeg que `media` a trouvés.
+svarog-media = { path = "crates/media", version = "=0.0.0" }
+# L'adaptateur MCP (SV-138) : le binaire `cmd/svarog-mcp` le câble au
+# transport.
+svarog-mcp = { path = "crates/mcp", version = "=0.0.0" }
+# Le cycle de vie d'un projet (SV-119), que les outils `project_*` du serveur
+# MCP appellent (SV-141) et que le binaire câble.
+svarog-project = { path = "crates/project", version = "=0.0.0" }
+# Le port de rendu et son adaptateur ffmpeg (SV-069), que les outils
+# `render_*` appelleront (SV-152) ; le serveur MCP en prend dès maintenant
+# les exemplaires de refus (SV-260), en `dev-dependencies`.
+svarog-render = { path = "crates/render", version = "=0.0.0" }
+# La fenêtre de revue (SV-240), que le binaire `cmd/svarog-review` loge dans
+# une fenêtre native.
+svarog-review = { path = "crates/review", version = "=0.0.0" }
+# Le glossaire et l'étiquette de langue du fichier de projet (SV-110) vivent
+# dans `speech`. Sans features par défaut : `project` n'a que faire des
+# adaptateurs de parole, et un consommateur qui en veut les nomme.
+svarog-speech = { path = "crates/speech", version = "=0.0.0", default-features = false }
+thiserror = "=2.0.20"
+# La 1.54 corrige RUSTSEC-2026-0386 (SV-374) ; la 1.55 passe à
+# `windows-sys` 0.101 et doublerait `windows-link` dans l'arbre.
+tokio = { version = "=1.54.2", default-features = false }
+toml = { version = "=1.1.6", default-features = false }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", default-features = false }
+# Les logos des réseaux dans Diffusion (SV-453) : un tracé SVG rasterisé
+# en texture. Le rasteriseur qu'epaint prend déjà pour ses glyphes, à la
+# même version et aux mêmes features : aucun crate de plus dans l'arbre.
+# Apache-2.0 OR MIT.
+vello_cpu = { version = "=0.1.0", default-features = false }
+# Transcription locale (SV-096) : liaison sûre de whisper.cpp, sans `unsafe`
+# de notre côté. `whisper-rs-sys` 0.15 embarque les sources de whisper.cpp
+# 1.8.3 et les compile par CMake, ses liaisons par bindgen : CMake et
+# libclang au build, et seulement derrière la feature `whisper` de
+# `speech`. La 0.16.0 est la dernière publiée. Sans features : ni CUDA ni
+# Metal ni Vulkan, un GPU se choisit au build par qui l'active. Unlicense
+# (exception nommée dans deny.toml) ; whisper.cpp dessous est sous MIT.
+whisper-rs = "=0.16.0"
+# Les polices installées du poste, lues dans le registre par `render`
+# (SV-076) : fontconfig n'est pas utilisable sous Windows et `unsafe` est
+# interdit. La 0.6 plutôt que la dernière : elle demande les `windows-link`,
+# `windows-result` et `windows-strings` déjà verrouillés, si bien qu'un seul
+# crate entre dans l'arbre. MIT OR Apache-2.0.
+windows-registry = "=0.6.0"
+# Serveur HTTP factice des tests d'adaptateur distant (SV-100, SV-101).
+wiremock = "=0.6.5"
+# Crates du workspace, par le même chemin : une crate en consomme une autre
+# avec `svarog-timeline.workspace = true`, jamais par un `path` local. La
+# version est celle de `[workspace.package]` : sans elle, cargo-deny voit un
+# joker (`wildcards = "deny"`).
+
+# Lints du workspace : chaque crate les reprend avec `lints.workspace = true`.
+# Les règles de docs/INGENIERIE.md § 2.4 et § 3.1 sont mécaniques, pas rappelées
+# en revue. `priority = -1` sur le groupe pour que les réglages nommés priment.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+# `timeline::TimelineError` est le nom lisible ; le lint le refuserait.
+module_name_repetitions = "allow"

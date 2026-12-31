@@ -1,0 +1,295 @@
+---
+source: crates/project/src/otio/tests.rs
+expression: "to_otio(&project(fixtures::multitrack()?), project_dir())?"
+---
+{
+  "OTIO_SCHEMA": "Timeline.1",
+  "metadata": {
+    "svarog": {
+      "schema_version": 2,
+      "settings": {
+        "frame_rate": "25/1",
+        "resolution": [
+          1920,
+          1080
+        ],
+        "time_base": 48000
+      }
+    }
+  },
+  "name": "Référence",
+  "global_start_time": null,
+  "tracks": {
+    "OTIO_SCHEMA": "Stack.1",
+    "metadata": {},
+    "name": "tracks",
+    "source_range": null,
+    "effects": [],
+    "markers": [],
+    "enabled": true,
+    "children": [
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "metadata": {
+          "svarog": {
+            "id": 0,
+            "kind": "Video",
+            "locked": false
+          }
+        },
+        "name": "V1",
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true,
+        "children": [
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "metadata": {
+              "svarog": {
+                "id": 1,
+                "media": 2,
+                "speed": "1/1"
+              }
+            },
+            "name": "média 2",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 50
+              }
+            },
+            "effects": [],
+            "markers": [],
+            "enabled": true,
+            "media_reference": {
+              "OTIO_SCHEMA": "MissingReference.1",
+              "metadata": {},
+              "name": "",
+              "available_range": null
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "metadata": {
+              "svarog": {
+                "id": 3,
+                "media": 4,
+                "speed": "1/1"
+              }
+            },
+            "name": "média 4",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 75
+              }
+            },
+            "effects": [],
+            "markers": [],
+            "enabled": true,
+            "media_reference": {
+              "OTIO_SCHEMA": "MissingReference.1",
+              "metadata": {},
+              "name": "",
+              "available_range": null
+            }
+          }
+        ],
+        "kind": "Video"
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "metadata": {
+          "svarog": {
+            "id": 5,
+            "kind": "Audio",
+            "locked": false
+          }
+        },
+        "name": "A1",
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true,
+        "children": [
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "metadata": {
+              "svarog": {
+                "id": 6,
+                "media": 7,
+                "speed": "1/1"
+              }
+            },
+            "name": "média 7",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 125
+              }
+            },
+            "effects": [],
+            "markers": [],
+            "enabled": true,
+            "media_reference": {
+              "OTIO_SCHEMA": "MissingReference.1",
+              "metadata": {},
+              "name": "",
+              "available_range": null
+            }
+          }
+        ],
+        "kind": "Audio"
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "metadata": {
+          "svarog": {
+            "id": 8,
+            "kind": "Text",
+            "locked": false
+          }
+        },
+        "name": "Titres",
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true,
+        "children": [
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "metadata": {
+              "svarog": {
+                "text": {
+                  "anchor": "Center",
+                  "content": "Titre",
+                  "id": 9,
+                  "position": [
+                    "1/2",
+                    "1/2"
+                  ],
+                  "range": {
+                    "duration": "2/1",
+                    "start": "0/1"
+                  },
+                  "style": {
+                    "align": "Center",
+                    "background": null,
+                    "color": "#ffffffff",
+                    "font_family": "DejaVu Sans",
+                    "outline": null,
+                    "size_px": 48
+                  }
+                }
+              }
+            },
+            "name": "Titre",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 50
+              }
+            },
+            "effects": [],
+            "markers": [],
+            "enabled": true,
+            "media_reference": {
+              "OTIO_SCHEMA": "GeneratorReference.1",
+              "metadata": {},
+              "name": "Titre",
+              "available_range": null,
+              "generator_kind": "svarog.text",
+              "parameters": {}
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "metadata": {
+              "svarog": {
+                "text": {
+                  "anchor": "BottomCenter",
+                  "content": "Tiers inférieur",
+                  "id": 10,
+                  "position": [
+                    "1/2",
+                    "9/10"
+                  ],
+                  "range": {
+                    "duration": "3/1",
+                    "start": "2/1"
+                  },
+                  "style": {
+                    "align": "Center",
+                    "background": null,
+                    "color": "#ffffffff",
+                    "font_family": "DejaVu Sans",
+                    "outline": {
+                      "color": "#000000ff",
+                      "width_px": 2
+                    },
+                    "size_px": 48
+                  }
+                }
+              }
+            },
+            "name": "Tiers inférieur",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 25,
+                "value": 75
+              }
+            },
+            "effects": [],
+            "markers": [],
+            "enabled": true,
+            "media_reference": {
+              "OTIO_SCHEMA": "GeneratorReference.1",
+              "metadata": {},
+              "name": "Tiers inférieur",
+              "available_range": null,
+              "generator_kind": "svarog.text",
+              "parameters": {}
+            }
+          }
+        ],
+        "kind": "Video"
+      }
+    ]
+  }
+}

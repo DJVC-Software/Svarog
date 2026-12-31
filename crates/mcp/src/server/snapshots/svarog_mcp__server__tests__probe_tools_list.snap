@@ -1,0 +1,62 @@
+---
+source: crates/mcp/src/server/tests.rs
+expression: "serde_json::to_string_pretty(&tools)?"
+---
+[
+  {
+    "description": "Outil d'épreuve du schéma.",
+    "inputSchema": {
+      "$defs": {
+        "ProbeOp": {
+          "description": "Une énumération de paramètre dans la forme de l'ADR 0007 : une chaîne\n`snake_case`, jamais un entier.",
+          "oneOf": [
+            {
+              "const": "inspect",
+              "description": "Lire sans écrire.",
+              "type": "string"
+            },
+            {
+              "const": "ripple_delete",
+              "description": "Supprimer en refermant le trou.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "description": "L'identifiant du clip, forme décimale de son `u64`.",
+          "type": "string"
+        },
+        "limit": {
+          "default": null,
+          "description": "Le nombre d'éléments par page ; toute la page par défaut.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "op": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProbeOp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "L'opération demandée ; lecture seule par défaut."
+        }
+      },
+      "required": [
+        "clip_id"
+      ],
+      "type": "object"
+    },
+    "name": "probe_edit"
+  }
+]

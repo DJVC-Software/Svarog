@@ -1,0 +1,117 @@
+[package]
+name = "svarog-speech"
+description = "Ports Transcriber/Synthesizer, adaptateurs whisper, ElevenLabs, Google TTS, Piper, ajustement de durée par ffmpeg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Le port et le modèle de transcription sont du domaine : `std`, `serde`
+# (derive), `thiserror` (docs/INGENIERIE.md § 2.2) et le temps rationnel de
+# `timeline` (ADR 0003). Chaque adaptateur (SV-095 à SV-103) apporte les
+# siennes derrière sa propre feature.
+[features]
+# Les adaptateurs distants, ElevenLabs (SV-100) et Google TTS (SV-101), sont
+# activés par défaut : purs Rust, ils ne coûtent qu'une compilation ; un
+# consommateur hors ligne les laisse avec `default-features = false`.
+# L'ajustement de durée par ffmpeg (SV-103) l'est aussi : ses dépendances
+# sont des crates du workspace.
+default = ["elevenlabs", "google-tts", "ffmpeg"]
+# Le fil commun des services distants (`http.rs`) : client bloquant, pile
+# TLS, secret, reprise. Chaque adaptateur distant l'active, et le
+# téléchargement des modèles whisper (SV-095, `models/download.rs`) avec :
+# sans elle, le magasin de modèles ne sort pas sur le réseau.
+remote = [
+  "dep:reqwest",
+  "dep:rustls",
+  "dep:rustls-platform-verifier",
+  "dep:serde_json",
+  "dep:svarog-platform",
+  "dep:tokio",
+  "dep:tracing",
+]
+elevenlabs = ["remote"]
+google-tts = ["remote", "dep:base64"]
+# `FfmpegFitter` : les binaires trouvés par `media`, lancés par lui en
+# bloquant (`media::launch`), la ligne de commande par `platform::process`.
+ffmpeg = ["dep:svarog-media", "dep:svarog-platform", "dep:tracing"]
+# `WhisperTranscriber` (SV-096) : whisper.cpp compilé dans le binaire, ce
+# qui demande CMake et libclang au build et plusieurs minutes de C++. Hors
+# de `default` : ni la CI ni les autres crates n'ont à le payer, le câblage
+# qui transcrit la nomme.
+whisper = ["dep:whisper-rs"]
+# `JsonSchema` sur le glossaire et l'étiquette de langue, que le fichier de
+# projet porte : son schéma publié est dérivé d'ici (SV-118, ADR 0015). Aucun
+# type de `timeline` dans ceux-là, donc sa feature ne suit pas.
+schema = ["dep:schemars"]
+# Un exemplaire de chaque variante d'`Error` (SV-148) : la table des codes
+# du serveur MCP se prouve exhaustive dessus, comme celles des quatre
+# autres domaines (ADR 0007). Du code de test dans la bibliothèque,
+# compilé sur demande seulement ; les tests du crate le voient sans elle.
+fixtures = []
+
+[dependencies]
+# Dérivation du schéma publié du fichier de projet (SV-118). Optionnelle : sans
+# la feature, l'arbre normal de ce crate est inchangé.
+schemars = { workspace = true, optional = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive"] }
+# Somme SHA-256 des modèles whisper (SV-095) : calculée au fil de l'eau sur
+# ce qui se télécharge, et sur un fichier déjà là sans marqueur — même hors
+# ligne, d'où une dépendance sans feature.
+sha2.workspace = true
+# Sonde de la synthèse avant et après l'ajustement (`FfprobeProber`),
+# lancement bloquant de ffmpeg avec la queue de stderr (`produce`), et
+# catalogue des filtres (`FfmpegBinaries::has_filter`) : `rubberband` n'est
+# pas dans toutes les constructions de ffmpeg.
+svarog-media = { workspace = true, optional = true }
+svarog-timeline.workspace = true
+thiserror.workspace = true
+
+# Adaptateur Google TTS (SV-101) : l'audio arrive en base64 dans un JSON.
+# `std` seulement : ni lecteur ni écrivain en flux, le corps est en mémoire.
+base64 = { workspace = true, optional = true, features = ["std"] }
+# Adaptateurs distants (SV-100, SV-101). Client bloquant : le port est
+# synchrone, et reqwest tient son propre exécuteur sur un fil à lui.
+# `rustls-no-provider` laisse l'adaptateur assembler la pile TLS lui-même
+# (`ring`, certificats de la plateforme) au lieu d'en installer une
+# globalement.
+reqwest = { workspace = true, optional = true, features = ["blocking", "rustls-no-provider"] }
+rustls = { workspace = true, optional = true, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = { workspace = true, optional = true }
+# Corps des requêtes et catalogue de voix : le format du service, lu dans des
+# structures privées.
+serde_json = { workspace = true, optional = true }
+# `SecretString` : la clé d'API, jamais journalisée (docs/INGENIERIE.md § 7) ;
+# et `process::Command` : la ligne de commande de ffmpeg, sans shell.
+svarog-platform = { workspace = true, optional = true }
+# Un client bloquant refuse de bloquer un fil d'exécuteur tokio : l'adaptateur
+# détecte le contexte et déporte l'appel sur un fil dédié.
+tokio = { workspace = true, optional = true, features = ["rt"] }
+tracing = { workspace = true, optional = true }
+# Transcription locale (SV-096) : le moteur, son contexte chargé depuis le
+# fichier que le magasin de modèles rend, ses segments et ses tokens.
+whisper-rs = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Instantané de chaque format de sous-titres sur la transcription de
+# référence (SV-097) : la forme écrite est lue par des lecteurs tiers, tout
+# changement se voit. Sans couleurs : le journal de CI est brut.
+insta.workspace = true
+# Aller-retour cyrillique → latin → cyrillique de la translittération
+# (SV-106) sur des textes tirés au sort. `std` seul, comme `timeline` : ni
+# fork, ni délai, ni bit-set.
+proptest = { workspace = true, features = ["std"] }
+# Aller-retour du modèle sur un format réel, en test seulement : la
+# bibliothèque ne connaît pas serde_json.
+serde_json.workspace = true
+# Le serveur factice de wiremock vit dans une tâche tokio : les tests des
+# adaptateurs distants tournent sous `#[tokio::test]` et appellent le port
+# par `spawn_blocking`, comme le serveur MCP le fera.
+tokio = { workspace = true, features = ["macros", "rt"] }
+# Capture du journal : le test de la clé refusée vérifie qu'elle n'y est pas.
+tracing-subscriber = { workspace = true, features = ["fmt"] }
+wiremock.workspace = true
+
+[lints]
+workspace = true

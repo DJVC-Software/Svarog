@@ -1,0 +1,13 @@
+# Propriétaire du code : celui dont GitHub demande la revue à l'ouverture de
+# chaque PR qui touche ses chemins
+# (docs/INGENIERIE.md § 5.3 : « un humain fusionne »).
+#
+# Ce fichier ne produit rien tant que le dépôt est privé au forfait gratuit :
+# GitHub ne lit CODEOWNERS que sur un dépôt public, ou privé sous un forfait
+# payant (Pro, Team, Enterprise). Aucune demande de revue ne part, pas même non
+# bloquante. La rendre obligatoire demande en plus la protection de `main`
+# (SV-010), refusée pour la même raison.
+#
+# La dernière règle qui correspond l'emporte : les règles par chemin vont sous
+# la règle globale.
+*   @AndrijaDJordjevic

@@ -1,0 +1,15 @@
+# L'exemple complet d'un onglet fait de blocs (SV-498) : la durée de
+# chaque plan vidéo du projet ouvert, en graphique et en tableau, et un
+# bouton qui marque les plans trop longs.
+name = "plans"
+title = "Plans"
+version = "0.1.0"
+description = "Montre la durée de chaque plan et marque les plans trop longs."
+command = ["python3", "main.py"]
+provides = ["panel"]
+
+[panel]
+title = "Plans"
+glyph = "P"
+color = "#5a8ce6"
+place = "tab"

@@ -1,0 +1,140 @@
+{
+  "clips": [
+    {
+      "duration": "3/1",
+      "duration_display": "00:00:03.000",
+      "enabled": true,
+      "end": "3/1",
+      "end_display": "00:00:03.000",
+      "id": "6",
+      "link_group_id": null,
+      "media_id": "0",
+      "position": "0/1",
+      "position_display": "00:00:00.000",
+      "source": {
+        "duration": "3/1",
+        "duration_display": "00:00:03.000",
+        "end": "7/2",
+        "end_display": "00:00:03.500",
+        "start": "1/2",
+        "start_display": "00:00:00.500"
+      },
+      "speed": "1/1",
+      "track_id": "4"
+    },
+    {
+      "duration": "3/1",
+      "duration_display": "00:00:03.000",
+      "enabled": true,
+      "end": "6/1",
+      "end_display": "00:00:06.000",
+      "id": "7",
+      "link_group_id": null,
+      "media_id": "1",
+      "position": "3/1",
+      "position_display": "00:00:03.000",
+      "source": {
+        "duration": "3/1",
+        "duration_display": "00:00:03.000",
+        "end": "7/2",
+        "end_display": "00:00:03.500",
+        "start": "1/2",
+        "start_display": "00:00:00.500"
+      },
+      "speed": "1/1",
+      "track_id": "4"
+    },
+    {
+      "duration": "3/1",
+      "duration_display": "00:00:03.000",
+      "enabled": true,
+      "end": "9/1",
+      "end_display": "00:00:09.000",
+      "id": "8",
+      "link_group_id": null,
+      "media_id": "2",
+      "position": "6/1",
+      "position_display": "00:00:06.000",
+      "source": {
+        "duration": "3/1",
+        "duration_display": "00:00:03.000",
+        "end": "7/2",
+        "end_display": "00:00:03.500",
+        "start": "1/2",
+        "start_display": "00:00:00.500"
+      },
+      "speed": "1/1",
+      "track_id": "4"
+    },
+    {
+      "duration": "10/1",
+      "duration_display": "00:00:10.000",
+      "enabled": true,
+      "end": "11/1",
+      "end_display": "00:00:11.000",
+      "id": "9",
+      "link_group_id": null,
+      "media_id": "3",
+      "position": "1/1",
+      "position_display": "00:00:01.000",
+      "source": {
+        "duration": "10/1",
+        "duration_display": "00:00:10.000",
+        "end": "10/1",
+        "end_display": "00:00:10.000",
+        "start": "0/1",
+        "start_display": "00:00:00.000"
+      },
+      "speed": "1/1",
+      "track_id": "5"
+    }
+  ],
+  "duration": "11/1",
+  "duration_display": "00:00:11.000",
+  "frame_rate": "24/1",
+  "layers": [],
+  "markers": [],
+  "next_cursor": null,
+  "resolution": {
+    "height": 1080,
+    "width": 1920
+  },
+  "tracks": [
+    {
+      "clip_count": 3,
+      "kind": "video",
+      "layer_count": 0,
+      "locked": false,
+      "muted": false,
+      "name": "V1",
+      "track_id": "4"
+    },
+    {
+      "clip_count": 1,
+      "kind": "audio",
+      "layer_count": 0,
+      "locked": false,
+      "muted": false,
+      "name": "Voix",
+      "track_id": "5"
+    }
+  ],
+  "transitions": [
+    {
+      "at": "3/1",
+      "at_display": "00:00:03.000",
+      "duration": "1/2",
+      "duration_display": "00:00:00.500",
+      "kind": "cross_fade",
+      "track_id": "4"
+    },
+    {
+      "at": "6/1",
+      "at_display": "00:00:06.000",
+      "duration": "1/2",
+      "duration_display": "00:00:00.500",
+      "kind": "cross_fade",
+      "track_id": "4"
+    }
+  ]
+}

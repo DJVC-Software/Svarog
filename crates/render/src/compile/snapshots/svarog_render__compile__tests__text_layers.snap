@@ -1,0 +1,23 @@
+---
+source: crates/render/src/compile/tests.rs
+expression: lines(&graph)
+---
+[0:v:0]trim=start=0:end=2[v2];
+[v2]setpts=expr=PTS-STARTPTS[v3];
+[v3]scale=w=1920:h=1080:force_original_aspect_ratio=decrease[v4];
+[v4]pad=w=1920:h=1080:x=(ow-iw)/2:y=(oh-ih)/2[v5];
+[v5]fps=fps=25/1[v6];
+[v6]tpad=stop_mode=clone:stop_duration=2[v7];
+[v7]trim=end_frame=50[v8];
+[1:v:0]trim=start=0:end=3[v9];
+[v9]setpts=expr=PTS-STARTPTS[v10];
+[v10]scale=w=1920:h=1080:force_original_aspect_ratio=decrease[v11];
+[v11]pad=w=1920:h=1080:x=(ow-iw)/2:y=(oh-ih)/2[v12];
+[v12]fps=fps=25/1[v13];
+[v13]tpad=stop_mode=clone:stop_duration=3[v14];
+[v14]trim=end_frame=75[v15];
+[v8][v15]concat=n=2:v=1:a=0[v17];
+[v17]setpts=expr=if(N\,max(PTS\,PREV_OUTPTS+(1/25)/TB)\,PTS)[v16];
+[v16]drawtext=text=Titre:expansion=none:fontfile=/polices/DejaVuSans.ttf:fontsize=48:fontcolor=0xffffffff:text_align=center:x=w*1/2-text_w/2:y=h*1/2-text_h/2:enable=gte(t\,0)*lt(t\,2)[v18];
+[v18]drawtext=text=Tiers inférieur:expansion=none:fontfile=/polices/DejaVuSans.ttf:fontsize=48:fontcolor=0xffffffff:text_align=center:borderw=2:bordercolor=0x000000ff:x=w*1/2-text_w/2:y=h*9/10-text_h:enable=gte(t\,2)*lt(t\,5)[v1];
+anullsrc=r=48000:cl=stereo:d=5[a1]

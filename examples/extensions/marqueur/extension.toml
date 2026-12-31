@@ -1,0 +1,7 @@
+# L'extension d'exemple de Svarog (SV-408, ADR 0019) : un outil, qui pose
+# un marqueur à la tête de lecture par le serveur de Svarog.
+name = "marqueur"
+title = "Marqueur"
+version = "0.1.0"
+description = "Pose un marqueur à la tête de lecture, par le serveur de Svarog."
+command = ["python3", "main.py"]

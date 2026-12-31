@@ -1,0 +1,30 @@
+{
+  "checked": "2026-12-24",
+  "notice": "Limites indicatives, relevées à la date de checked dans les aides officielles citées ; les réseaux les changent sans préavis, et un compte peut avoir droit à plus. Elles avertissent, elles ne refusent rien.",
+  "networks": [
+    {
+      "preset": "tiktok",
+      "name": "TikTok",
+      "max_seconds": 180,
+      "max_bytes": 4000000000,
+      "source": "https://developers.tiktok.com/doc/content-posting-api-media-requirements",
+      "quote": "<= 10 minutes. All creators can post 3-minute videos, and some can post 5-minute or 10-minute videos. ; <= 4 GB"
+    },
+    {
+      "preset": "reels",
+      "name": "Instagram Reels",
+      "max_seconds": 900,
+      "max_bytes": 300000000,
+      "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "quote": "15 mins maximum, 3 seconds minimum ; 300MB maximum"
+    },
+    {
+      "preset": "shorts",
+      "name": "YouTube Shorts",
+      "max_seconds": 180,
+      "max_bytes": null,
+      "source": "https://support.google.com/youtube/answer/15424877",
+      "quote": "You can now create YouTube Shorts up to three minutes in length."
+    }
+  ]
+}

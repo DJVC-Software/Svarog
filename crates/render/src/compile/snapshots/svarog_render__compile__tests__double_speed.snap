@@ -1,0 +1,23 @@
+---
+source: crates/render/src/compile/tests.rs
+expression: lines(&graph)
+---
+[0:v:0]trim=start=0:end=2[v2];
+[v2]setpts=expr=PTS-STARTPTS[v3];
+[v3]setpts=expr=PTS*1/2[v4];
+[v4]scale=w=1920:h=1080:force_original_aspect_ratio=decrease[v5];
+[v5]pad=w=1920:h=1080:x=(ow-iw)/2:y=(oh-ih)/2[v6];
+[v6]fps=fps=25/1[v7];
+[v7]tpad=stop_mode=clone:stop_duration=1[v8];
+[v8]trim=end_frame=25[v9];
+color=c=black:s=1920x1080:r=25/1:d=1[v10];
+[1:v:0]trim=start=0:end=3[v11];
+[v11]setpts=expr=PTS-STARTPTS[v12];
+[v12]scale=w=1920:h=1080:force_original_aspect_ratio=decrease[v13];
+[v13]pad=w=1920:h=1080:x=(ow-iw)/2:y=(oh-ih)/2[v14];
+[v14]fps=fps=25/1[v15];
+[v15]tpad=stop_mode=clone:stop_duration=3[v16];
+[v16]trim=end_frame=75[v17];
+[v9][v10][v17]concat=n=3:v=1:a=0[v18];
+[v18]setpts=expr=if(N\,max(PTS\,PREV_OUTPTS+(1/25)/TB)\,PTS)[v1];
+anullsrc=r=48000:cl=stereo:d=5[a1]

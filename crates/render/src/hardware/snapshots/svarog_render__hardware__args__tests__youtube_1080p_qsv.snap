@@ -1,0 +1,5 @@
+---
+source: crates/render/src/hardware/args.rs
+expression: "line(&output, &only(HardwareEncoder::H264Qsv))"
+---
+-c:v h264_qsv -global_quality 18 -pix_fmt nv12 -c:a aac -b:a 192k -movflags +faststart -f mp4

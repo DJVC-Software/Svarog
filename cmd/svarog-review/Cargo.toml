@@ -1,0 +1,52 @@
+[package]
+# Le paquet s'appelle autrement que le binaire : `svarog-review` est le nom
+# de la bibliothèque de la fenêtre (crates/review), et un workspace refuse
+# deux paquets du même nom.
+name = "svarog-review-app"
+description = "Binaire de la fenêtre de revue de Svarog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "svarog-review"
+path = "src/main.rs"
+# Sans la feature, `cargo build --workspace` ne compile aucune fenêtre
+# native ; `just lint` et `just test` la nomment, pour que le binaire soit
+# relu par clippy et que ses épreuves passent sur les trois OS.
+required-features = ["review"]
+# Le binaire et la bibliothèque `svarog-review` produiraient le même dossier
+# de doc.
+doc = false
+
+[features]
+review = ["dep:eframe"]
+
+[dependencies]
+# `glow` : OpenGL, jusqu'à ce que SV-195 livre le moteur wgpu. `x11` seul
+# sous Linux : sous `wayland`, sans sctk-adwaita (banni), winit décore la
+# fenêtre par le `FallbackFrame` de smithay-client-toolkit 0.19.2, dont
+# `set_title` est vide ; là où le compositeur ne décore pas, le titre
+# n'apparaîtrait nulle part.
+eframe = { workspace = true, optional = true, features = ["glow", "x11"] }
+# Les dossiers Vidéos et personnel de l'utilisateur, que l'accueil propose
+# et abrège (SV-415). Déjà dans l'arbre par `svarog-platform`.
+directories.workspace = true
+# Les projets récents de l'accueil (SV-355), une liste de chemins en JSON
+# (`recents.rs`). Déjà dans l'arbre par `svarog-review`.
+serde_json.workspace = true
+# Le jeton de l'attache HTTP, lu dans l'environnement et masqué jusque dans
+# `Debug` (`http.rs`) ; le répertoire de données où l'accueil garde ses
+# récents (`recents.rs`). Déjà dans l'arbre par `svarog-review`.
+svarog-platform.workspace = true
+svarog-review.workspace = true
+thiserror.workspace = true
+# Le runtime du client, sur un fil à lui : le fil principal appartient à la
+# boucle d'événements de la fenêtre. `process` : le gestionnaire de fichiers
+# que le panneau d'export lance, récolté par ce runtime (`folder.rs`).
+tokio = { workspace = true, features = ["process", "rt-multi-thread"] }
+
+[lints]
+workspace = true

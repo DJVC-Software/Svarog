@@ -1,0 +1,35 @@
+---
+source: crates/render/src/compile/tests/audio.rs
+expression: lines(&graph)
+---
+[0:v:0]trim=start=0:end=2[v2];
+[v2]setpts=expr=PTS-STARTPTS[v3];
+[v3]scale=w=1920:h=1080:force_original_aspect_ratio=decrease[v4];
+[v4]pad=w=1920:h=1080:x=(ow-iw)/2:y=(oh-ih)/2[v5];
+[v5]fps=fps=25/1[v6];
+[v6]tpad=stop_mode=clone:stop_duration=2[v7];
+[v7]trim=end_frame=50[v8];
+[1:v:0]trim=start=0:end=3[v9];
+[v9]setpts=expr=PTS-STARTPTS[v10];
+[v10]scale=w=1920:h=1080:force_original_aspect_ratio=decrease[v11];
+[v11]pad=w=1920:h=1080:x=(ow-iw)/2:y=(oh-ih)/2[v12];
+[v12]fps=fps=25/1[v13];
+[v13]tpad=stop_mode=clone:stop_duration=3[v14];
+[v14]trim=end_frame=75[v15];
+[v8][v15]concat=n=2:v=1:a=0[v16];
+[v16]setpts=expr=if(N\,max(PTS\,PREV_OUTPTS+(1/25)/TB)\,PTS)[v1];
+[0:a:0]atrim=start=0:end=2[a2];
+[a2]asetpts=expr=PTS-STARTPTS[a3];
+[a3]aresample=sample_rate=48000:out_chlayout=stereo[a4];
+[1:a:0]atrim=start=0:end=3[a5];
+[a5]asetpts=expr=PTS-STARTPTS[a6];
+[a6]aresample=sample_rate=48000:out_chlayout=stereo[a7];
+[a4][a7]concat=n=2:v=0:a=1[a8];
+[2:a:0]atrim=start=0:end=2[a9];
+[a9]asetpts=expr=PTS-STARTPTS[a10];
+[a10]aresample=sample_rate=48000:out_chlayout=stereo[a11];
+[3:a:0]atrim=start=2:end=5[a12];
+[a12]asetpts=expr=PTS-STARTPTS[a13];
+[a13]aresample=sample_rate=48000:out_chlayout=stereo[a14];
+[a11][a14]concat=n=2:v=0:a=1[a15];
+[a8][a15]amix=inputs=2:normalize=0[a1]

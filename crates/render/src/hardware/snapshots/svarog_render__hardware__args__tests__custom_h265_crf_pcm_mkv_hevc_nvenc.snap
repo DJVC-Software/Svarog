@@ -1,0 +1,5 @@
+---
+source: crates/render/src/hardware/args.rs
+expression: "line(&output, &only(HardwareEncoder::HevcNvenc))"
+---
+-c:v hevc_nvenc -preset p4 -rc vbr -cq 28 -b:v 0 -pix_fmt yuv420p -c:a pcm_s16le -f matroska

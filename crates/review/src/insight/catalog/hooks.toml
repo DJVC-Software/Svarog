@@ -1,0 +1,191 @@
+# Les techniques d'accroche (SV-438) : ce que font les premières secondes
+# et la première ligne d'un post. Chaque entrée a un identifiant stable
+# (jamais renommé : les étiquettes le gardent), un nom, une définition et
+# un exemple en français et en anglais, et ses indices de repérage.
+#
+# Indices (`cues`), cherchés dans l'ouverture : la première ligne du texte
+# et le texte des trois premières secondes de la vidéo, en minuscules.
+#   words    : des mots ou expressions ; chacun trouvé vaut 1 point
+#   starts   : l'ouverture commence par l'un d'eux ; vaut 2 points
+#   question : l'ouverture pose une question (« ? ») ; vaut 1 point
+#   number   : l'ouverture porte un chiffre ; vaut 1 point
+#   emojis   : l'un d'eux est présent ; vaut 1 point
+# Une accroche est devinée à 2 points ; la plus forte l'emporte.
+# Ce ne sont que des indices : l'étiquette à la main ou par l'agent passe
+# toujours devant.
+
+version = 1
+
+[[hooks]]
+id = "question"
+fr = { name = "Question directe", definition = "La première phrase pose au spectateur une question à laquelle il veut la réponse.", example = "Pourquoi tes pâtes collent toujours ?" }
+en = { name = "Direct question", definition = "The opening line asks the viewer a question they want answered.", example = "Why do your noodles always stick?" }
+cues = { starts = ["pourquoi", "comment", "est-ce que", "tu sais", "savais-tu", "why", "how", "what if", "did you know", "do you"], question = true }
+
+[[hooks]]
+id = "shock-number"
+fr = { name = "Chiffre choc", definition = "Un nombre inattendu, énorme ou minuscule, ouvre le post.", example = "97 % des gens ratent cette étape." }
+en = { name = "Shock number", definition = "An unexpected, huge or tiny number opens the post.", example = "97% of people get this step wrong." }
+cues = { words = ["%", "millions", "milliard", "million", "billion", "x10", "fois plus"], number = true }
+
+[[hooks]]
+id = "result-promise"
+fr = { name = "Promesse de résultat", definition = "Le post annonce ce que le spectateur saura faire ou obtiendra à la fin.", example = "À la fin de cette vidéo, tu sauras monter un short en dix minutes." }
+en = { name = "Result promise", definition = "The post states what the viewer will be able to do or get by the end.", example = "By the end of this video you'll edit a short in ten minutes." }
+cues = { words = ["à la fin", "tu vas savoir", "tu sauras", "voici comment", "sans effort", "en une semaine", "by the end", "you'll learn", "here's how", "you will"] }
+
+[[hooks]]
+id = "contrarian"
+fr = { name = "Contre-intuition", definition = "L'ouverture contredit une idée reçue : « tout le monde se trompe ».", example = "Le cardio ne fait pas maigrir. Voilà pourquoi." }
+en = { name = "Contrarian take", definition = "The opening contradicts a common belief: everyone has it wrong.", example = "Cardio doesn't make you lose weight. Here's why." }
+cues = { words = ["tout le monde se trompe", "contrairement", "en fait", "personne ne", "on t'a menti", "ne fait pas", "everyone is wrong", "actually", "unpopular opinion", "nobody tells you", "lied to you"] }
+
+[[hooks]]
+id = "stop-doing"
+fr = { name = "Interdiction", definition = "Un ordre négatif adressé au spectateur : « arrête de… », « ne fais jamais… ».", example = "Arrête de laver ton riz comme ça." }
+en = { name = "Stop doing", definition = "A negative order aimed at the viewer: stop doing, never do.", example = "Stop washing your rice like that." }
+cues = { starts = ["arrête", "arrêtez", "ne fais jamais", "ne fais pas", "n'achète pas", "stop", "never", "don't"], emojis = ["🛑", "⛔", "❌"] }
+
+[[hooks]]
+id = "common-mistake"
+fr = { name = "Erreur courante", definition = "L'ouverture nomme une erreur que le public fait sans le savoir.", example = "L'erreur que font tous les débutants à la guitare." }
+en = { name = "Common mistake", definition = "The opening names a mistake the audience makes without knowing.", example = "The mistake every beginner guitarist makes." }
+cues = { words = ["erreur", "erreurs", "tu fais mal", "à éviter", "mistake", "mistakes", "doing it wrong", "avoid"], emojis = ["❌", "⚠️"] }
+
+[[hooks]]
+id = "secret"
+fr = { name = "Secret / révélation", definition = "Le post promet une information cachée, réservée ou peu connue.", example = "Le réglage caché que les pros activent." }
+en = { name = "Secret / reveal", definition = "The post promises hidden, insider or little-known information.", example = "The hidden setting the pros turn on." }
+cues = { words = ["secret", "caché", "personne ne sait", "peu de gens", "astuce de pro", "révélé", "hidden", "nobody knows", "insider", "revealed"], emojis = ["🤫", "🔒"] }
+
+[[hooks]]
+id = "open-loop"
+fr = { name = "Boucle ouverte", definition = "L'ouverture pose une énigme dont la réponse n'arrive qu'à la fin.", example = "Attends de voir ce qui se passe à la fin." }
+en = { name = "Open loop", definition = "The opening sets up a puzzle answered only at the end.", example = "Wait until you see what happens at the end." }
+cues = { words = ["attends la fin", "regarde jusqu'à la fin", "tu ne devineras jamais", "la suite", "wait for it", "watch till the end", "you won't believe", "wait until"], emojis = ["👀", "⏳"] }
+
+[[hooks]]
+id = "before-after"
+fr = { name = "Avant / après", definition = "Le résultat final est montré face au point de départ, dès les premières secondes.", example = "Mon salon il y a un an… et aujourd'hui." }
+en = { name = "Before / after", definition = "The end result is shown against the starting point in the first seconds.", example = "My living room a year ago… and today." }
+cues = { words = ["avant", "après", "avant/après", "il y a un an", "transformation", "before", "after", "glow up", "glow-up"], emojis = ["➡️", "🔄"] }
+
+[[hooks]]
+id = "challenge"
+fr = { name = "Défi", definition = "Le créateur ou le spectateur est mis au défi d'une épreuve.", example = "J'ai essayé de cuisiner avec 5 € pendant une semaine." }
+en = { name = "Challenge", definition = "The creator or the viewer takes on a challenge.", example = "I tried cooking on $5 for a whole week." }
+cues = { words = ["défi", "challenge", "j'ai essayé", "pendant 30 jours", "pendant une semaine", "i tried", "for 30 days", "can you"] }
+
+[[hooks]]
+id = "pov"
+fr = { name = "POV", definition = "Le spectateur est placé dans un point de vue précis : « POV : tu es… ».", example = "POV : tu es le seul à savoir réparer l'imprimante." }
+en = { name = "POV", definition = "The viewer is put in a precise point of view: POV, you are…", example = "POV: you're the only one who can fix the printer." }
+cues = { starts = ["pov", "point de vue"], words = ["pov:", "pov :"] }
+
+[[hooks]]
+id = "callout"
+fr = { name = "Interpellation", definition = "L'ouverture s'adresse à un public précis : « si tu… », « toi qui… ».", example = "Si tu travailles de nuit, cette vidéo est pour toi." }
+en = { name = "Call-out", definition = "The opening speaks to a precise audience: if you…, this is for you.", example = "If you work night shifts, this one's for you." }
+cues = { starts = ["si tu", "si vous", "toi qui", "à tous les", "if you", "this is for", "attention à tous"], words = ["c'est pour toi", "for you if"] }
+
+[[hooks]]
+id = "listicle"
+fr = { name = "Liste / top N", definition = "Le post annonce un nombre d'éléments : trois astuces, cinq erreurs.", example = "3 applis qui m'ont fait gagner une heure par jour." }
+en = { name = "List / top N", definition = "The post announces a number of items: three tips, five mistakes.", example = "3 apps that save me an hour a day." }
+cues = { words = ["top", "astuces", "choses", "raisons", "façons", "étapes", "tips", "things", "reasons", "ways", "steps"], number = true }
+
+[[hooks]]
+id = "personal-story"
+fr = { name = "Histoire personnelle", definition = "Le créateur ouvre sur un moment vécu : « le jour où… ».", example = "Le jour où j'ai tout perdu en bourse." }
+en = { name = "Personal story", definition = "The creator opens on a lived moment: the day I…", example = "The day I lost everything in the market." }
+cues = { starts = ["le jour où", "quand j'étais", "il y a", "hier j'ai", "j'ai failli", "the day i", "when i was", "yesterday i", "i almost"], words = ["mon histoire", "storytime", "my story"] }
+
+[[hooks]]
+id = "debate"
+fr = { name = "Conflit / débat", definition = "L'ouverture prend parti sur un sujet qui divise et invite à répondre.", example = "Ananas sur la pizza : vous avez tort." }
+en = { name = "Debate", definition = "The opening takes a side on a divisive topic and invites replies.", example = "Pineapple on pizza: you're all wrong." }
+cues = { words = ["vs", "team", "débat", "vous avez tort", "avis impopulaire", "d'accord ou pas", "change my mind", "hot take", "agree or not", "debate"], question = true }
+
+[[hooks]]
+id = "news"
+fr = { name = "Urgence / actualité", definition = "Le post rattache le sujet à ce qui vient d'arriver ou qui presse.", example = "Ce qui change pour ton compte dès lundi." }
+en = { name = "News / urgency", definition = "The post ties the topic to something that just happened or is pressing.", example = "What changes for your account from Monday." }
+cues = { words = ["nouveau", "nouvelle", "vient de", "dès lundi", "aujourd'hui", "urgent", "ça y est", "breaking", "just dropped", "new", "starting today"], emojis = ["🚨", "📢"] }
+
+[[hooks]]
+id = "social-proof"
+fr = { name = "Preuve sociale", definition = "L'ouverture s'appuie sur ce que beaucoup font, ou sur une autorité.", example = "La méthode qu'utilisent 10 000 étudiants." }
+en = { name = "Social proof", definition = "The opening leans on what many people do, or on an authority.", example = "The method 10,000 students use." }
+cues = { words = ["tout le monde utilise", "les pros", "les experts", "abonnés", "élèves", "clients", "everyone uses", "experts", "pros use", "followers"], number = true }
+
+[[hooks]]
+id = "comparison"
+fr = { name = "Comparaison", definition = "Deux choses sont mises face à face dès l'ouverture.", example = "Poêle à 20 € contre poêle à 200 €." }
+en = { name = "Comparison", definition = "Two things face off from the opening.", example = "$20 pan vs $200 pan." }
+cues = { words = [" vs ", "contre", "ou bien", "lequel", "laquelle", "versus", "which one", "cheap vs"] }
+
+[[hooks]]
+id = "instant-demo"
+fr = { name = "Démonstration immédiate", definition = "Le geste ou le produit est montré en action dès la première seconde, sans préambule.", example = "(on voit le couteau trancher la tomate d'un coup)" }
+en = { name = "Instant demo", definition = "The gesture or product is shown in action from the first second, no preamble.", example = "(the knife slices the tomato in one go)" }
+cues = { words = ["regarde", "regardez", "comme ça", "en action", "watch this", "look at this", "like this"], emojis = ["👇", "👀"] }
+
+[[hooks]]
+id = "reaction"
+fr = { name = "Réaction", definition = "Le créateur réagit à un contenu, un commentaire ou un événement montré à l'écran.", example = "Je réagis aux pires conseils de cuisine d'internet." }
+en = { name = "Reaction", definition = "The creator reacts to a piece of content, a comment or an event on screen.", example = "Reacting to the internet's worst cooking advice." }
+cues = { words = ["je réagis", "réaction", "ma réaction", "react", "reacting", "reaction"], emojis = ["😱", "🤯", "😂"] }
+
+[[hooks]]
+id = "scenario"
+fr = { name = "Mise en situation", definition = "L'ouverture plonge dans une scène que le public reconnaît : « quand ton patron… ».", example = "Quand ton chef t'appelle un vendredi à 17 h 59." }
+en = { name = "Relatable scenario", definition = "The opening drops into a scene the audience recognizes: when your boss…", example = "When your boss calls you Friday at 5:59 pm." }
+cues = { starts = ["quand ton", "quand ta", "quand tu", "quand on", "moi quand", "when your", "when you", "me when"] }
+
+[[hooks]]
+id = "punchline"
+fr = { name = "Humour / chute", definition = "La première ligne est déjà une blague, ou annonce une chute.", example = "Mon chat a démissionné. Il a laissé une lettre." }
+en = { name = "Punchline", definition = "The opening line is already a joke, or sets up a punchline.", example = "My cat quit. He left a letter." }
+cues = { words = ["mdr", "ptdr", "lol", "😂", "🤣", "blague", "joke", "lmao"], emojis = ["😂", "🤣", "💀"] }
+
+[[hooks]]
+id = "visual-shock"
+fr = { name = "Choc visuel", definition = "Une image surprenante, spectaculaire ou incongrue ouvre la vidéo, sans parole.", example = "(une voiture garée sur un toit)" }
+en = { name = "Visual shock", definition = "A surprising, spectacular or incongruous image opens the video, wordless.", example = "(a car parked on a roof)" }
+cues = { words = ["incroyable", "jamais vu", "impossible", "insane", "unbelievable", "never seen"], emojis = ["🤯", "😳", "🔥"] }
+
+[[hooks]]
+id = "quote"
+fr = { name = "Citation", definition = "Le post s'ouvre sur une phrase rapportée, célèbre ou entendue.", example = "« Tu ne seras jamais musicien », m'a dit mon prof." }
+en = { name = "Quote", definition = "The post opens on a quoted line, famous or overheard.", example = "\"You'll never be a musician,\" my teacher said." }
+cues = { starts = ["«", "\"", "“"], words = ["a dit", "m'a dit", "said", "told me"] }
+
+[[hooks]]
+id = "express-tutorial"
+fr = { name = "Tutoriel express", definition = "Une promesse de savoir-faire en très peu de temps : « en 30 s ».", example = "Un nœud de cravate parfait en 20 secondes." }
+en = { name = "Express tutorial", definition = "A promise of know-how in very little time: in 30 seconds.", example = "A perfect tie knot in 20 seconds." }
+cues = { words = ["en 30 s", "en 30 secondes", "en 1 minute", "en une minute", "en 5 minutes", "rapide", "in 30 seconds", "in one minute", "quick", "in 60 seconds"], number = true }
+
+[[hooks]]
+id = "myth-busting"
+fr = { name = "Mythe démonté", definition = "Une croyance répandue est énoncée pour être réfutée.", example = "Non, il ne faut pas attendre 2 h après manger pour nager." }
+en = { name = "Myth busting", definition = "A widespread belief is stated in order to be debunked.", example = "No, you don't need to wait 2 hours after eating to swim." }
+cues = { words = ["mythe", "faux", "idée reçue", "vrai ou faux", "c'est faux", "myth", "debunk", "true or false", "is it true"], emojis = ["❌", "✅"] }
+
+[[hooks]]
+id = "behind-the-scenes"
+fr = { name = "Coulisses", definition = "Le post ouvre sur ce qu'on ne voit pas d'habitude : la fabrication, l'envers.", example = "Ce que personne ne voit avant un concert." }
+en = { name = "Behind the scenes", definition = "The post opens on what's usually unseen: the making-of, the backstage.", example = "What nobody sees before a concert." }
+cues = { words = ["coulisses", "envers du décor", "making-of", "dans les coulisses", "comment on fait", "behind the scenes", "bts", "making of"], emojis = ["🎬"] }
+
+[[hooks]]
+id = "result-first"
+fr = { name = "Résultat d'abord", definition = "Le résultat final est montré tout de suite, la méthode suit.", example = "Voilà le gâteau. Maintenant, comment je l'ai fait." }
+en = { name = "Result first", definition = "The final result is shown right away; the method follows.", example = "Here's the cake. Now, how I made it." }
+cues = { words = ["voilà le résultat", "le résultat", "voici ce que", "here's the result", "this is what", "final result"] }
+
+[[hooks]]
+id = "warning"
+fr = { name = "Mise en garde", definition = "L'ouverture alerte d'un risque ou d'une perte imminente.", example = "Attention : ton mot de passe est peut-être déjà en vente." }
+en = { name = "Warning", definition = "The opening warns of a risk or an imminent loss.", example = "Warning: your password may already be for sale." }
+cues = { starts = ["attention", "alerte", "warning", "careful", "heads up"], emojis = ["⚠️", "🚨"] }

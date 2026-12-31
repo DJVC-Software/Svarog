@@ -1,0 +1,110 @@
+[package]
+name = "svarog-mcp"
+description = "Adaptateur entrant : outils MCP (rmcp) -> cas d'usage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# La vignette de `media_info` est un bloc image du protocole, et `rmcp`
+# l'attend déjà encodée (`ImageContent::data`) : `std` seul, l'image est en
+# mémoire, elle tient en 32 Kio.
+base64 = { workspace = true, features = ["std"] }
+# Le nom d'une voix rendue par `speech_synthesize` (SV-148) est l'empreinte
+# de sa requête : il doit rester le même d'une version du serveur à
+# l'autre, sans quoi chaque phrase déjà dite serait repayée. `DefaultHasher`
+# ne le promet pas ; BLAKE3 est l'empreinte que `media` tient déjà.
+blake3.workspace = true
+# `server` seulement : le protocole et le trait `ServerHandler`. Le transport
+# est le choix du binaire (stdio, puis HTTP avec SV-166), pas de l'adaptateur.
+rmcp = { workspace = true, features = ["server"] }
+# L'image que `preview` enregistre (SV-448) : la trame est en RGBA en
+# mémoire, et le PNG s'écrit sans lancer de processus.
+png.workspace = true
+# `ToolError` s'écrit `{ code, message, details }` dans le résultat d'outil
+# (ADR 0007) ; `details` est une valeur JSON libre, et les identifiants du
+# domaine y passent par leur forme sérialisée, l'entier qu'ils enveloppent.
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+# Ce que les outils `media_*` rendent (SV-064, SV-142) : la description
+# sondée d'un média, son entrée dans l'index du projet, et la table des
+# codes de ses refus.
+svarog-media.workspace = true
+# La file de rendu que les outils `render_*` pilotent (SV-152), et la
+# table des codes de ses refus : la file, ses états, son issue, et le port
+# `Renderer` que le binaire implémente derrière son ffmpeg.
+svarog-render.workspace = true
+# Le cas d'usage que les outils `project_*` appellent (SV-119, SV-141) : il
+# tient le projet ouvert, son verrou et sa sauvegarde automatique, et c'est
+# lui que le serveur porte derrière son `Mutex`.
+svarog-project.workspace = true
+# Le port `Synthesizer` que les outils `speech_*` appellent (SV-148), son
+# catalogue de voix, et la table des codes de ses refus. Sans adaptateur :
+# le binaire choisit et construit le moteur, ce crate n'en connaît que le
+# port, et le défaut du workspace ne tire ni client HTTP ni pile TLS.
+svarog-speech.workspace = true
+# Le domaine que `timeline_inspect` lit (SV-143), et dont chaque refus a son
+# code stable : la table se lit sur ses variantes, sans joker, pour qu'une
+# variante nouvelle ne compile pas sans son code.
+svarog-timeline.workspace = true
+thiserror.workspace = true
+# `rt` pour `spawn_blocking` : le port `Synthesizer` est synchrone, et une
+# synthèse attend un service distant des secondes durant. Tenue sur un fil
+# de l'exécuteur, elle ferait attendre les autres outils (SV-148). Et pour
+# le relais de chaque abonné (SV-276), une tâche à lui, que `sync` réveille
+# sans que l'écriture n'attende rien ; `time` pour l'horloge du bail, celle
+# de tokio, que les épreuves avancent sans attendre trois minutes.
+# L'exécuteur lui-même est celui du binaire.
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+# Une seule ligne de journal dans tout le crate : le chemin qu'une garde
+# refuse, en `debug` (SV-164). stdout est le transport ; `tracing` écrit sur
+# l'abonné que le binaire pose, donc sur stderr.
+tracing.workspace = true
+
+[dev-dependencies]
+# Les octets d'une trame d'épreuve (`testing/preview.rs`, SV-149) : une
+# `Frame` les porte en `Bytes`. Déjà dans l'arbre, par `svarog-media`.
+bytes.workspace = true
+# La liste `tools/list` complète est sous instantané (ADR 0007, « Versionnage ») :
+# une PR relit le fichier, et le contrat d'un outil ne bouge pas en silence.
+insta.workspace = true
+# Un exemplaire de chaque variante d'`Error` (`fixtures::errors`) : les
+# cinq tables de codes se prouvent exhaustives dessus, un code par
+# exemplaire.
+svarog-media = { workspace = true, features = ["fixtures"] }
+svarog-project = { workspace = true, features = ["fixtures"] }
+svarog-render = { workspace = true, features = ["fixtures"] }
+svarog-speech = { workspace = true, features = ["fixtures"] }
+svarog-timeline = { workspace = true, features = ["fixtures"] }
+# La configuration que le binaire lit de l'environnement, pour que le seul
+# moteur de rendu réel des épreuves (`testing/render.rs`, SV-148) trouve
+# ffmpeg là où le binaire le trouverait. Les épreuves seulement : le crate
+# lui-même ne lit ni configuration ni environnement.
+svarog-platform.workspace = true
+# La session d'épreuve sert le serveur sur un tube en mémoire et lui parle
+# JSON-RPC ligne à ligne : `io-util` pour le tube, `rt` et `macros` pour
+# l'exécuteur des tests.
+# `time` pour les attentes bornées des tests du rendu : la file travaille
+# sur des fils `std`, et un test qui l'interroge doit rendre la main à
+# l'exécuteur entre deux appels.
+# `rt-multi-thread` pour l'épreuve qui rend sur le vrai ffmpeg : le rendu
+# y lance ses tâches pendant que le test attend, comme dans le binaire.
+# `test-util` pour l'horloge arrêtée des épreuves du bail d'un abonnement
+# (SV-276), qui en avancent les trois minutes d'un coup.
+tokio = { workspace = true, features = [
+  "io-util",
+  "macros",
+  "rt",
+  "rt-multi-thread",
+  "test-util",
+  "time",
+] }
+# Le journal du crate, capturé et relu (`testing/journal.rs`) : la ligne
+# `error` qu'une panique d'outil laisse, une seule, avec l'outil et la
+# charge (SV-219).
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt"] }
+
+[lints]
+workspace = true

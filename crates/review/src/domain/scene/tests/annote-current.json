@@ -1,0 +1,205 @@
+{
+  "history_position": 15,
+  "next_redo": null,
+  "next_undo": "set_track",
+  "redo_position": 0,
+  "timeline": {
+    "settings": {
+      "time_base": 48000,
+      "frame_rate": "24/1",
+      "resolution": [
+        1920,
+        1080
+      ]
+    },
+    "tracks": [
+      {
+        "id": 4,
+        "kind": "Video",
+        "name": "V1",
+        "muted": false,
+        "locked": false,
+        "clips": [
+          {
+            "id": 6,
+            "media": 0,
+            "source": {
+              "start": "1/2",
+              "duration": "3/1"
+            },
+            "position": "0/1",
+            "speed": "1/1",
+            "enabled": true
+          },
+          {
+            "id": 7,
+            "media": 1,
+            "source": {
+              "start": "1/2",
+              "duration": "3/1"
+            },
+            "position": "3/1",
+            "speed": "1/1",
+            "enabled": true
+          },
+          {
+            "id": 8,
+            "media": 2,
+            "source": {
+              "start": "1/2",
+              "duration": "3/1"
+            },
+            "position": "6/1",
+            "speed": "1/1",
+            "enabled": true
+          }
+        ],
+        "transitions": {
+          "3/1": {
+            "kind": "CrossFade",
+            "duration": "1/2"
+          },
+          "6/1": {
+            "kind": "CrossFade",
+            "duration": "1/2"
+          }
+        },
+        "layers": []
+      },
+      {
+        "id": 5,
+        "kind": "Audio",
+        "name": "Voix",
+        "muted": false,
+        "locked": true,
+        "clips": [
+          {
+            "id": 9,
+            "media": 3,
+            "source": {
+              "start": "0/1",
+              "duration": "10/1"
+            },
+            "position": "1/1",
+            "speed": "1/1",
+            "enabled": true
+          }
+        ],
+        "transitions": {},
+        "layers": []
+      },
+      {
+        "id": 10,
+        "kind": "Text",
+        "name": "Titres",
+        "muted": false,
+        "locked": false,
+        "clips": [],
+        "transitions": {},
+        "layers": [
+          {
+            "id": 12,
+            "range": {
+              "start": "0/1",
+              "duration": "2/1"
+            },
+            "content": "Titre",
+            "style": {
+              "font_family": "Arial",
+              "size_px": 64,
+              "color": "#ffffffff",
+              "outline": null,
+              "background": null,
+              "align": "Center"
+            },
+            "anchor": "Center",
+            "position": [
+              "1/2",
+              "1/2"
+            ]
+          },
+          {
+            "id": 11,
+            "range": {
+              "start": "8/1",
+              "duration": "2/1"
+            },
+            "content": "Fin",
+            "style": {
+              "font_family": "Arial",
+              "size_px": 64,
+              "color": "#ffffffff",
+              "outline": null,
+              "background": null,
+              "align": "Center"
+            },
+            "anchor": "Center",
+            "position": [
+              "1/2",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    ],
+    "markers": [
+      {
+        "id": 14,
+        "at": "3/2",
+        "label": "revue",
+        "color": "Green",
+        "note": "à revoir"
+      },
+      {
+        "id": 13,
+        "at": "12/1",
+        "label": "après",
+        "color": "Red",
+        "note": null
+      }
+    ],
+    "regions": [],
+    "links": [
+      {
+        "id": 15,
+        "members": [
+          6,
+          9
+        ]
+      }
+    ],
+    "ids": {
+      "next": 16
+    }
+  },
+  "media": [
+    {
+      "duration": "4/1",
+      "duration_display": "00:00:04.000",
+      "file_name": "plan1.mp4",
+      "has_proxy": false,
+      "id": "0"
+    },
+    {
+      "duration": "4/1",
+      "duration_display": "00:00:04.000",
+      "file_name": "plan2.mp4",
+      "has_proxy": false,
+      "id": "1"
+    },
+    {
+      "duration": "4/1",
+      "duration_display": "00:00:04.000",
+      "file_name": "plan3.mp4",
+      "has_proxy": false,
+      "id": "2"
+    },
+    {
+      "duration": "10/1",
+      "duration_display": "00:00:10.000",
+      "file_name": "voix.wav",
+      "has_proxy": false,
+      "id": "3"
+    }
+  ]
+}
