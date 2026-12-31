@@ -136,7 +136,7 @@ harfrust = { version = "=0.12.0", default-features = false }
 # l'arbre par epaint, à cette version. Sans features par défaut : `std` se
 # prend dans le crate, `autohint_shaping` n'y sert à rien. MIT OR
 # Apache-2.0.
-skrifa = { version = "=0.44.0", default-features = false }
+skrifa = { version = "=0.47.0", default-features = false }
 # Les crates du workspace passent par ici aussi. La version est celle de
 # `[workspace.package]` et monte avec elle : sans elle, cargo-deny lit un
 # chemin nu comme un joker (`bans.wildcards`).
