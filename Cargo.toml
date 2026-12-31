@@ -20,7 +20,7 @@ repository = "https://github.com/DJVC-Software/Svarog"
 base64 = { version = "=0.23.1", default-features = false }
 # Empreinte des médias (SV-052). Licence « CC0-1.0 OR Apache-2.0 OR
 # Apache-2.0 WITH LLVM-exception » : cargo-deny retient Apache-2.0.
-blake3 = "=1.8.7"
+blake3 = "=1.8.9"
 # Validateur JSON Schema 2020-12 des épreuves du schéma publié (SV-118), en
 # `dev-dependencies` seulement. Un contrôle maison partagerait le bogue du
 # schéma qu'il juge, et `pattern` en JSON Schema est de l'ECMA-262, pas du
@@ -29,12 +29,12 @@ boon = "=0.6.1"
 # Tampons de trames (SV-054) : partagés par compte de références, jamais
 # copiés entre étapes (docs/INGENIERIE.md § 4.3). Déjà dans l'arbre par
 # tokio ; la version épinglée est celle du Cargo.lock.
-bytes = "=1.12.1"
+bytes = "=1.12.2"
 # Ligne de commande de `svarog` (SV-169) : analyse dérivée, aide, suggestions.
 # Les features par défaut restent : `help`, `color` et `suggestions` sont ce
 # qui rend `--help` et un refus lisibles ; `derive` se prend dans `cli`.
 # Déjà dans l'arbre par criterion : une seule version pour les deux.
-clap = "=4.6.7"
+clap = "=4.6.10"
 # Bancs des budgets de docs/INGENIERIE.md § 4.2 (SV-046). Sans `rayon`, sans
 # `plotters` : l'analyse tient sur un fil et le rapport est le texte du
 # terminal, ce que `just bench` journalise ; les tracés arrivent avec SV-179.
@@ -70,7 +70,7 @@ gethostname = "=1.1.0"
 # extension est active (SV-407, ADR 0019) : 32 octets du générateur de
 # l'OS. Déjà dans l'arbre par `rand` de `rmcp`, à cette version. Sans
 # features : `fill` suffit. MIT OR Apache-2.0.
-getrandom = { version = "=0.4.3", default-features = false }
+getrandom = { version = "=0.4.4", default-features = false }
 # Le corps d'une réponse du transport HTTP (SV-166) : `rmcp` rend un
 # `BoxBody<Bytes, Infallible>`, et un refus de la porte doit rendre le même
 # type. Déjà dans l'arbre par `rmcp` et `reqwest`, à cette version. MIT.
@@ -80,19 +80,19 @@ http-body-util = "=0.1.5"
 # Hyper nu plutôt qu'axum, qui ajoutait quatre crates pour une seule route.
 # Déjà dans l'arbre par `reqwest`, à ces versions. Sans features par
 # défaut : elles se prennent dans le binaire. MIT.
-hyper = { version = "=1.11.1", default-features = false }
-hyper-util = { version = "=0.1.20", default-features = false }
+hyper = { version = "=1.13.1", default-features = false }
+hyper-util = { version = "=0.1.22", default-features = false }
 # L'image que `preview` rend en WebP (SV-149), décodée par le moniteur de la
 # fenêtre (SV-357) : en Rust pur, de l'organisation `image-rs`, sans code
 # natif à lier. Seul crate neuf du moniteur. MIT ou Apache-2.0.
-image-webp = "=0.2.4"
-insta = { version = "=1.48.0", default-features = false }
+image-webp = "=0.2.5"
+insta = { version = "=1.49.0", default-features = false }
 # L'image de la fenêtre que `just capture` écrit (SV-346), et l'image que
 # `preview` rend en PNG quand ffmpeg n'écrit pas le WebP, que le moniteur
 # décode (SV-357). Déjà dans l'arbre par `image`, que l'`arboard` d'eframe
 # tire, à cette version. MIT ou Apache-2.0.
 png = "=0.18.1"
-proptest = { version = "=1.11.0", default-features = false }
+proptest = { version = "=1.12.0", default-features = false }
 # Client HTTP des adaptateurs distants (SV-100, SV-101). Sans TLS par défaut :
 # la pile rustls est assemblée dans l'adaptateur, avec `ring` et le
 # vérificateur de la plateforme, pour que ni OpenSSL ni aws-lc n'entrent
@@ -105,26 +105,26 @@ reqwest = { version = "=0.13.5", default-features = false }
 # Licence Apache-2.0. La 3.11 plutôt que la dernière (SV-374) : elle corrige
 # RUSTSEC-2026-0457, 0461 et 0462 (dès la 3.9), et c'est la dernière avant
 # que `process-wrap` 11 n'amène `windows` 0.101 et `jiff` dans l'arbre.
-rmcp = { version = "=3.11.0", default-features = false }
+rmcp = { version = "=3.17.0", default-features = false }
 # Configuration TLS explicite du client : fournisseur `ring`, jamais installé
 # globalement. Même version que celle qu'exige reqwest. La 0.23.47 (SV-374)
 # corrige RUSTSEC-2026-0346 à 0349 ; la 0.23.48 déprécie le fournisseur
 # `ring` sans remplaçant hors aws-lc, que deny.toml bannit.
-rustls = { version = "=0.23.47", default-features = false }
+rustls = { version = "=0.23.49", default-features = false }
 # Certificats racine de l'OS : ceux auxquels le poste fait déjà confiance.
-rustls-platform-verifier = "=0.7.0"
+rustls-platform-verifier = "=0.7.1"
 # Le schéma JSON publié du fichier de projet (SV-118), dérivé des types qui
 # l'écrivent au lieu d'être redit à la main (ADR 0015). Déjà dans l'arbre
 # normal par `rmcp`, à cette version, `derive` et `std` déjà actives : aucun
 # crate neuf n'entre. Licence MIT. Sans features par défaut : elles se
 # prennent dans les crates, derrière leur feature `schema`.
-schemars = { version = "=1.2.2", default-features = false }
+schemars = { version = "=1.2.3", default-features = false }
 serde = "=1.0.230"
 serde_json = "=1.0.157"
 # Somme de contrôle des modèles whisper (SV-095), calculée au fil de l'eau sur
 # ce qui se télécharge ou se relit. Sans features par défaut : ni `alloc` ni
 # `oid`, le condensé se lit dans son tableau. MIT OR Apache-2.0.
-sha2 = { version = "=0.11.0", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false }
 # Le façonnage des titres que la fenêtre dessine pendant la lecture
 # (SV-470) : le portage de HarfBuzz qu'epaint prend déjà, à cette version.
 # `drawtext` façonne par HarfBuzz, crénage compris : sans lui, « AVA »
@@ -167,13 +167,13 @@ svarog-review = { path = "crates/review", version = "=0.0.0" }
 # dans `speech`. Sans features par défaut : `project` n'a que faire des
 # adaptateurs de parole, et un consommateur qui en veut les nomme.
 svarog-speech = { path = "crates/speech", version = "=0.0.0", default-features = false }
-thiserror = "=2.0.20"
+thiserror = "=2.0.27"
 # La 1.54 corrige RUSTSEC-2026-0386 (SV-374) ; la 1.55 passe à
 # `windows-sys` 0.101 et doublerait `windows-link` dans l'arbre.
-tokio = { version = "=1.54.2", default-features = false }
+tokio = { version = "=1.55.1", default-features = false }
 toml = { version = "=1.1.6", default-features = false }
-tracing = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", default-features = false }
+tracing = "=0.1.45"
+tracing-subscriber = { version = "=0.3.24", default-features = false }
 # Les logos des réseaux dans Diffusion (SV-453) : un tracé SVG rasterisé
 # en texture. Le rasteriseur qu'epaint prend déjà pour ses glyphes, à la
 # même version et aux mêmes features : aucun crate de plus dans l'arbre.
