@@ -129,7 +129,7 @@ sha2 = { version = "=0.11.0", default-features = false }
 # (SV-470) : le portage de HarfBuzz qu'epaint prend déjà, à cette version.
 # `drawtext` façonne par HarfBuzz, crénage compris : sans lui, « AVA »
 # s'écarterait de 14 pixels à 100. MIT OR Apache-2.0.
-harfrust = { version = "=0.12.0", default-features = false }
+harfrust = { version = "=0.13.3", default-features = false }
 # La lecture de police qu'epaint fait au chargement, refaite par la fenêtre
 # de revue (SV-240) avant de lui confier des octets : epaint panique sur un
 # fichier qui n'est pas une police, skrifa rend une erreur. Déjà dans
