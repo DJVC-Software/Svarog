@@ -99,7 +99,7 @@ fn animate(shown: &mut Shown) -> Result<(), Box<dyn StdError>> {
 
 /// La tête de lecture menée de `seconds` secondes, une Maj+flèche par
 /// seconde.
-fn lead(shown: &mut Shown, seconds: i64) -> Result<(), Box<dyn StdError>> {
+pub(super) fn lead(shown: &mut Shown, seconds: i64) -> Result<(), Box<dyn StdError>> {
     answered(shown)?;
     let key = if seconds < 0 {
         Key::ArrowLeft
@@ -115,7 +115,7 @@ fn lead(shown: &mut Shown, seconds: i64) -> Result<(), Box<dyn StdError>> {
 
 /// L'instant de la dernière image que le moniteur a reçue : celle de
 /// l'instant d'avant peut arriver après que la tête a bougé.
-fn shot_at(shown: &Shown) -> Option<Timecode> {
+pub(super) fn shot_at(shown: &Shown) -> Option<Timecode> {
     let window = shown.harness.state().as_ref()?;
     let Phase::Attached(desk) = window.review().phase() else {
         return None;

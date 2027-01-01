@@ -174,6 +174,8 @@ mod capture_timeline;
 mod capture_timing;
 #[path = "review/capture_title.rs"]
 mod capture_title;
+#[path = "review/capture_titles.rs"]
+mod capture_titles;
 #[path = "review/capture_tracks.rs"]
 mod capture_tracks;
 #[path = "review/capture_transform.rs"]

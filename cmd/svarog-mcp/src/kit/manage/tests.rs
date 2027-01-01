@@ -213,7 +213,7 @@ fn catalogue_lists_and_install_takes_a_package_by_name() -> TestResult {
         listed.contains("marqueur") && listed.contains("Montage"),
         "{listed}"
     );
-    assert_eq!(listed.lines().count(), 8, "{listed}");
+    assert_eq!(listed.lines().count(), 9, "{listed}");
     assert!(
         said.contains("« Marqueur » 0.1.0 installée") && said.contains("désactivée"),
         "{said}"

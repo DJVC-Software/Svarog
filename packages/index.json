@@ -98,6 +98,20 @@
       "provides": [
         "generator"
       ]
+    },
+    {
+      "name": "titres",
+      "title": "Titres animés",
+      "description": "Un bandeau bas, un titre d'ouverture, un compteur qui monte, un appel à s'abonner ; sur fond transparent. Demande Python 3 et pycairo.",
+      "category": "titres",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 10996,
+      "sha256": "776835e71839417cabbc3351372783e244974a5bd006bec14358817dd74fcd37",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-titres-0.1.0/titres-0.1.0.tar.gz",
+      "provides": [
+        "generator"
+      ]
     }
   ]
 }

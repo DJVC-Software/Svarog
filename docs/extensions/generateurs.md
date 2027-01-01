@@ -21,6 +21,10 @@ rend une page web three.js image par image dans un Chromium sans fenêtre,
 piloté par le protocole DevTools sur deux tubes : la page reçoit l'instant
 de chaque image par `window.svarogFrame(t)`, n'a ni réseau ni profil
 persistant, et three.js est livré avec l'exemple.
+[`examples/extensions/titres`](../../examples/extensions/titres), un paquet
+du catalogue (SV-535), dessine des titres animés transparents : un bandeau
+bas, un titre d'ouverture, un compteur, un appel à s'abonner. Ses
+mouvements se règlent en secondes, pas en fraction de la durée.
 
 ## Le manifeste
 

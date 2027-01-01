@@ -1,0 +1,536 @@
+# Titres animés (SV-535) : quatre générateurs Python qui dessinent, image
+# par image avec pycairo, des titres sur fond transparent, à poser sur une
+# vidéo. Le contrat est dans docs/extensions/generateurs.md.
+#
+# Dépendance : Python 3 et pycairo (pip install --user pycairo, ou le paquet
+# python3-cairo). Le manifeste n'a pas de champ pour la dire : la description
+# la dit, et sans elle une génération échoue en le disant.
+name = "titres"
+title = "Titres animés"
+version = "0.1.0"
+description = "Un bandeau bas, un titre d'ouverture, un compteur qui monte, un appel à s'abonner ; sur fond transparent. Demande Python 3 et pycairo."
+command = ["python3", "main.py"]
+provides = ["generator"]
+
+[[generator]]
+id = "bandeau"
+title = "Bandeau bas"
+description = "Un nom et sa fonction ; la barre glisse, le cartouche s'ouvre, le texte sort de la barre."
+output = "video_alpha"
+duration = "5"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "name"
+title = "Nom"
+kind = "text"
+default = "Camille Laurent"
+max_length = 80
+group = "Textes"
+
+[[generator.param]]
+name = "role"
+title = "Fonction"
+kind = "text"
+default = "Journaliste d'investigation"
+max_length = 120
+group = "Textes"
+
+[[generator.param]]
+name = "position"
+title = "Position"
+kind = "choice"
+choices = ["bas gauche", "bas droite", "haut gauche", "haut droite"]
+group = "Place"
+
+[[generator.param]]
+name = "size"
+title = "Taille"
+kind = "number"
+description = "Hauteur du texte principal, en pour cent de l'image."
+default = 6
+min = 2
+max = 12
+step = 0.5
+group = "Style"
+
+[[generator.param]]
+name = "font"
+title = "Police"
+kind = "text"
+description = "Une famille installée : Sans, Serif, Inter, DejaVu Sans… Une famille absente prend la plus proche."
+default = "Sans"
+max_length = 80
+group = "Style"
+
+[[generator.param]]
+name = "bold"
+title = "Gras"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "accent"
+title = "Barre"
+kind = "color"
+default = "#e4572e"
+group = "Couleurs"
+
+[[generator.param]]
+name = "box_color"
+title = "Cartouche"
+kind = "color"
+default = "#101418d9"
+group = "Couleurs"
+
+[[generator.param]]
+name = "text_color"
+title = "Nom"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "role_color"
+title = "Fonction"
+kind = "color"
+default = "#c8d0d8"
+group = "Couleurs"
+
+[[generator.param]]
+name = "entry"
+title = "Entrée"
+kind = "number"
+description = "Durée de l'entrée, en secondes."
+default = 0.9
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator.param]]
+name = "exit"
+title = "Sortie"
+kind = "number"
+description = "Durée de la sortie, en secondes ; elle finit avec le média."
+default = 0.6
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator]]
+id = "ouverture"
+title = "Titre d'ouverture"
+description = "Un gros titre qui paraît lettre par lettre ou en zoom, un sous-titre, un trait qui s'étire."
+output = "video_alpha"
+duration = "4"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "text"
+title = "Titre"
+kind = "text"
+default = "LE DOSSIER"
+max_length = 80
+group = "Textes"
+
+[[generator.param]]
+name = "subtitle"
+title = "Sous-titre"
+kind = "text"
+description = "Vide, il n'y en a pas."
+default = "Une enquête en trois parties"
+max_length = 120
+group = "Textes"
+
+[[generator.param]]
+name = "animation"
+title = "Apparition"
+kind = "choice"
+choices = ["lettre par lettre", "zoom"]
+group = "Mouvement"
+
+[[generator.param]]
+name = "position"
+title = "Position"
+kind = "choice"
+choices = ["centre", "haut", "bas"]
+group = "Place"
+
+[[generator.param]]
+name = "size"
+title = "Taille"
+kind = "number"
+description = "Hauteur du texte principal, en pour cent de l'image."
+default = 13
+min = 4
+max = 30
+step = 0.5
+group = "Style"
+
+[[generator.param]]
+name = "font"
+title = "Police"
+kind = "text"
+description = "Une famille installée : Sans, Serif, Inter, DejaVu Sans… Une famille absente prend la plus proche."
+default = "Sans"
+max_length = 80
+group = "Style"
+
+[[generator.param]]
+name = "bold"
+title = "Gras"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "shadow"
+title = "Ombre"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "text_color"
+title = "Titre"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "subtitle_color"
+title = "Sous-titre"
+kind = "color"
+default = "#e6e6e6"
+group = "Couleurs"
+
+[[generator.param]]
+name = "accent"
+title = "Trait"
+kind = "color"
+default = "#e4572e"
+group = "Couleurs"
+
+[[generator.param]]
+name = "entry"
+title = "Entrée"
+kind = "number"
+description = "Durée de l'entrée, en secondes."
+default = 1.2
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator.param]]
+name = "exit"
+title = "Sortie"
+kind = "number"
+description = "Durée de la sortie, en secondes ; elle finit avec le média."
+default = 0.6
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator]]
+id = "compteur"
+title = "Compteur"
+description = "Un nombre qui monte jusqu'à sa cible en freinant, avec un préfixe, un suffixe et une légende."
+output = "video_alpha"
+duration = "5"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "start"
+title = "Départ"
+kind = "number"
+default = 0
+min = -1000000000
+max = 1000000000
+group = "Nombre"
+
+[[generator.param]]
+name = "end"
+title = "Arrivée"
+kind = "number"
+default = 250000
+min = -1000000000
+max = 1000000000
+group = "Nombre"
+
+[[generator.param]]
+name = "decimals"
+title = "Décimales"
+kind = "number"
+default = 0
+min = 0
+max = 3
+step = 1
+group = "Nombre"
+
+[[generator.param]]
+name = "separator"
+title = "Milliers"
+kind = "choice"
+choices = ["espace", "virgule", "point", "aucun"]
+group = "Nombre"
+
+[[generator.param]]
+name = "count"
+title = "Montée"
+kind = "number"
+description = "Durée de la montée, en secondes."
+default = 2.5
+min = 0.1
+max = 60
+step = 0.1
+group = "Mouvement"
+
+[[generator.param]]
+name = "prefix"
+title = "Préfixe"
+kind = "text"
+default = ""
+max_length = 20
+group = "Textes"
+
+[[generator.param]]
+name = "suffix"
+title = "Suffixe"
+kind = "text"
+default = " €"
+max_length = 40
+group = "Textes"
+
+[[generator.param]]
+name = "label"
+title = "Légende"
+kind = "text"
+description = "Vide, il n'y en a pas."
+default = "détournés en deux ans"
+max_length = 120
+group = "Textes"
+
+[[generator.param]]
+name = "position"
+title = "Position"
+kind = "choice"
+choices = ["centre", "bas centre", "haut centre", "bas gauche", "bas droite", "haut gauche", "haut droite"]
+group = "Place"
+
+[[generator.param]]
+name = "size"
+title = "Taille"
+kind = "number"
+description = "Hauteur du texte principal, en pour cent de l'image."
+default = 16
+min = 4
+max = 30
+step = 0.5
+group = "Style"
+
+[[generator.param]]
+name = "font"
+title = "Police"
+kind = "text"
+description = "Une famille installée : Sans, Serif, Inter, DejaVu Sans… Une famille absente prend la plus proche."
+default = "Sans"
+max_length = 80
+group = "Style"
+
+[[generator.param]]
+name = "bold"
+title = "Gras"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "text_color"
+title = "Nombre"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "label_color"
+title = "Légende"
+kind = "color"
+default = "#d8d8d8"
+group = "Couleurs"
+
+[[generator.param]]
+name = "accent"
+title = "Trait"
+kind = "color"
+default = "#4fd1a5"
+group = "Couleurs"
+
+[[generator.param]]
+name = "entry"
+title = "Entrée"
+kind = "number"
+description = "Durée de l'entrée, en secondes."
+default = 0.5
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator.param]]
+name = "exit"
+title = "Sortie"
+kind = "number"
+description = "Durée de la sortie, en secondes ; elle finit avec le média."
+default = 0.5
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator]]
+id = "abonne"
+title = "Appel à s'abonner"
+description = "Un bouton qui saute à l'écran, un curseur qui clique, le bouton qui passe à « Abonné », la cloche qui sonne."
+output = "video_alpha"
+duration = "4"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "text"
+title = "Bouton"
+kind = "text"
+default = "S'abonner"
+max_length = 40
+group = "Textes"
+
+[[generator.param]]
+name = "done_text"
+title = "Après le clic"
+kind = "text"
+default = "Abonné"
+max_length = 40
+group = "Textes"
+
+[[generator.param]]
+name = "channel"
+title = "Chaîne"
+kind = "text"
+description = "Au-dessus du bouton ; vide, rien."
+default = "@machaine"
+max_length = 60
+group = "Textes"
+
+[[generator.param]]
+name = "position"
+title = "Position"
+kind = "choice"
+choices = ["bas centre", "centre", "bas gauche", "bas droite", "haut droite", "haut gauche"]
+group = "Place"
+
+[[generator.param]]
+name = "size"
+title = "Taille"
+kind = "number"
+description = "Hauteur du texte principal, en pour cent de l'image."
+default = 6
+min = 2
+max = 12
+step = 0.5
+group = "Style"
+
+[[generator.param]]
+name = "font"
+title = "Police"
+kind = "text"
+description = "Une famille installée : Sans, Serif, Inter, DejaVu Sans… Une famille absente prend la plus proche."
+default = "Sans"
+max_length = 80
+group = "Style"
+
+[[generator.param]]
+name = "bold"
+title = "Gras"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "bell"
+title = "Cloche"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "pointer"
+title = "Curseur"
+kind = "bool"
+default = true
+group = "Style"
+
+[[generator.param]]
+name = "button_color"
+title = "Bouton"
+kind = "color"
+default = "#e5302a"
+group = "Couleurs"
+
+[[generator.param]]
+name = "done_color"
+title = "Bouton cliqué"
+kind = "color"
+default = "#3c3c3c"
+group = "Couleurs"
+
+[[generator.param]]
+name = "text_color"
+title = "Textes"
+kind = "color"
+default = "#ffffff"
+group = "Couleurs"
+
+[[generator.param]]
+name = "click"
+title = "Clic"
+kind = "number"
+description = "L'instant du clic, en secondes depuis le début."
+default = 1.6
+min = 0
+max = 60
+step = 0.1
+group = "Mouvement"
+
+[[generator.param]]
+name = "entry"
+title = "Entrée"
+kind = "number"
+description = "Durée de l'entrée, en secondes."
+default = 0.5
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"
+
+[[generator.param]]
+name = "exit"
+title = "Sortie"
+kind = "number"
+description = "Durée de la sortie, en secondes ; elle finit avec le média."
+default = 0.5
+min = 0
+max = 5
+step = 0.1
+group = "Mouvement"

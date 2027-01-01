@@ -25,3 +25,11 @@ report-name = "svarog"
 [[profile.ci.overrides]]
 filter = "package(svarog-review) & test(=insight::tests::fdr::posts_without_any_effect_keep_no_finding_in_nine_draws_out_of_ten)"
 slow-timeout = { period = "60s", terminate-after = 5 }
+
+# Les rendus three.js lancent un Chromium sans tête et rendent image par
+# image : au-delà de 120 s sur le runner macOS de GitHub une fois sur
+# trois, quand le même rendu passe ailleurs en quelques secondes (SV-538).
+# Ces rendus seuls reçoivent cinq paliers, 300 s.
+[[profile.ci.overrides]]
+filter = "package(svarog-review) & test(/^extension::generator::tests::three::rendering::/)"
+slow-timeout = { period = "60s", terminate-after = 5 }

@@ -34,19 +34,19 @@ fn the_catalogue_is_read_only_when_its_tab_opens() -> TestResult {
     harness.get_by_label("Catalogue").click();
     until_shown(&mut harness, "Marqueur 0.1.0")?;
     assert_eq!(served.hits(), ["/index.json"]);
-    for shown in ["Montage", "Image", "Génération", "Diffusion"] {
+    for shown in ["Montage", "Image", "Titres", "Génération", "Diffusion"] {
         assert!(
             harness.query_by_label(shown).is_some(),
             "rayon {shown} absent"
         );
     }
     assert!(harness.query_by_label("Son").is_none(), "rayon vide montré");
-    assert_eq!(harness.query_all_by_label("Installer").count(), 7);
+    assert_eq!(harness.query_all_by_label("Installer").count(), 8);
     assert_eq!(
         harness
             .query_all_by_label_contains(" Ko · Fournit : ")
             .count(),
-        7
+        8
     );
     Ok(())
 }

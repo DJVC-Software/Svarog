@@ -21,6 +21,7 @@ mod blender;
 mod example;
 mod running;
 mod three;
+mod titles;
 
 type TestResult = Result<(), Box<dyn StdError>>;
 
