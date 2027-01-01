@@ -52,7 +52,7 @@ impl Following {
         };
         let (bell, rings) = mpsc::channel();
         let link = attach_http(runtime.runtime()?.handle(), server, Bell(bell))?;
-        let pace = link.pace().ok_or("attache partagée sans rythme")?;
+        let pace = link.pace();
         let stop = Arc::new(AtomicBool::new(false));
         let stopping = Arc::clone(&stop);
         let thread = thread::spawn(move || follow(link, &rings, pace, &stopping));

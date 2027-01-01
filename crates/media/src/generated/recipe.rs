@@ -11,12 +11,13 @@
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use svarog_timeline::{FrameRate, Timecode};
 
+use super::anchor;
 use super::param::ParamKind;
 use super::spec::{self, GeneratorSpec, Output};
 use crate::domain::Error;
@@ -143,17 +144,21 @@ impl GeneratorSpec {
 
 impl Recipe {
     /// La clé du fichier que cette recette produit avec l'extension en
-    /// `version`, dont `spec` est le générateur.
+    /// `version`, dont `spec` est le générateur, pour un projet rangé dans
+    /// `dir`. Un fichier d'entrée relatif y est lu, mais c'est sa forme
+    /// écrite que la clé hache : un projet déplacé garde ses clés
+    /// (`anchor.rs`).
     ///
     /// # Errors
     ///
     /// [`Error::Unreadable`] si un fichier d'entrée ne se lit pas.
-    pub fn key(&self, spec: &GeneratorSpec, version: &str) -> Result<String, Error> {
+    pub fn key(&self, spec: &GeneratorSpec, version: &str, dir: &Path) -> Result<String, Error> {
         let mut hasher = blake3::Hasher::new();
         let written = serde_json::json!({ "recipe": self, "version": version });
         hasher.update(written.to_string().as_bytes());
-        for path in self.inputs(spec) {
-            hasher.update(path.to_string_lossy().as_bytes());
+        for text in self.files(spec) {
+            hasher.update(text.as_bytes());
+            let path = anchor::resolve(text, dir);
             let read = |source| Error::Unreadable {
                 path: path.clone(),
                 source,
@@ -166,20 +171,25 @@ impl Recipe {
         Ok(key)
     }
 
-    /// Les fichiers d'entrée de la recette : la valeur de chaque
-    /// paramètre `file` de `spec` qui en a une, dans l'ordre des
-    /// paramètres.
+    /// Les fichiers d'entrée de la recette, résolus contre `dir`, le
+    /// dossier du projet : la valeur de chaque paramètre `file` de `spec`
+    /// qui en a une, dans l'ordre des paramètres.
     ///
     /// Seuls ces paramètres-là : un texte qui ressemble à un chemin n'est
     /// pas un fichier d'entrée, et la frontière n'a jugé sous une racine
     /// que les valeurs des fichiers (docs/INGENIERIE.md § 7).
     #[must_use]
-    pub fn inputs(&self, spec: &GeneratorSpec) -> Vec<PathBuf> {
+    pub fn inputs(&self, spec: &GeneratorSpec, dir: &Path) -> Vec<PathBuf> {
+        self.files(spec)
+            .map(|text| anchor::resolve(text, dir))
+            .collect()
+    }
+
+    /// La valeur écrite de chaque paramètre `file` qui en a une.
+    fn files<'a>(&'a self, spec: &'a GeneratorSpec) -> impl Iterator<Item = &'a str> {
         spec.params
             .iter()
             .filter(|param| matches!(param.kind, ParamKind::File { .. }))
             .filter_map(|param| self.values.get(&param.name)?.as_str())
-            .map(PathBuf::from)
-            .collect()
     }
 }

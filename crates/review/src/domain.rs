@@ -109,8 +109,8 @@ pub use draft::{Cadence, Draft, Format};
 pub use edit::{
     ADDABLE, Cast, Copied, Dress, Edit, FREEZE_HOLD, Followed, Gap, Glide, LayerChange, LayerOp,
     Looks, MOST_CUTS, Op, Placed, Plate, Preview, PunchIn, Seen, Stroke, Styling, TARGETS,
-    TimeField, Times, Toward, TrackSetting, Tracking, Watch, kind_name, loud_volume, read_seconds,
-    shown_seconds, shown_speed,
+    TimeField, Times, Toward, TrackSetting, Tracking, Tune, Watch, kind_name, loud_volume,
+    read_seconds, shown_seconds, shown_speed,
 };
 pub use export::{
     CoverOrder, Export, Exported, Launched, Order, Output, OutputError, RenderId, Rendering,
@@ -134,8 +134,8 @@ pub use recent::{Recent, Start};
 pub use route::Route;
 pub use said::Said;
 pub use scene::{
-    Block, Ducking, Facts, Fade, ItemId, Knobs, Lane, LinkId, MediaPage, Medium, Page, Pin,
-    Resolution, Row, Scene, SceneError, Spanned, Title, TrackId,
+    Block, Ducking, Facts, Fade, Generation, ItemId, Knobs, Lane, LinkId, Making, MediaPage,
+    Medium, Page, Pin, Resolution, Row, Scene, SceneError, Spanned, Title, TrackId,
 };
 pub(crate) use scene::{Current, Paged, ShapeName};
 pub use shelf::{Shelf, Shelved};

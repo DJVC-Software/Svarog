@@ -52,6 +52,13 @@ impl Site {
             .arg("--root")
             .arg(&self.root)
             .env("SVAROG_CACHE_DIR", self.dir.join("cache"));
+        // Un site qui pose ses données (`capture_added.rs`, SV-510) les
+        // donne à chaque serveur qu'il lance, l'auteur du montage compris :
+        // une recette ne se génère qu'avec son extension (SV-513).
+        let data = self.dir.join("donnees");
+        if data.is_dir() {
+            command.env("SVAROG_DATA_DIR", data);
+        }
         command
     }
 }

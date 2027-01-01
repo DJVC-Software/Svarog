@@ -88,6 +88,7 @@ use crate::fonts::FontIndex;
 use crate::graph::{AudioLabel, FilterGraph, FilterNode, Labels, VideoLabel};
 
 pub use self::shot::{Mixing, Shot, compile_shot};
+pub(crate) use self::subtitles::caption_fonts;
 pub use self::text::{Moment, Pass, Rounded, TextPlan, moment, text_plan};
 
 use self::compose::Ground;

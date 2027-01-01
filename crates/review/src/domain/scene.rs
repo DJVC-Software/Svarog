@@ -55,6 +55,7 @@ mod bins;
 mod current;
 mod cuts;
 mod facts;
+mod generation;
 mod item;
 mod links;
 mod page;
@@ -73,6 +74,7 @@ use super::view::Extent;
 
 pub(crate) use current::Current;
 pub use facts::{Facts, Medium, Resolution};
+pub use generation::{Generation, Making};
 pub use item::{Block, Ducking, Fade, ItemId, Lane, LinkId, Pin, TrackId};
 pub use page::{MediaPage, Page};
 pub(crate) use page::{Paged, ShapeName};
@@ -231,10 +233,17 @@ fn extent(duration: Timecode, lanes: &[Lane], markers: &[Pin]) -> Extent {
 /// Les médias de `rows`, dans l'ordre du catalogue.
 fn catalogue(rows: impl IntoIterator<Item = MediaRow>) -> Vec<Medium> {
     rows.into_iter()
-        .map(|row| Medium {
-            id: row.id,
-            name: row.file_name,
-            duration: row.duration,
+        .map(|row| {
+            // Un média généré se nomme par son générateur : son fichier
+            // porte le nom d'une image numérotée, ou aucun (SV-513).
+            let made = row.generated.as_ref();
+            let title = made.map(|made| made.title.clone().unwrap_or(made.generator.clone()));
+            Medium {
+                id: row.id,
+                name: title.or(row.file_name),
+                duration: row.duration,
+                generated: row.generated,
+            }
         })
         .collect()
 }

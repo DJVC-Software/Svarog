@@ -16,17 +16,25 @@
 //! qui n'a pas encore posé le verrou quand le délai tombe le trouve
 //! abandonné en le posant, et le rend aussitôt. Le fichier `.lock`, vidé,
 //! reste à côté du projet, comme après toute fermeture (`io/lock.rs`).
+//!
+//! **Le ménage du cache des médias générés se fait ici** (SV-518), sur le
+//! même fil, sous le verrou du fichier et avant l'installation : aucune
+//! session ne peut encore poser ni régler une recette de ce projet, si
+//! bien qu'aucune génération n'y range un dossier pendant qu'on retire
+//! ceux qu'aucune recette ne cite. L'historique part vide à l'ouverture
+//! (ADR 0005) : aucun retour ne réclamera ce qui est effacé.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use rmcp::model::CallToolResult;
-use svarog_project::{LoadReport, PathGuard, ProjectLock, load};
+use svarog_project::{LoadReport, PathGuard, ProjectLock, load, tidy_generated};
 
 use super::report::open_report;
 use crate::error::adapter::timed_out;
 use crate::error::{ToolError, ToolFailure};
+use crate::recipes::{self, Generators};
 use crate::server::SvarogServer;
 use crate::tools::blocking::off_the_executor;
 
@@ -91,7 +99,8 @@ impl SvarogServer {
         let cell = Arc::new(Cell::default());
         let work = {
             let (cell, path) = (Arc::clone(&cell), path.clone());
-            move || read(&cell, &path, bounds.as_ref())
+            let generators = self.recipes().generators.clone();
+            move || read(&cell, &path, bounds.as_ref(), generators.as_deref())
         };
         let Ok(read) = tokio::time::timeout(limit, off_the_executor(work)).await else {
             cell.abandon();
@@ -113,13 +122,19 @@ impl SvarogServer {
     }
 }
 
-/// Le verrou de `path` posé dans `cell`, puis le fichier lu.
+/// Le verrou de `path` posé dans `cell`, puis le fichier lu, et le cache
+/// de ses médias générés débarrassé de ce qu'aucune recette ne cite.
 ///
 /// # Errors
 ///
 /// Ce que la prise du verrou et le chargement refusent ; `timeout` si
 /// l'attente a cessé avant que le verrou ne soit posé.
-fn read(cell: &Cell, path: &Path, bounds: &dyn PathGuard) -> Result<LoadReport, ToolError> {
+fn read(
+    cell: &Cell,
+    path: &Path,
+    bounds: &dyn PathGuard,
+    generators: Option<&dyn Generators>,
+) -> Result<LoadReport, ToolError> {
     let lock = ProjectLock::acquire(path)?;
     if !cell.hold(lock) {
         // Personne n'attend plus ce refus : il ne fait qu'arrêter le fil.
@@ -127,5 +142,12 @@ fn read(cell: &Cell, path: &Path, bounds: &dyn PathGuard) -> Result<LoadReport, 
     }
     // Aucun répertoire candidat déclaré : le chargement fouille déjà celui
     // du projet et son `media/` (SV-113).
-    Ok(load(path, &[], bounds)?)
+    let report = load(path, &[], bounds)?;
+    let dir = path.parent().unwrap_or(Path::new(""));
+    let cited = recipes::cited(generators, &report.project.media, dir);
+    let gone = tidy_generated(path, &cited);
+    if !gone.is_empty() {
+        tracing::info!(count = gone.len(), "dossiers générés sans recette effacés");
+    }
+    Ok(report)
 }

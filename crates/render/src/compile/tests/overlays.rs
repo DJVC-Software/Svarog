@@ -18,7 +18,7 @@ fn burnt_in_subtitles_come_between_concat_and_the_video_output() -> TestResult {
             // Le nœud de grille (SV-283, `compile/concat.rs`) s'écrit
             // entre la suite et ce qui se pose par-dessus.
             r"[v17]setpts=expr=if(N\,max(PTS\,PREV_OUTPTS+(1/25)/TB)\,PTS)[v16];",
-            "\n[v16]subtitles=filename=sr.ass[v1]"
+            "\n[v16]subtitles=filename=sr.ass:fontsdir=sr.fonts[v1]"
         )),
         "sans sous-titres, la suite écrit [v1] elle-même (instantané) : {text}"
     );

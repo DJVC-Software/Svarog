@@ -14,6 +14,7 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use svarog_timeline::MediaId;
 use tokio::sync::Semaphore;
@@ -31,6 +32,9 @@ pub(crate) enum Status {
         key: String,
         /// De 0 à 1.
         progress: f32,
+        /// Depuis quand elle est lancée, l'attente de son tour comprise :
+        /// la fenêtre en estime ce qui reste (SV-513).
+        elapsed: Duration,
     },
     /// Elle a échoué ; le fichier d'avant reste servi.
     Failed {
@@ -46,6 +50,7 @@ enum State {
         key: String,
         progress: Arc<AtomicU32>,
         abort: AbortHandle,
+        started: Instant,
     },
     Failed {
         key: String,
@@ -74,9 +79,15 @@ impl Jobs {
     pub(crate) fn status(&self, id: MediaId) -> Option<Status> {
         let states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
         states.get(&id).map(|state| match state {
-            State::Running { key, progress, .. } => Status::Generating {
+            State::Running {
+                key,
+                progress,
+                started,
+                ..
+            } => Status::Generating {
                 key: key.clone(),
                 progress: f32::from_bits(progress.load(Ordering::Relaxed)),
+                elapsed: started.elapsed(),
             },
             State::Failed { key, reason } => Status::Failed {
                 key: key.clone(),
@@ -102,6 +113,7 @@ impl Jobs {
                 key,
                 progress,
                 abort,
+                started: Instant::now(),
             },
         );
         if let Some(State::Running { abort, .. }) = before {

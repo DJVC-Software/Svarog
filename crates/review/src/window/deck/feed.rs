@@ -121,6 +121,9 @@ pub trait Tape: Send {
 /// Une lecture lancée : les images décodées, dans l'ordre, et ce qui la
 /// tient en vie.
 pub struct Feed {
+    // Avant `tape`, qui se défait donc après : la file fermée, le fil de
+    // l'image ne reste pas pris sur un envoi quand la fin l'attend
+    // (`player/running.rs`).
     pub(crate) stills: Receiver<Ranked>,
     pub(crate) tape: Box<dyn Tape>,
 }

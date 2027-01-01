@@ -113,7 +113,10 @@ fn streams(binaries: &FfmpegBinaries, file: &Path) -> Result<String, Box<dyn Std
     if !probed.status.success() {
         return Err(format!("ffprobe : {}", String::from_utf8_lossy(&probed.stderr)).into());
     }
-    Ok(String::from_utf8(probed.stdout)?.trim().to_owned())
+    // ffprobe finit ses lignes en `\r\n` sous Windows (SV-520) : la forme
+    // comparée ne garde que les lignes.
+    let text = String::from_utf8(probed.stdout)?;
+    Ok(text.trim().lines().collect::<Vec<_>>().join("\n"))
 }
 
 /// Les types des atomes de premier niveau de `file`, dans l'ordre.

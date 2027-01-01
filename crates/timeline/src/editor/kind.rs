@@ -125,4 +125,8 @@ pub enum EditKind {
     /// [`Editor::batch`](super::Editor::batch) : un lot, un pas, quelles
     /// que soient les opérations qu'il a jouées (SV-403).
     Batch,
+    /// [`Editor::annex`](super::Editor::annex) : une écriture du projet
+    /// hors de la timeline, que l'appelant décrit et rejoue lui-même — la
+    /// recette d'un média généré (SV-513).
+    Annex,
 }

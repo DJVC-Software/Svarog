@@ -66,6 +66,10 @@ impl<C: Command + ?Sized> Command for Box<C> {
     fn apply(&self, timeline: &mut Timeline) -> Result<Applied<C::Output>, Error> {
         (**self).apply(timeline)
     }
+
+    fn annexed(&self) -> Option<&str> {
+        (**self).annexed()
+    }
 }
 
 /// Joue `inverses` de la dernière à la première, ce que leurs commandes

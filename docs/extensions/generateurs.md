@@ -16,6 +16,11 @@ une démonstration construite par code, rendue par `blender -b`, avec la
 caméra, la lumière, le texte et le moteur réglables. Il montre aussi un
 générateur qui lance lui-même un autre programme : l'annuler doit
 l'arrêter aussi, puisque Svarog ne tue que le processus qu'il a lancé.
+[`examples/extensions/scene-three`](../../examples/extensions/scene-three)
+rend une page web three.js image par image dans un Chromium sans fenêtre,
+piloté par le protocole DevTools sur deux tubes : la page reçoit l'instant
+de chaque image par `window.svarogFrame(t)`, n'a ni réseau ni profil
+persistant, et three.js est livré avec l'exemple.
 
 ## Le manifeste
 
@@ -157,16 +162,31 @@ bascule ; un échec garde l'ancien et dit pourquoi. Le rendu final n'attend
 jamais un générateur : il rend le fichier du cache, et refuse
 (`not_generated`) un montage qui cite une recette jamais générée.
 
+Un fichier d'entrée rangé sous le dossier du projet est gardé **relatif à
+lui**, avec `/` pour séparateur : `donnees/prix.csv`. La clé hache cette
+forme écrite, si bien qu'un projet déplacé avec ses fichiers garde ses
+clés et ne régénère rien ; le générateur, lui, reçoit toujours le chemin
+absolu. Un fichier hors du dossier du projet reste absolu. Un chemin
+relatif donné par l'agent l'est au dossier du projet, sans `..`.
+
 Le cache voyage avec le projet : ouvert sur un poste sans l'extension, le
 projet sert le dernier fichier généré, et la recette est dite non
 régénérable.
+
+À l'ouverture du projet, **le ménage du cache** efface chaque dossier
+`generated/<clé>/` qu'aucune recette ne cite plus : ni la clé du fichier
+qu'un média sert, ni celle de sa recette actuelle. Les valeurs quittées
+pendant une séance gardent leur dossier jusque-là, pour qu'une valeur
+remise ou un retour dans l'historique le reprenne sans régénérer ;
+l'historique, lui, ne survit pas à la fermeture.
 
 ## Activer, et qui lance
 
 Une extension de générateurs s'active dans **Réglages › Extensions**, comme
 les autres, sous l'empreinte de son manifeste. Une fois activée, **le
 serveur de Svarog la lance quand une recette le demande** — celle d'un
-agent comme celle de la fenêtre (ADR 0022). Un agent ne choisit que le
+agent comme celle de la fenêtre (ADR 0022). Sa ligne dans Réglages le dit,
+sous son titre, avant même qu'on la coche (SV-518). Un agent ne choisit que le
 générateur et des valeurs jugées contre le manifeste ; il ne peut faire
 lancer que ce que vous avez activé.
 
@@ -184,5 +204,28 @@ La réponse rend `media_id` et `generated.state` (`generating`, ou `ready`
 si le cache avait déjà le fichier). `recipe: {"media_id": "…", "values":
 {…}}` règle une recette posée. Une valeur hors bornes est refusée en
 `invalid_params`, `details.parameter` vaut `recipe.values.<nom>`.
-`media_info` redit l'état : `ready`, `generating` avec `progress`,
-`failed` avec `reason`, `never_generated`, `stale`.
+`media_info` redit l'état : `ready`, `generating` avec `progress` et
+`elapsed` (secondes), `failed` avec `reason`, `never_generated`, `stale`.
+`media_list` et la ressource du projet le disent aussi, sous `generated`,
+sur chaque ligne d'un média généré, même jamais généré (SV-513) ;
+`media_list {"generated": true}` ne rend que ces lignes-là (SV-518).
+
+`recipe: {"media_id": "…", "cancel": true}` arrête la génération en cours
+sans toucher la recette ; rien d'autre ne l'accompagne. Poser et régler une
+recette sont des pas d'historique, nommés `media_recipe` : `timeline_edit`
+`undo` rend la recette d'avant et reprend son dossier du cache, sans
+régénérer ; après une pose, il retire le média et arrête sa génération, et
+`redo` le repose sous son identifiant (SV-518). Une pose sur `track` fait
+deux pas : le clip se défait d'abord, puis le média.
+
+## Régler à la main
+
+Choisir un clip dont le média est généré montre, dans l'inspecteur, la
+carte « Généré par <titre de l'extension> » : le générateur, l'état — la
+barre et le temps qui reste, « Annuler la génération », ou la cause d'un
+échec —, puis un réglage par paramètre, rangés sous leurs `group` dans
+l'ordre où le manifeste les nomme, ceux sans groupe d'abord, et la durée.
+Un réglage n'écrit qu'au relâchement ou à Entrée. **Fichier › Nouveau
+média généré…** pose une recette d'un générateur actif à ses valeurs par
+défaut ; le média entre dans la liste des médias, d'où il se glisse sur la
+timeline.

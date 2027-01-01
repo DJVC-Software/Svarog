@@ -131,6 +131,10 @@ fn subtitled(
         &script,
         srt_to_ass_measured(&srt, &style, RESOLUTION, &face)?,
     )?;
+    // Comme l'export (`ffmpeg/subtitles.rs`) : sans ce dossier, le libass
+    // de Windows ne voyait pas la Liberation Sans de la session et
+    // dessinait en Arial, 72 px de capitales pour 68 (SV-520).
+    fonts.stage(FAMILY, &script)?;
     let mut frames = drawn(binaries, fonts, Over::Script(&script), (name, &["0.5"]))?;
     let _ = fs::remove_dir_all(&dir);
     frames.pop().ok_or_else(|| "aucune trame".into())

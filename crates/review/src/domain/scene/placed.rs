@@ -36,8 +36,12 @@ impl Medium {
         Timecode::from_frames(frames, rate).ok()
     }
 
-    /// Ce média est-il une image fixe, à l'extension de son fichier ?
+    /// Ce média est-il une image fixe, à l'extension de son fichier, ou à
+    /// la sortie de son générateur (SV-513) ?
     fn is_still(&self) -> bool {
+        if let Some(made) = &self.generated {
+            return made.output == "image";
+        }
         self.name
             .as_deref()
             .and_then(|name| name.rsplit_once('.'))
@@ -58,6 +62,7 @@ mod tests {
             id: "m1".to_owned(),
             name: Some(name.to_owned()),
             duration: Timecode::new(seconds, 1)?,
+            generated: None,
         })
     }
 

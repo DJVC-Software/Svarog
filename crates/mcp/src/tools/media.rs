@@ -56,9 +56,8 @@ use rmcp::handler::server::router::tool::ToolRoute;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::CallToolResult;
 use serde_json::{Value, json};
-use svarog_project::ProjectService;
 
-use crate::error::adapter::{INVALID_CURSOR, RESPONSE_TOO_LARGE};
+use crate::error::adapter::RESPONSE_TOO_LARGE;
 use crate::error::{ToolError, ToolFailure, tool_error};
 use crate::schema::{SchemaError, described_tool};
 use crate::server::SvarogServer;
@@ -70,10 +69,12 @@ use self::params::{ImportParams, InfoParams, ListParams};
 
 // Le type MIME d'une image, qu'annoncent aussi les blocs de `preview`.
 pub(in crate::tools) use self::beats::column;
+pub(crate) use self::catalog::catalog;
 pub(in crate::tools) use self::thumbnail::mime;
 
 mod analyze;
 mod beats;
+mod catalog;
 mod describe;
 mod generate;
 mod import;
@@ -128,18 +129,6 @@ pub(crate) fn routes() -> Result<Vec<ToolRoute<SvarogServer>>, SchemaError> {
             SvarogServer::media_analyze,
         ),
     ])
-}
-
-/// Tout le catalogue du projet que `service` tient, une ligne de
-/// `media_list` par média, dans l'ordre de l'index et sans page : ce que
-/// la ressource du projet porte (SV-156), dans la forme que la fenêtre de
-/// montage lit déjà.
-pub(crate) fn catalog(service: &ProjectService) -> Vec<Value> {
-    service
-        .media()
-        .list()
-        .map(|(id, entry)| report::listed(id, entry))
-        .collect()
 }
 
 /// Le résultat d'un outil, son objet de réponse sous le plafond de
@@ -204,29 +193,6 @@ impl SvarogServer {
         })
     }
 
-    /// `media_list` : une page du catalogue, et de quoi lire la suivante.
-    fn media_list(
-        &self,
-        Parameters(params): Parameters<ListParams>,
-    ) -> Result<CallToolResult, ToolFailure> {
-        if params.library.is_some() {
-            return Ok(structured(self.sfx_listing()?)?);
-        }
-        let page = params.page()?;
-        let service = self.project()?;
-        service.editor().map_err(ToolError::from)?;
-        let media = service.media();
-        // Un curseur dont le média n'est plus là est périmé : l'état a
-        // changé depuis, et reprendre après un média retiré sauterait la
-        // ligne suivante sans que rien ne le dise (ADR 0007).
-        if let Some(last) = page.after
-            && media.info(last).is_err()
-        {
-            return Err(stale_cursor().into());
-        }
-        Ok(structured(report::listing(media.list(), &page))?)
-    }
-
     /// `media_info` : ce que la sonde a dit d'un média, et son image.
     fn media_info(
         &self,
@@ -264,13 +230,4 @@ impl SvarogServer {
         result.content.extend(thumbnail.block());
         Ok(result)
     }
-}
-
-/// Le refus d'un curseur qui ne désigne plus rien.
-fn stale_cursor() -> ToolError {
-    tool_error(
-        INVALID_CURSOR,
-        "cursor : le média où reprendre n'est plus dans l'index",
-    )
-    .with_details(json!({ "parameter": "cursor" }))
 }

@@ -119,8 +119,8 @@ pub struct Link {
     deliveries: UnboundedReceiver<Delivery>,
     /// Vrai si le serveur a notifié depuis que la fenêtre l'a lu.
     changed: Arc<AtomicBool>,
-    /// `None` si rien n'est à suivre sur ce serveur.
-    pace: Option<Pace>,
+    /// Le rythme de ses relectures d'elle-même.
+    pace: Pace,
 }
 
 impl Link {
@@ -143,11 +143,11 @@ impl Link {
         })
     }
 
-    /// Le rythme auquel la fenêtre suit ce que le serveur lui notifie ;
-    /// `None` si elle n'a rien à en suivre. Public pour le banc qui mène le
+    /// Le rythme auquel la fenêtre suit ce que le serveur lui notifie, ou
+    /// une génération en cours (SV-513). Public pour le banc qui mène le
     /// modèle sans fenêtre (`cmd/svarog-mcp/tests/review/following.rs`).
     #[must_use]
-    pub const fn pace(&self) -> Option<Pace> {
+    pub const fn pace(&self) -> Pace {
         self.pace
     }
 }
@@ -183,7 +183,7 @@ where
 /// Les deux bouts d'une attache, qui suit le serveur à `pace` : celui que
 /// la fenêtre tient, et celui de la tâche, qui tire les appels et remet les
 /// réponses.
-fn queue<W: Wake>(wake: W, pace: Option<Pace>) -> (Link, Queue<W>) {
+fn queue<W: Wake>(wake: W, pace: Pace) -> (Link, Queue<W>) {
     let (calls, queued) = mpsc::unbounded_channel();
     let (sender, deliveries) = mpsc::unbounded_channel();
     let changed = Arc::new(AtomicBool::new(false));

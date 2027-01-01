@@ -40,6 +40,18 @@ pub(in crate::tools) enum State {
 }
 
 impl SvarogServer {
+    /// La part faite de la génération de `key` qui tourne déjà pour `id`.
+    fn running(&self, id: MediaId, key: &str) -> Option<f32> {
+        match self.recipes().jobs.status(id)? {
+            Status::Generating {
+                key: running,
+                progress,
+                ..
+            } if running == key => Some(progress),
+            _ => None,
+        }
+    }
+
     /// Fait servir au média généré `id` le fichier de sa recette : déjà
     /// servi, adopté du cache, ou généré en arrière-plan.
     pub(in crate::tools) fn regenerate(
@@ -54,9 +66,10 @@ impl SvarogServer {
             .generated(id)
             .cloned()
             .ok_or_else(|| ToolError::from(svarog_media::Error::UnknownMedia { id }))?;
+        let dir = super::folder(&service);
         let key = generated
             .recipe
-            .key(&offer.spec, &offer.version)
+            .key(&offer.spec, &offer.version, &dir)
             .map_err(ToolError::from)?;
         if generated.served.as_deref() == Some(key.as_str()) {
             self.recipes().jobs.cancel(id);
@@ -71,12 +84,7 @@ impl SvarogServer {
         }
         // Un échec retenu ne retient pas : redemander la même recette, c'est
         // réessayer — une dépendance installée depuis, un fichier corrigé.
-        if let Some(Status::Generating {
-            key: running,
-            progress,
-        }) = self.recipes().jobs.status(id)
-            && running == key
-        {
+        if let Some(progress) = self.running(id, &key) {
             return Ok(State::Generating(progress));
         }
         let project = service.path().map_err(ToolError::from)?.to_path_buf();
@@ -88,7 +96,10 @@ impl SvarogServer {
             project,
             work,
         };
-        self.spawn_generation(id, generated.recipe, launch)?;
+        // Le générateur tourne depuis le dossier de son extension : un
+        // fichier d'entrée relatif au projet lui arrive résolu (SV-518).
+        let recipe = generated.recipe.resolved(&offer.spec, &dir);
+        self.spawn_generation(id, recipe, launch)?;
         Ok(State::Generating(0.0))
     }
 

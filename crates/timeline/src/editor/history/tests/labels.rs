@@ -218,6 +218,7 @@ impl Stage {
             EditKind::SetReverse => editor.set_reverse(sound, true)?,
             EditKind::SetVideoEffects => editor.set_video_effects(sound, looked())?,
             EditKind::SetExtensionEffects => editor.set_extension_effects(sound, added())?,
+            EditKind::Annex => editor.annex("avant".into(), "après".into()),
             EditKind::SetRamp => editor.ramp(middle, crate::SpeedRamp::Rising).map(drop)?,
             EditKind::Insert => insert(editor, video)?,
             EditKind::Overwrite => overwrite(editor, video)?,

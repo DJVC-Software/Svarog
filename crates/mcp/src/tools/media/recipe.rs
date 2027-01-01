@@ -15,25 +15,30 @@
 //! **La réponse n'attend pas la génération** (`launch.rs`) : elle dit où
 //! elle en est, et `media_info` le redit ensuite.
 
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use svarog_media::ImportReport;
 use svarog_media::MediaInfo;
 use svarog_media::generated::{Asked, ParamKind, Recipe, ValueError};
+use svarog_project::ProjectService;
 use svarog_timeline::MediaId;
 
 use super::params::{ImportParams, media_id, refused};
 use super::placed::{Laid, Placement};
 use crate::error::adapter::{GENERATOR_UNAVAILABLE, INVALID_PARAMS, NO_GENERATOR};
 use crate::error::{ToolError, ToolFailure, text, tool_error};
-use crate::recipes::Offer;
+use crate::recipes::{Generators, Offer};
 use crate::server::SvarogServer;
 use crate::tools::paths::{self, ToolPath};
 
 use rmcp::schemars;
 
+mod cancel;
 pub(super) mod launch;
-pub(super) mod report;
+pub(in crate::tools) mod report;
 
 /// Une recette à poser, ou à régler.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -59,6 +64,11 @@ pub(super) struct RecipeParams {
     /// générateur, ou de la recette réglée, sans elle.
     #[serde(default)]
     pub(super) duration: Option<String>,
+    /// Vrai pour arrêter la génération en cours de `media_id` sans rien
+    /// changer à sa recette (SV-513) : le média garde le fichier qu'il
+    /// sert, et rien d'autre ne s'écrit.
+    #[serde(default)]
+    pub(super) cancel: bool,
 }
 
 impl SvarogServer {
@@ -69,11 +79,7 @@ impl SvarogServer {
         params: &mut ImportParams,
         asked: RecipeParams,
     ) -> Result<Value, ToolFailure> {
-        let generators = self
-            .recipes()
-            .generators
-            .clone()
-            .ok_or_else(|| tool_error(NO_GENERATOR, "ce serveur ne génère pas de médias"))?;
+        let generators = self.generators()?;
         let tuned = asked.media_id.as_deref().map(media_id).transpose()?;
         let (extension, generator, before) = self.named(&asked, tuned)?;
         let offer = generators
@@ -88,7 +94,7 @@ impl SvarogServer {
             None => offer.spec.recipe(&extension, &wanted),
         }
         .map_err(|error| value_refused(&error))?;
-        self.inputs_admitted(&recipe, &offer)?;
+        let recipe = self.admitted(&recipe, &offer)?;
         let placement = params.placement()?;
         if placement.is_some() && tuned.is_some() {
             let message = "track : une recette réglée garde ses clips ; la poser avec une neuve";
@@ -104,6 +110,15 @@ impl SvarogServer {
             self.lay(laid, &mut answer)?;
         }
         Ok(answer)
+    }
+
+    /// Les générateurs que le binaire a câblés, ou le refus d'un serveur
+    /// qui n'en a pas.
+    fn generators(&self) -> Result<Arc<dyn Generators>, ToolError> {
+        self.recipes()
+            .generators
+            .clone()
+            .ok_or_else(|| tool_error(NO_GENERATOR, "ce serveur ne génère pas de médias"))
     }
 
     /// La recette posée ou réglée sous le verrou du projet, et sa pose si
@@ -143,6 +158,9 @@ impl SvarogServer {
         if params.path.is_some() || params.generate.is_some() {
             let refusal = super::import::exclusive("path, generate et recipe : l'un des trois");
             return Some(Err(refusal));
+        }
+        if recipe.cancel {
+            return Some(self.recipe_cancelled(params, &recipe));
         }
         Some(self.recipe_imported(params, recipe))
     }
@@ -188,21 +206,36 @@ impl SvarogServer {
         ))
     }
 
-    /// Rien, ou le refus d'un fichier d'entrée hors des racines.
-    fn inputs_admitted(&self, recipe: &Recipe, offer: &Offer) -> Result<(), ToolFailure> {
-        for param in &offer.spec.params {
-            let ParamKind::File { .. } = param.kind else {
-                continue;
-            };
-            if let Some(path) = recipe.values.get(&param.name).and_then(Value::as_str) {
-                let name = format!("recipe.values.{}", param.name);
-                let path = ToolPath::from(std::path::Path::new(path));
-                paths::checked(&path, self.roots(), "recipe.values")
-                    .map_err(|error| error.with_details(json!({ "parameter": name })))?;
-            }
+    /// `recipe`, ses fichiers d'entrée sous le dossier du projet écrits
+    /// relatifs à lui (SV-518) ; ou le refus d'un fichier hors des
+    /// racines, un fichier relatif l'étant au dossier du projet.
+    fn admitted(&self, recipe: &Recipe, offer: &Offer) -> Result<Recipe, ToolFailure> {
+        let dir = folder(&*self.project()?);
+        let files = offer
+            .spec
+            .params
+            .iter()
+            .filter(|param| matches!(param.kind, ParamKind::File { .. }))
+            .filter(|param| recipe.values.get(&param.name).is_some_and(Value::is_string));
+        for (param, path) in files.zip(recipe.inputs(&offer.spec, &dir)) {
+            let name = format!("recipe.values.{}", param.name);
+            let path = ToolPath::from(path.as_path());
+            paths::checked(&path, self.roots(), "recipe.values")
+                .map_err(|error| error.with_details(json!({ "parameter": name })))?;
         }
-        Ok(())
+        Ok(recipe.anchored(&offer.spec, &dir))
     }
+}
+
+/// Le dossier du projet que `service` tient, contre lequel les fichiers
+/// d'entrée relatifs d'une recette se lisent (SV-518) ; vide sans projet.
+pub(in crate::tools) fn folder(service: &ProjectService) -> PathBuf {
+    service
+        .path()
+        .ok()
+        .and_then(Path::parent)
+        .map(Path::to_path_buf)
+        .unwrap_or_default()
 }
 
 /// Le rapport d'import d'un média qui n'a pas encore de fichier : ce que

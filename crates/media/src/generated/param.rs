@@ -8,7 +8,8 @@
 //! recette inchangée se régénérerait.
 //!
 //! **Le chemin d'un fichier n'est jugé ici que dans sa forme** : absolu,
-//! d'une extension que le manifeste admet. Qu'il tombe sous une racine
+//! ou relatif au dossier du projet sans en sortir (SV-518), d'une
+//! extension que le manifeste admet. Qu'il tombe sous une racine
 //! autorisée, c'est la frontière qui le reçoit qui le juge
 //! (docs/INGENIERIE.md § 7), avant que la clé n'en lise le contenu.
 

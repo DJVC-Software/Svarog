@@ -59,6 +59,7 @@ mod lock;
 mod paths;
 mod relink;
 mod save;
+mod tidy;
 // Le répertoire frère `<nom>.svarog.d/` : les seuls chemins que le fichier
 // ne porte pas, parce qu'ils se dérivent du sien (ADR 0005).
 pub(crate) mod sibling;
@@ -71,3 +72,4 @@ pub use self::load::{LoadReport, load};
 pub use self::lock::ProjectLock;
 pub use self::relink::MissingMedia;
 pub use self::save::save;
+pub use self::tidy::tidy_generated;

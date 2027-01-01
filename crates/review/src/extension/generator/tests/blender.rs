@@ -60,7 +60,7 @@ fn request(values: &Value, output: &Path, frames: u32) -> Result<String, Box<dyn
 }
 
 /// Le chemin de `python3`, qu'un `PATH` vidé ne trouverait plus.
-fn python_path() -> Result<PathBuf, Box<dyn StdError>> {
+pub(super) fn python_path() -> Result<PathBuf, Box<dyn StdError>> {
     let said = Command::new("python3")
         .args(["-c", "import sys; print(sys.executable)"])
         .output()?;
@@ -93,7 +93,7 @@ fn launched(line: &str, blender: Option<&Path>, path: &Path) -> Result<Output, B
 }
 
 /// Les lignes JSON de la sortie du lanceur.
-fn said(output: &Output) -> Vec<Value> {
+pub(super) fn said(output: &Output) -> Vec<Value> {
     String::from_utf8_lossy(&output.stdout)
         .lines()
         .filter_map(|line| serde_json::from_str(line).ok())
@@ -101,7 +101,7 @@ fn said(output: &Output) -> Vec<Value> {
 }
 
 /// La raison de la ligne `error`, s'il y en a une.
-fn error_of(output: &Output) -> Option<String> {
+pub(super) fn error_of(output: &Output) -> Option<String> {
     said(output)
         .iter()
         .find_map(|line| line.get("error").and_then(Value::as_str).map(str::to_owned))
@@ -165,5 +165,39 @@ fn a_set_blender_path_that_leads_nowhere_is_named() -> TestResult {
         "le chemin réglé est cité : {reason}"
     );
     std::fs::remove_dir_all(dir)?;
+    Ok(())
+}
+
+/// LE CRITÈRE de SV-518, sur le paramètre `scene` de l'exemple : un script
+/// de scène rangé sous le dossier du projet est gardé relatif à lui, si
+/// bien que le projet déplacé garde sa clé, et Blender reçoit le chemin
+/// du script dans le dossier où le projet est désormais.
+#[test]
+fn a_scene_beside_the_project_keeps_its_key_when_the_project_moves() -> TestResult {
+    let root = scratch("scene-deplacee")?;
+    let (first, second) = (root.join("avant"), root.join("apres"));
+    for dir in [&first, &second] {
+        std::fs::create_dir_all(dir.join("scenes"))?;
+        std::fs::write(dir.join("scenes").join("decor.py"), "import bpy\n")?;
+    }
+    let (_, manifest) = example()?;
+    let spec = scene_spec(&manifest)?;
+    let script = first.join("scenes").join("decor.py");
+    let asked = Asked {
+        values: json!({ "scene": script.to_string_lossy() })
+            .as_object()
+            .cloned()
+            .unwrap_or_default(),
+        duration: None,
+    };
+    let recipe = spec.recipe("scene-blender", &asked)?.anchored(spec, &first);
+    assert_eq!(recipe.values["scene"], json!("scenes/decor.py"));
+    let before = recipe.key(spec, &manifest.version, &first)?;
+    let after = recipe.key(spec, &manifest.version, &second)?;
+    let moved = second.join("scenes").join("decor.py");
+    let sent = recipe.resolved(spec, &second);
+    std::fs::remove_dir_all(root)?;
+    assert_eq!(before, after);
+    assert_eq!(sent.values["scene"], json!(moved.to_string_lossy()));
     Ok(())
 }

@@ -23,6 +23,7 @@ use std::path::{Path, PathBuf};
 use std::process::Child;
 use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::thread::JoinHandle;
 use std::time::Instant;
 
 use svarog_timeline::{FrameRate, Timecode};
@@ -47,6 +48,9 @@ pub(super) struct Running {
     /// La cadence de l'image, dont l'horizon compte les trames.
     pub(super) rate: FrameRate,
     pub(super) board: Mutex<Board>,
+    /// Le fil de l'image, attendu à la fin : ses décodeurs tiennent les
+    /// morceaux ouverts tant qu'il vit (SV-520).
+    pub(super) picture: Option<JoinHandle<()>>,
 }
 
 /// Ce dont le mix se refait.
@@ -209,5 +213,13 @@ impl Drop for Running {
         // n'est à faire d'autre que de le relever.
         let _ = self.speaker.kill();
         let _ = self.speaker.wait();
+        // Attendu, le fil a tué et attendu ses `ffmpeg` : sous Windows,
+        // un morceau qu'un décodeur lit encore ne s'efface ni ne se
+        // remplace (erreur 32). Il ne bloque pas : la file des images est
+        // fermée avant (`Feed`), et il relit la fin entre deux trames. Un
+        // fil qui a paniqué n'a plus rien à rendre.
+        if let Some(picture) = self.picture.take() {
+            let _ = picture.join();
+        }
     }
 }

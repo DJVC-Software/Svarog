@@ -99,8 +99,13 @@ fn file(extensions: &[String], value: &Value) -> Result<Value, String> {
     let extension = path
         .extension()
         .map(|ext| ext.to_string_lossy().to_lowercase());
-    if !path.is_absolute() {
-        return Err("un chemin absolu est attendu".into());
+    // Un chemin relatif l'est au dossier du projet (SV-518, `anchor.rs`) :
+    // il n'en sort pas, et ce qu'il désigne est jugé sous les racines
+    // une fois résolu.
+    if !path.is_absolute() && !super::super::anchor::stays_inside(path) {
+        return Err(
+            "un chemin absolu, ou relatif au dossier du projet sans « .. », est attendu".into(),
+        );
     }
     match extension {
         Some(ext) if extensions.contains(&ext) => Ok(Value::String(text.to_owned())),

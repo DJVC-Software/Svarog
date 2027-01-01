@@ -20,7 +20,7 @@ use svarog_timeline::{Clip, Editor, Ratio, TimeRange, Timecode, TrackKind, fixtu
 
 use crate::error::tool_error;
 
-use super::super::{Way, partial, report, step_names};
+use super::super::{Walked, Way, partial, report, step_names};
 use super::*;
 
 /// Profondeur d'historique : plus que ce qu'aucun de ces tests n'écrit.
@@ -69,9 +69,9 @@ fn the_duration_is_the_one_the_walk_leaves_behind() -> TestResult {
     lengthen(&mut editor)?;
     assert_ne!(editor.timeline().duration(), opened, "l'écriture a allongé");
 
-    let mut walked = Vec::new();
+    let mut walked = Walked::default();
     step_names(&mut editor, 1, Way::Undo, &mut walked)?;
-    let response = report::report(&report::State::new(&editor), &walked, "undone");
+    let response = report::report(&report::State::new(&editor), &walked.names, "undone");
     // Cinq secondes : la durée de la timeline de référence, écrite à la
     // main. Douze dirait la durée d'avant le parcours, zéro une constante.
     assert_eq!(response["duration"], json!("5/1"), "{response}");

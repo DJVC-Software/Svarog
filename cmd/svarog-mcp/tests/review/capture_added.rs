@@ -104,7 +104,11 @@ fn the_extension_effects_card_is_written_as_pictures() -> Result<(), Box<dyn Std
 /// binaire le fait à l'ouverture d'un projet ; les autres cartes repliées.
 /// Une extension qui n'apporte que des effets ne lance rien : la session
 /// reste vide.
-fn extended(shown: &mut Shown, runtime: &Bounded, data: &Path) -> Result<(), Box<dyn StdError>> {
+pub(super) fn extended(
+    shown: &mut Shown,
+    runtime: &Bounded,
+    data: &Path,
+) -> Result<(), Box<dyn StdError>> {
     let actives = scan(&data.join("extensions"));
     let session = Session {
         server: String::new(),
@@ -145,7 +149,7 @@ fn add(shown: &mut Shown, label: &str) -> Result<(), Box<dyn StdError>> {
 }
 
 /// `text` tapé dans le champ `label`, validé d'Entrée, puis la réponse.
-fn typed(shown: &mut Shown, label: &str, text: &str) -> Result<(), Box<dyn StdError>> {
+pub(super) fn typed(shown: &mut Shown, label: &str, text: &str) -> Result<(), Box<dyn StdError>> {
     answered(shown)?;
     let field = shown
         .harness

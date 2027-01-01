@@ -99,6 +99,8 @@ pub(in crate::tools::timeline) const fn name(kind: EditKind) -> &'static str {
         EditKind::AddLayer => "text_layer_create",
         EditKind::UpdateLayer => "text_layer_update",
         EditKind::RemoveLayer => "text_layer_delete",
+        // La recette d'un média généré, réglée par `media_import` (SV-513).
+        EditKind::Annex => "media_recipe",
         // Ce qu'aucun outil n'écrit encore.
         EditKind::AddClip => "add_clip",
         EditKind::RemoveClip => "remove_clip",

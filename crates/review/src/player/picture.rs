@@ -223,8 +223,14 @@ impl Picture {
             .change(|state| state.horizon = state.horizon.max(reach));
     }
 
-    /// La trame suivante de `decoder` ; `None` à sa fin.
+    /// La trame suivante de `decoder` ; `None` à sa fin, [`Closed`] la
+    /// lecture finie : en arrière, une fenêtre entière se décode avant le
+    /// premier envoi, et la fin qui attend ce fil (`running.rs`) ne doit
+    /// pas attendre la fenêtre.
     fn frame(&self, decoder: &mut Decoder) -> Result<Option<Vec<u8>>, Closed> {
+        if self.gate.peek(|state| state.closed) {
+            return Err(Closed);
+        }
         let (width, height) = self.size;
         let length =
             usize::try_from(u64::from(width) * u64::from(height) * 4).map_err(|_| Closed)?;

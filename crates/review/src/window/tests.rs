@@ -97,6 +97,7 @@ mod playing;
 mod playing_held;
 mod points;
 mod publishing;
+mod recipes;
 mod rereading;
 mod restyling;
 mod rigging;

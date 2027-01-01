@@ -18,7 +18,7 @@ use svarog_media::{Digest, MediaEntry, MediaFingerprint, MediaInfo, Stream};
 use svarog_timeline::{FrameRate, MediaId, Timecode};
 
 use super::super::params::{ListParams, MAX_LIMIT};
-use super::super::report::listing;
+use super::super::report::{listed, listing};
 use super::super::structured;
 use super::*;
 
@@ -62,7 +62,7 @@ fn page(
 ) -> Result<Value, Box<dyn StdError>> {
     let page = params.page()?;
     Ok(listing(
-        entries.iter().map(|(id, entry)| (*id, entry)),
+        entries.iter().map(|(id, entry)| (*id, listed(*id, entry))),
         &page,
     ))
 }
@@ -84,6 +84,7 @@ fn a_full_page_of_the_costliest_rows_fits_in_the_response_budget() -> TestResult
         cursor: None,
         limit: Some(MAX_LIMIT),
         library: None,
+        generated: false,
     };
     let rendered = page(&entries, &params)?;
     let bytes = rendered.to_string().len();
@@ -112,6 +113,7 @@ fn each_page_resumes_after_the_previous_one_and_the_last_carries_no_cursor() -> 
             cursor: cursor.clone(),
             limit: Some(2),
             library: None,
+            generated: false,
         };
         let rendered = page(&entries, &params)?;
         let listed = rendered["media"].as_array().cloned().unwrap_or_default();
@@ -162,6 +164,7 @@ fn a_page_whose_size_is_not_given_carries_fifty_media() -> TestResult {
         cursor: None,
         limit: None,
         library: None,
+        generated: false,
     };
     let rendered = page(&entries, &params)?;
 
@@ -189,6 +192,7 @@ fn a_listed_medium_writes_its_duration_in_both_forms() -> TestResult {
         cursor: None,
         limit: Some(1),
         library: None,
+        generated: false,
     };
     let rendered = page(&entries, &params)?;
     let listed = &rendered["media"][0];

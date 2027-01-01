@@ -10,7 +10,8 @@
 //! **La nature se lit au nom du fichier** : la scène ne dit d'un média que
 //! son nom et sa durée, et la description (`media_info`) ne part qu'au
 //! clic. Une extension inconnue se dit « fichier ». Une image fixe a une
-//! durée nominale (SV-401), qui ne dit rien : la ligne dit « image ».
+//! durée nominale (SV-401), qui ne dit rien : la ligne dit « image ». Un
+//! média généré se lit à son générateur (SV-513, `made.rs`).
 
 use egui::{
     Align2, Color32, CornerRadius, FontId, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, Ui,
@@ -19,6 +20,7 @@ use egui::{
 use svarog_timeline::Timecode;
 
 use super::super::timeline::labeled;
+use super::made;
 use crate::album::Album;
 use crate::domain::{Glance, Medium};
 use crate::look::ACCENT;
@@ -90,7 +92,7 @@ pub(super) fn detail(kind: Kind, duration: Timecode) -> String {
 /// `album` ; sa réponse, qui se clique et se glisse.
 pub(super) fn show(ui: &mut Ui, medium: &Medium, picked: bool, album: &Album) -> Response {
     let name = medium.name.as_deref().unwrap_or(&medium.id);
-    let kind = Kind::of(name);
+    let kind = made::kind(medium);
     let width = ui.available_width();
     let (rect, response) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::click_and_drag());
     response.widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, true, picked, name));
@@ -119,7 +121,7 @@ pub(super) fn show(ui: &mut Ui, medium: &Medium, picked: bool, album: &Album) ->
     );
     let below = pos2(left + 14.0, rect.bottom() - 9.0);
     glyph(painter, pos2(left + 5.0, below.y - 6.0), kind);
-    let said = detail(kind, medium.duration);
+    let said = made::said(medium);
     let drawn = painter.text(
         below,
         Align2::LEFT_BOTTOM,
@@ -133,7 +135,7 @@ pub(super) fn show(ui: &mut Ui, medium: &Medium, picked: bool, album: &Album) ->
 
 /// La vignette dans `case` : l'image du début, ou l'onde d'un son.
 fn thumbnail(ui: &Ui, case: Rect, medium: &Medium, album: &Album) {
-    let kind = Kind::of(medium.name.as_deref().unwrap_or(&medium.id));
+    let kind = made::kind(medium);
     let painter = ui.painter();
     painter.rect_filled(case, CornerRadius::same(4), CASE);
     if kind == Kind::Audio {

@@ -18,9 +18,7 @@ impl Window {
     /// retient la relecture, et le modèle le compte comme une nouvelle du
     /// serveur.
     pub(super) fn follow(&mut self, ctx: &Context, now: Duration) {
-        let Some(pace) = self.link.pace() else {
-            return;
-        };
+        let pace = self.link.pace();
         if let Some(call) = self.review.follow(now, pace, self.hand.holding()) {
             self.link.send(call);
         }

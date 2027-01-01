@@ -5,7 +5,7 @@
 use svarog_timeline::{IdGen, MediaId};
 
 use crate::domain::Error;
-use crate::generated::Recipe;
+use crate::generated::{Generated, Recipe};
 use crate::index::Produced;
 use crate::journal;
 
@@ -28,6 +28,17 @@ impl MediaService {
     /// Celles de [`crate::MediaIndex::retune`].
     pub fn retune_recipe(&mut self, id: MediaId, recipe: Recipe) -> Result<(), Error> {
         self.index.retune(id, recipe)
+    }
+
+    /// Retire le média généré `id` et ce qu'il servait ; `None` s'il
+    /// n'est pas généré. Voir [`crate::MediaIndex::withdraw`].
+    pub fn withdraw_recipe(&mut self, id: MediaId) -> Option<Generated> {
+        self.index.withdraw(id)
+    }
+
+    /// Repose `recipe` sous `id`. Voir [`crate::MediaIndex::repose`].
+    pub fn repose_recipe(&mut self, id: MediaId, recipe: Recipe) {
+        self.index.repose(id, recipe);
     }
 
     /// Fait de `produced` le fichier que le média généré `id` sert, et

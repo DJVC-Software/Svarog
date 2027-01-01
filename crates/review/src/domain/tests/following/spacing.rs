@@ -71,3 +71,40 @@ fn a_window_back_from_a_long_silence_subscribes_again_as_it_rereads() -> TestRes
     assert_eq!(review.follow(at(200_100), PACE, false), None);
     Ok(())
 }
+
+/// La lecture d'un projet dont le média 1 se génère (SV-513).
+fn generating() -> Result<Delivery, Box<dyn std::error::Error>> {
+    let page = serde_json::from_str(include_str!("../../scene/tests/test-100.json"))?;
+    let mut media: serde_json::Value =
+        serde_json::from_str(include_str!("../../scene/tests/test-media.json"))?;
+    media["media"][1]["generated"] = serde_json::json!({
+        "extension": "graphes", "generator": "courbe", "output": "video_alpha",
+        "duration": "6/1", "state": "generating", "progress": 0.4, "elapsed": 4.0,
+    });
+    let media = serde_json::from_value(media)?;
+    Ok(Delivery::Read {
+        name: None,
+        scene: Scene::assemble(vec![page], vec![media])?,
+    })
+}
+
+/// Tant qu'un média se génère, la fenêtre relit le projet une seconde
+/// après chaque réponse, sans notification : la progression n'en envoie
+/// pas. Prêt, plus rien.
+///
+/// La mutation qu'elle tue, dans `domain/follow.rs` : la génération en
+/// cours ignorée, et la barre figée jusqu'à la fin.
+#[test]
+fn a_generating_medium_is_reread_every_second_until_ready() -> TestResult {
+    let mut review = reading()?;
+    review.deliver(generating()?)?;
+    assert_eq!(review.follow(at(0), PACE, false), Some(Call::Reread));
+    review.deliver(generating()?)?;
+    assert_eq!(review.follow(at(500), PACE, false), None);
+    assert_eq!(review.due(PACE), Some(at(1_500)));
+    assert_eq!(review.follow(at(1_499), PACE, false), None);
+    assert_eq!(review.follow(at(1_500), PACE, false), Some(Call::Reread));
+    review.deliver(read(None)?)?;
+    assert_eq!(review.follow(at(5_000), PACE, false), None);
+    Ok(())
+}

@@ -126,6 +126,8 @@ mod capture_hand;
 mod capture_hush;
 #[path = "review/capture_keys.rs"]
 mod capture_keys;
+#[path = "review/capture_made.rs"]
+mod capture_made;
 #[path = "review/capture_manager.rs"]
 mod capture_manager;
 #[path = "review/capture_master.rs"]

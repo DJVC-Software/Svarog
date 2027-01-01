@@ -13,11 +13,13 @@
 //! le manifeste ; il ne peut faire lancer que ce que l'utilisateur a
 //! activé dans Réglages, sous l'empreinte de son manifeste.
 
+use std::collections::BTreeSet;
 use std::future::Future;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::Arc;
 
+use svarog_media::MediaIndex;
 use svarog_media::generated::{GeneratorSpec, Recipe};
 
 pub(crate) use self::jobs::{Jobs, Status};
@@ -74,4 +76,27 @@ pub trait Generators: Send + Sync + 'static {
     /// La génération `job`, dont chaque progression va à `progress`. Le
     /// futur rend la raison d'un échec, en clair.
     fn run(&self, job: Job, progress: Progress) -> Running;
+}
+
+/// Les clés que les recettes d'`index` citent encore, pour un projet
+/// rangé dans `dir` : celle du fichier que chaque média sert, et celle de
+/// sa recette quand son générateur est là pour la calculer — un fichier
+/// généré pour la recette d'un projet fermé avant son adoption l'attend
+/// sous celle-là (`launch.rs`). Ce que le ménage du cache garde (SV-518).
+pub(crate) fn cited(
+    generators: Option<&dyn Generators>,
+    index: &MediaIndex,
+    dir: &Path,
+) -> BTreeSet<String> {
+    let mut cited = BTreeSet::new();
+    for (_, generated) in index.generated_media() {
+        cited.extend(generated.served.clone());
+        let recipe = &generated.recipe;
+        let offer = generators.and_then(|g| g.offer(&recipe.extension, &recipe.generator).ok());
+        if let Some(key) = offer.and_then(|offer| recipe.key(&offer.spec, &offer.version, dir).ok())
+        {
+            cited.insert(key);
+        }
+    }
+    cited
 }

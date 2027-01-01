@@ -1,0 +1,87 @@
+# L'exemple three.js des médias générés (SV-515, ADR 0021, point 4) : une
+# page web rendue image par image par un Chromium sans fenêtre et sans
+# réseau. Le contrat est dans docs/extensions/generateurs.md ; le README dit
+# comment trouver le navigateur, ce qu'une page doit définir, et ce que
+# l'isolement protège.
+name = "scene-three"
+title = "Scène three.js"
+version = "0.1.0"
+description = "Une page web three.js rendue image par image : votre page, ou un objet 3D qui tourne au-dessus d'un texte en relief."
+command = ["python3", "main.py"]
+provides = ["generator"]
+
+[[generator]]
+id = "page"
+title = "Page three.js"
+description = "Rend une page web image par image, l'instant de chaque image donné à window.svarogFrame(t). Sans fichier, la démonstration."
+output = "video_alpha"
+duration = "4"
+frame_rate = "30"
+width = 1920
+height = 1080
+
+[[generator.param]]
+name = "page"
+title = "Page web"
+description = "Un fichier .html qui définit window.svarogFrame(t, index). Son dossier est servi à la page, rien d'autre. Sans fichier : la démonstration."
+kind = "file"
+extensions = ["html", "htm"]
+group = "Page"
+
+[[generator.param]]
+name = "shape"
+title = "Forme"
+kind = "choice"
+choices = ["nœud", "cube", "sphère", "tore", "gemme"]
+default = "nœud"
+group = "Objet"
+
+[[generator.param]]
+name = "shape_color"
+title = "Couleur de l'objet"
+kind = "color"
+default = "#e4572e"
+group = "Objet"
+
+[[generator.param]]
+name = "rotation"
+title = "Vitesse de rotation"
+description = "En degrés par seconde ; négative, l'objet tourne dans l'autre sens."
+kind = "number"
+min = -720
+max = 720
+step = 1
+default = 90
+group = "Objet"
+
+[[generator.param]]
+name = "text"
+title = "Texte"
+description = "Le texte en relief, dans la police sans empattement du poste. Vide : pas de texte."
+kind = "text"
+default = "SVAROG"
+max_length = 40
+group = "Texte"
+
+[[generator.param]]
+name = "text_color"
+title = "Couleur du texte"
+kind = "color"
+default = "#f2efe6"
+group = "Texte"
+
+[[generator.param]]
+name = "background"
+title = "Couleur du fond"
+description = "Sert quand le fond n'est pas transparent."
+kind = "color"
+default = "#14181f"
+group = "Fond"
+
+[[generator.param]]
+name = "transparent"
+title = "Fond transparent"
+description = "Le fond de la page devient transparent, pour poser le rendu sur une vidéo."
+kind = "bool"
+default = true
+group = "Fond"

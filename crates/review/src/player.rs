@@ -128,6 +128,10 @@ impl Player for FfmpegPlayer {
             ffmpeg: self.ffmpeg.clone(),
             stash: Arc::clone(&self.stems),
         };
+        let (sender, stills) = mpsc::sync_channel(AHEAD);
+        let picture = thread::Builder::new()
+            .name("lecture".to_owned())
+            .spawn(move || picture.run(first, &sender))?;
         let running = Running {
             gate,
             speaker: launched.child,
@@ -136,11 +140,8 @@ impl Player for FfmpegPlayer {
             speed: i64::from(course.shuttle.speed()),
             rate: course.rate,
             board: Mutex::new(Board::new(stems, reel)),
+            picture: Some(picture),
         };
-        let (sender, stills) = mpsc::sync_channel(AHEAD);
-        thread::Builder::new()
-            .name("lecture".to_owned())
-            .spawn(move || picture.run(first, &sender))?;
         let (input, ready) = (launched.input, launched.ready);
         thread::Builder::new()
             .name("lecture-son".to_owned())

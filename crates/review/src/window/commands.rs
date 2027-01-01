@@ -86,6 +86,7 @@ impl Window {
             able,
             recents,
             windows: menus::arrangement(ctx),
+            makers: self.offers.makers().to_vec(),
         }
     }
 
@@ -94,6 +95,7 @@ impl Window {
     fn command(&mut self, command: Command, ctx: &Context) -> Option<Ask> {
         match command {
             Command::Import => Some(Ask::Import),
+            Command::NewGenerated(posed) => Some(Ask::Write(*posed)),
             Command::Export => Some(Ask::Exporter),
             Command::SaveStill => Some(Ask::SaveStill),
             Command::CopyChapters => Some(Ask::CopyChapters),

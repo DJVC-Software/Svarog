@@ -102,3 +102,29 @@ fn a_generated_folder_is_served_again_after_reopening_without_its_extension() ->
     fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+/// Tue : une pose qui ne s'inscrit pas dans l'historique, ou dont le
+/// retour laisse le média au catalogue (SV-518).
+#[test]
+fn undoing_a_pose_withdraws_the_recipe_and_redoing_it_poses_it_again() -> TestResult {
+    let dir = temp_dir("generated-pose-undo")?;
+    let mut project = service(&dir)?;
+    project.new_project(new_project("Pose")?, &dir.join("projet.svarog"))?;
+    let id = project.pose_recipe(curve()?)?;
+    let note = project.command(|editor| {
+        editor.undo()?;
+        Ok(editor.undone_annex().map(str::to_owned))
+    })?;
+    assert_eq!(project.restore_recipe(&note.ok_or("aucune annexe")?)?, id);
+    assert!(project.media().index().generated(id).is_none(), "retirée");
+    let note = project.command(|editor| {
+        editor.redo()?;
+        Ok(editor.redone_annex().map(str::to_owned))
+    })?;
+    project.restore_recipe(&note.ok_or("aucune annexe")?)?;
+    let back = project.media().index().generated(id).ok_or("pas reposée")?;
+    assert_eq!(back.recipe, curve()?);
+    project.close();
+    fs::remove_dir_all(dir)?;
+    Ok(())
+}

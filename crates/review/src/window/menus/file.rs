@@ -1,10 +1,10 @@
-//! Le menu Fichier (SV-418) : le projet, l'import et l'export, ce qui se
-//! publie à côté (SV-448), la fermeture.
+//! Le menu Fichier (SV-418) : le projet, l'import, un média généré
+//! (SV-513) et l'export, ce qui se publie à côté (SV-448), la fermeture.
 
 use egui::containers::menu::SubMenuButton;
 use egui::{Button, Ui};
 
-use super::{Able, Command, NO_PROJECT, Offer, entry, when};
+use super::{Able, Command, NO_PROJECT, Offer, entry, made, when};
 use crate::domain::ProjectPath;
 
 /// Pourquoi « Enregistrer » est toujours grisé (voir l'en-tête).
@@ -37,6 +37,7 @@ pub(super) fn file(ui: &mut Ui, offer: &Offer) -> Option<Command> {
             montage,
             Command::Import,
         )
+        .or(made::generated(ui, &offer.makers, montage))
         .or(entry(ui, ("Exporter…", "Ctrl+E"), montage, Command::Export));
         let published = published(ui, montage);
         ui.separator();

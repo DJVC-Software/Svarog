@@ -62,6 +62,16 @@ const SHARED: Pace = Pace {
     fallback: Duration::from_secs(60),
 };
 
+/// Le rythme sur le serveur de la fenêtre, où rien ne se notifie : la
+/// seule relecture qui parte d'elle-même est celle d'un média qui se
+/// génère (SV-513, `domain/follow.rs`). Le repli, qu'aucun abonnement
+/// perdu n'appelle ici, recule d'un jour : une échéance sans fin
+/// déborderait l'horloge du réveil de la fenêtre.
+const CHILD: Pace = Pace {
+    spacing: Duration::from_millis(250),
+    fallback: Duration::from_hours(24),
+};
+
 /// Ce que chaque lecture et chaque écriture font du projet.
 pub(crate) enum Tenure {
     /// Le serveur que la fenêtre a lancé : chaque échange ouvre ce projet,
@@ -84,12 +94,12 @@ pub(crate) enum Tenure {
 }
 
 impl Tenure {
-    /// Le rythme auquel la fenêtre suit ce que le serveur lui notifie ;
-    /// `None` sur son propre serveur, où rien n'est à suivre.
-    pub(super) const fn pace(&self) -> Option<Pace> {
+    /// Le rythme auquel la fenêtre suit ce que le serveur lui notifie, ou,
+    /// sur son propre serveur, une génération en cours.
+    pub(super) const fn pace(&self) -> Pace {
         match self {
-            Self::Own(_) | Self::Held(_) => None,
-            Self::Shared(_) | Self::Served(_) => Some(SHARED),
+            Self::Own(_) | Self::Held(_) => CHILD,
+            Self::Shared(_) | Self::Served(_) => SHARED,
         }
     }
 

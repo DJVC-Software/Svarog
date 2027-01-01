@@ -23,6 +23,7 @@ mod about;
 mod edit;
 mod file;
 mod keys;
+mod made;
 mod montage;
 mod windows;
 
@@ -33,7 +34,8 @@ pub(crate) use windows::{Arrangement, arrangement};
 use egui::{Button, MenuBar, Panel, Ui};
 
 use super::style;
-use crate::domain::ProjectPath;
+use crate::domain::{Edit, ProjectPath};
+use crate::extension::Maker;
 use crate::split::Pane;
 
 /// Ce qu'une entrée de menu, ou sa touche, demande.
@@ -43,6 +45,9 @@ pub(crate) enum Command {
     OpenProject,
     Recent(ProjectPath),
     Import,
+    /// La recette neuve d'un générateur d'une extension active, à ses
+    /// valeurs par défaut (SV-513).
+    NewGenerated(Box<Edit>),
     Export,
     /// L'image du moniteur enregistrée en PNG (SV-448).
     SaveStill,
@@ -127,6 +132,9 @@ pub(crate) struct Offer {
     /// Ce qui a sa fenêtre (SV-456) et ce qui est masqué (SV-467) ;
     /// `None` sans onglets autour, où rien ne se détache.
     pub(crate) windows: Option<Arrangement>,
+    /// Les générateurs des extensions actives (SV-513), que « Nouveau
+    /// média généré » propose.
+    pub(crate) makers: Vec<Maker>,
 }
 
 impl Offer {

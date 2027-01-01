@@ -43,7 +43,7 @@ use rmcp::handler::server::router::tool::ToolRoute;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::CallToolResult;
 use serde_json::{Map, Value, json};
-use svarog_timeline::{Editor, Error};
+use svarog_timeline::{EditKind, Editor, Error};
 
 use crate::error::adapter::TOO_MANY_STEPS;
 use crate::error::{ToolError, ToolFailure, tool_error};
@@ -52,6 +52,7 @@ use crate::server::SvarogServer;
 
 use self::params::StepsParams;
 
+mod annexed;
 pub(super) mod kind;
 mod params;
 mod report;
@@ -137,6 +138,15 @@ pub(super) fn routes() -> Result<Vec<ToolRoute<SvarogServer>>, SchemaError> {
     ])
 }
 
+/// Ce qu'un parcours a rencontré : le nom de chaque opération, dans
+/// l'ordre où il l'a parcourue, et l'état que chaque pas d'annexe laisse à
+/// remettre hors de la timeline (SV-513, `annexed.rs`).
+#[derive(Default)]
+struct Walked {
+    names: Vec<&'static str>,
+    annexes: Vec<String>,
+}
+
 /// Parcourt `steps` pas de l'historique dans le sens `way` et pousse dans
 /// `walked` le nom de chaque opération, dans l'ordre où elle est
 /// parcourue : la plus récente d'abord pour un défait, la plus anciennement
@@ -155,14 +165,17 @@ fn step_names(
     editor: &mut Editor,
     steps: usize,
     way: Way,
-    walked: &mut Vec<&'static str>,
+    walked: &mut Walked,
 ) -> Result<(), Error> {
     for _ in 0..steps {
-        let done = match way {
-            Way::Undo => editor.undo()?,
-            Way::Redo => editor.redo()?,
+        let (done, annex) = match way {
+            Way::Undo => (editor.undo()?, editor.undone_annex()),
+            Way::Redo => (editor.redo()?, editor.redone_annex()),
         };
-        walked.push(kind::name(done));
+        if done == EditKind::Annex {
+            walked.annexes.extend(annex.map(str::to_owned));
+        }
+        walked.names.push(kind::name(done));
     }
     Ok(())
 }
@@ -195,16 +208,23 @@ impl SvarogServer {
         if steps > available {
             return Err(too_many(steps, available, way).into());
         }
-        let mut walked = Vec::with_capacity(steps);
+        let mut walked = Walked::default();
         let state = service
             .command(|editor| {
                 step_names(editor, steps, way, &mut walked)?;
                 Ok(report::State::new(editor))
             })
-            .map_err(|error| partial(ToolError::from(error), &walked))?;
+            .map_err(|error| partial(ToolError::from(error), &walked.names))?;
+        drop(service);
+        if let Err(failure) = self.annexed(&walked.annexes) {
+            return Err(match failure {
+                ToolFailure::Refused(error) => partial(error, &walked.names).into(),
+                broken @ ToolFailure::Broken(_) => broken,
+            });
+        }
         Ok(CallToolResult::structured(report::report(
             &state,
-            &walked,
+            &walked.names,
             way.field(),
         )))
     }

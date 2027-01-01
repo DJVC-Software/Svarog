@@ -25,6 +25,7 @@ pub use self::param::{Param, ParamKind, WrittenParam};
 pub use self::recipe::{Asked, Recipe, ValueError};
 pub use self::spec::{GeneratorSpec, Output, WrittenGenerator};
 
+mod anchor;
 mod param;
 mod recipe;
 mod spec;

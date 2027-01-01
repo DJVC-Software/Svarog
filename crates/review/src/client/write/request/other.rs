@@ -5,12 +5,13 @@ use rmcp::model::CallToolRequestParams;
 
 use super::layer::{layers, text_layer};
 use super::master::mastered;
-use super::{add_track, setting, subtitles, walk};
+use super::{add_track, recipe, setting, subtitles, walk};
 use crate::domain::Op;
 
 /// L'appel de `op` hors de `timeline_edit` : l'historique,
 /// `text_layer_edit`, `subtitles_set`, l'ajout d'une piste, la sonie d'un
-/// média, le master (`audio_edit`), ou un lot de calques (SV-473).
+/// média, le master (`audio_edit`), un lot de calques (SV-473), ou la
+/// recette d'un média généré (`media_import`, SV-513).
 pub(super) fn other(op: &Op) -> Option<CallToolRequestParams> {
     Some(match op {
         // Un pas à la fois : `steps` absent en compte un.
@@ -23,6 +24,7 @@ pub(super) fn other(op: &Op) -> Option<CallToolRequestParams> {
         Op::Subtitles(rewrite) => subtitles(rewrite),
         Op::AddTrack { kind, name } => add_track(*kind, name),
         Op::Normalize { media, source, .. } => setting::loudness(media, *source),
+        Op::Recipe(tune) => recipe::recipe(tune),
         _ => return None,
     })
 }

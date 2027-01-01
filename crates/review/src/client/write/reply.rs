@@ -44,6 +44,15 @@ struct Outside {
 }
 
 impl Edited {
+    /// La réponse d'une écriture d'un outil qui ne rend pas de rang, la
+    /// recette d'un média généré (SV-513) : tenue pour écrite.
+    pub(in crate::client) const fn written() -> Self {
+        Self {
+            history_position: 1,
+            followed: Vec::new(),
+        }
+    }
+
     /// Ce que le suivi a posé sur le premier clip suivi, le seul que la
     /// fenêtre demande ; `None` hors d'un suivi, ou sur un intervalle qui
     /// ne se lit pas.

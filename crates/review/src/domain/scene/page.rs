@@ -165,6 +165,10 @@ pub(super) struct MediaRow {
     pub(super) id: String,
     pub(super) file_name: Option<String>,
     pub(super) duration: Timecode,
+    /// La recette et l'état d'un média généré (SV-513) ; absente d'un
+    /// autre média, et d'un serveur d'avant elle.
+    #[serde(default)]
+    pub(super) generated: Option<super::Generation>,
 }
 
 /// Un calque texte et sa piste, déjà pavé : son libellé est son texte.

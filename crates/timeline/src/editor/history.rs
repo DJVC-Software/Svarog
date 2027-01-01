@@ -36,6 +36,7 @@ use crate::editor::kind::EditKind;
 use crate::error::{Error, HistoryError};
 use crate::timeline::Timeline;
 
+mod annex;
 mod batch;
 mod rank;
 #[cfg(test)]

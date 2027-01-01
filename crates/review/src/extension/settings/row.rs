@@ -149,7 +149,12 @@ pub(super) fn provenance(origin: Option<&Origin>) -> String {
     )
 }
 
-/// Ce que l'extension fournit (SV-498), en une ligne.
+/// Ce que l'extension fournit (SV-498), en une ligne ; la ligne de la
+/// liste, la question d'activation et la galerie la disent pareil.
+///
+/// Un générateur dit qui le lance (ADR 0022, SV-518) : l'activer est le
+/// seul geste qui autorise un agent à faire tourner un programme
+/// d'extension, et la ligne le dit là où l'on coche.
 pub(super) fn provides(manifest: &Manifest) -> String {
     let mut parts = Vec::new();
     if manifest.tools {
@@ -167,7 +172,8 @@ pub(super) fn provides(manifest: &Manifest) -> String {
     }
     if !manifest.generators.is_empty() {
         parts.push(format!(
-            "{} générateur(s) de médias, lancé(s) par Svarog à chaque génération",
+            "{} générateur(s) de médias, que le serveur de Svarog lance à la demande \
+             d'une recette, d'un agent comme de la fenêtre",
             manifest.generators.len()
         ));
     }

@@ -26,6 +26,7 @@
 //! **L'inspecteur se lit en cartes repliables** (SV-410, `fold.rs`) : en
 //! tête le nom du clip, sa piste et sa durée ; puis Clip, Audio — avec
 //! « Normaliser » et « Baisser sous » (SV-414, `leveling.rs`) —, pour un
+//! « Généré par … » pour un média généré (SV-513, `made.rs`), pour un
 //! clip vidéo Transformation, Couleur, Effets, Incrustation, Masque
 //! (SV-447) et Mouvement, puis Effets
 //! audio (`effects.rs`), Effets d'extension (SV-510, `added.rs`), et Temps
@@ -52,7 +53,7 @@ use super::fold::fold;
 use super::motion::{self, Moving};
 use super::subject::Tracker;
 use super::transform::{self, Keyed};
-use super::{added, color, effects, hush, leveling, timing};
+use super::{Sheets, added, color, effects, hush, leveling, made, timing};
 use super::{keyer, picture, veil};
 use super::{range, track};
 use crate::domain::{
@@ -110,26 +111,27 @@ pub(super) struct Clip<'a> {
     pub(super) offers: &'a Offers,
 }
 
-/// L'inspecteur du clip `clip`, ses champs tenus par `sheet` ; et
+/// L'inspecteur du clip `clip`, ses champs tenus par `sheets` ; et
 /// l'écriture qu'un champ validé ou un volume relâché demande.
-pub(super) fn show(
-    ui: &mut Ui,
-    clip: &Clip<'_>,
-    sheet: &mut ClipSheet,
-    tracker: &mut Tracker,
-) -> Option<Ask> {
+pub(super) fn show(ui: &mut Ui, clip: &Clip<'_>, sheets: &mut Sheets) -> Option<Ask> {
     // Quatorze réglages de plus pour un clip vidéo : l'inspecteur défile
     // plutôt que de pousser ses dernières lignes hors du panneau.
     ScrollArea::vertical()
         .auto_shrink([false, true])
         .show(ui, |ui| {
-            let edit = fields(ui, clip, sheet).map(Ask::Write);
+            let edit = fields(ui, clip, &mut sheets.clip).map(Ask::Write);
+            let made = made::card(ui, clip, &mut sheets.made).map(Ask::Write);
             let hushed = hush::card(ui, clip);
-            let framed = framed(ui, clip, tracker);
+            let framed = framed(ui, clip, &mut sheets.tracker);
             let effected = effected(ui, clip).map(Ask::Write);
             let added = added::card(ui, clip).map(Ask::Write);
             let timed = timing::show(ui, clip).map(Ask::Write);
-            edit.or(hushed).or(framed).or(effected).or(added).or(timed)
+            edit.or(made)
+                .or(hushed)
+                .or(framed)
+                .or(effected)
+                .or(added)
+                .or(timed)
         })
         .inner
 }

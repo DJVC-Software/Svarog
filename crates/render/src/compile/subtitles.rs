@@ -22,8 +22,13 @@
 //! valeur et les `\` mangeant les séparateurs ; écrit
 //! `C\\:\\\\…\\\\sr.ass`, le filtre ouvre bien le fichier, espaces,
 //! apostrophes, virgules et crochets du chemin compris.
+//!
+//! Le filtre reçoit aussi `fontsdir`, le dossier des polices du script
+//! ([`caption_fonts`]) : le sous-titre est dessiné dans le fichier même
+//! que le calque texte ouvre par `fontfile=`, pas dans celui que libass
+//! trouverait seul (SV-520).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use svarog_timeline::Timecode;
 
@@ -79,12 +84,28 @@ impl Builder<'_> {
 /// dans le texte du graphe.
 pub(crate) fn burnt(ass: &Path, from: VideoLabel, to: VideoLabel) -> Result<FilterNode, Error> {
     let filename = ass.to_str().ok_or(Error::SubtitlePathNotUtf8)?;
+    let fonts = caption_fonts(ass);
+    let fontsdir = fonts.to_str().ok_or(Error::SubtitlePathNotUtf8)?;
     Ok(FilterNode::new(
         "subtitles",
-        [("filename", filename)],
+        [("filename", filename), ("fontsdir", fontsdir)],
         [from.into()],
         [to.into()],
     ))
+}
+
+/// Le dossier où libass cherche d'abord les polices du script `ass` :
+/// `sous-titres.ass` a les siennes dans `sous-titres.fonts`, qu'y pose
+/// [`FontIndex::stage`](crate::FontIndex::stage).
+///
+/// Sans lui, libass demande la police au système, et le système ne la
+/// connaît pas toujours quand l'index la connaît : sous Windows (SV-520),
+/// Liberation Sans déclarée pour la session dans le registre est lue par
+/// l'index et ignorée de libass, qui se rabat sur Arial — des capitales de
+/// 72 px pour les 68 du calque au même corps. Un dossier absent ne gêne
+/// pas libass, qui retourne alors au système.
+pub(crate) fn caption_fonts(ass: &Path) -> PathBuf {
+    ass.with_extension("fonts")
 }
 
 /// Le nœud qui rend à une trame de fenêtre l'horodatage qu'elle porte
@@ -164,7 +185,7 @@ mod tests {
         assert_eq!(
             written_from(Path::new("sr.ass"), Timecode::new(2, 1)?)?,
             "[v2]setpts=expr=PTS+round(2/TB)[v3];\
-             [v3]subtitles=filename=sr.ass[v4];\
+             [v3]subtitles=filename=sr.ass:fontsdir=sr.fonts[v4];\
              [v4]setpts=expr=PTS-round(2/TB)[v1]"
         );
         Ok(())
@@ -174,7 +195,7 @@ mod tests {
     fn the_filter_reads_the_given_label_and_writes_the_video_output() -> TestResult {
         assert_eq!(
             written(Path::new("sous-titres/sr.ass"))?,
-            "[v2]subtitles=filename=sous-titres/sr.ass[v1]"
+            "[v2]subtitles=filename=sous-titres/sr.ass:fontsdir=sous-titres/sr.fonts[v1]"
         );
         Ok(())
     }
@@ -186,7 +207,7 @@ mod tests {
         // valeur de l'option et les `\` mangeant les séparateurs.
         assert_eq!(
             written(Path::new(r"C:\Films\sr.ass"))?,
-            r"[v2]subtitles=filename=C\\:\\\\Films\\\\sr.ass[v1]"
+            r"[v2]subtitles=filename=C\\:\\\\Films\\\\sr.ass:fontsdir=C\\:\\\\Films\\\\sr.fonts[v1]"
         );
         Ok(())
     }
@@ -195,7 +216,10 @@ mod tests {
     fn a_path_with_a_space_a_quote_a_comma_and_brackets_is_protected() -> TestResult {
         assert_eq!(
             written(Path::new(r"C:\Films\d'été, [1]\sr.ass"))?,
-            r"[v2]subtitles=filename=C\\:\\\\Films\\\\d\\\'été\, \[1\]\\\\sr.ass[v1]"
+            concat!(
+                r"[v2]subtitles=filename=C\\:\\\\Films\\\\d\\\'été\, \[1\]\\\\sr.ass",
+                r":fontsdir=C\\:\\\\Films\\\\d\\\'été\, \[1\]\\\\sr.fonts[v1]"
+            )
         );
         Ok(())
     }

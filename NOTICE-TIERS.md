@@ -20,6 +20,16 @@ marques : chaque logo reste la marque de son titulaire, et n'est montré que
 pour désigner son réseau. LinkedIn, Google Business, Lemon8 et Douyin n'ont
 pas d'icône dans Simple Icons ; la fenêtre leur montre une pastille.
 
+## three.js
+
+L'exemple d'extension `examples/extensions/scene-three` (SV-515), embarqué
+dans la galerie d'exemples de la fenêtre, livre `three.core.min.js` et
+`three.module.min.js` de [three.js](https://threejs.org) 0.185.0 (paquet npm
+`three`, <https://github.com/mrdoob/three.js>), copiés tels quels, sous
+licence MIT : « Copyright © 2010-2026 three.js authors ». Le texte de la
+licence est à côté, dans `three-LICENSE.txt`, et chaque fichier garde son
+en-tête `@license`.
+
 ## Crates
 
 Ce tableau est engendré depuis `Cargo.lock` et le registre cargo local.

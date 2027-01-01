@@ -21,6 +21,7 @@ mod caption;
 mod clip;
 mod color;
 mod column;
+mod control;
 mod cue;
 mod dial;
 mod effects;
@@ -32,6 +33,7 @@ mod keyer;
 mod keying;
 mod leveling;
 mod lift;
+mod made;
 mod motion;
 mod picture;
 mod shape;
@@ -79,6 +81,9 @@ pub(super) struct Sheets {
     /// Le suivi du sujet (SV-502), gardé quoi qu'on choisisse : son
     /// sélecteur peut rendre un fichier après que le clip a été quitté.
     tracker: subject::Tracker,
+    /// Le sélecteur d'un paramètre fichier de la recette (SV-513), gardé
+    /// de même.
+    made: made::MadeSheet,
 }
 
 impl Sheets {
@@ -123,6 +128,7 @@ pub(super) fn show(ui: &mut Ui, inspected: &Inspected<'_>, sheets: &mut Sheets) 
     style::heading(ui, TITLE);
     let mut kept = mem::take(sheets);
     sheets.tracker = mem::take(&mut kept.tracker);
+    sheets.made = mem::take(&mut kept.made);
     if let Some(picked) = picked(inspected) {
         sheets.cue = kept.cue;
         return cue::show(ui, &picked, &mut sheets.cue);
@@ -149,7 +155,7 @@ pub(super) fn show(ui: &mut Ui, inspected: &Inspected<'_>, sheets: &mut Sheets) 
     };
     sheets.clip = kept.clip;
     let clip = clip_of(inspected, lane, block);
-    clip::show(ui, &clip, &mut sheets.clip, &mut sheets.tracker)
+    clip::show(ui, &clip, sheets)
 }
 
 /// Le clip `block` de la piste `lane`, tel que l'inspecteur le montre.

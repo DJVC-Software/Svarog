@@ -40,6 +40,7 @@ mod layer;
 mod master;
 mod other;
 mod playback;
+mod recipe;
 mod setting;
 mod tracking;
 

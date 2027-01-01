@@ -55,27 +55,33 @@ mod tests {
     /// projet hors des racines.
     #[test]
     fn a_project_opened_without_root_has_its_folder_for_root() -> Result<(), Box<dyn StdError>> {
-        let project = ProjectPath::new(PathBuf::from("/films/essai/montage.svarog"))?;
+        // Absolu sur chaque système : `/films` n'a pas de lecteur, et
+        // Windows le tient pour relatif (SV-520).
+        let at = |parts: &[&str]| {
+            let base = PathBuf::from(if cfg!(windows) { r"C:\" } else { "/" });
+            parts.iter().fold(base, |path, part| path.join(part))
+        };
+        let project = ProjectPath::new(at(&["films", "essai", "montage.svarog"]))?;
         let outside = [
-            PathBuf::from("/donnees/conversions"),
-            PathBuf::from("/donnees/bibliotheque"),
+            at(&["donnees", "conversions"]),
+            at(&["donnees", "bibliotheque"]),
         ];
         let alone = roots(Vec::new(), &project, &outside);
         assert_eq!(
             alone,
             [
-                OsString::from("/films/essai"),
-                OsString::from("/donnees/conversions"),
-                OsString::from("/donnees/bibliotheque")
+                OsString::from(at(&["films", "essai"])),
+                OsString::from(&outside[0]),
+                OsString::from(&outside[1])
             ]
         );
-        let written = roots(vec![OsString::from("/disque")], &project, &outside);
+        let written = roots(vec![OsString::from(at(&["disque"]))], &project, &outside);
         assert_eq!(
             written,
             [
-                OsString::from("/disque"),
-                OsString::from("/donnees/conversions"),
-                OsString::from("/donnees/bibliotheque")
+                OsString::from(at(&["disque"])),
+                OsString::from(&outside[0]),
+                OsString::from(&outside[1])
             ]
         );
         Ok(())

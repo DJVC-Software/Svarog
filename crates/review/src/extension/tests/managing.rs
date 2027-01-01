@@ -125,7 +125,7 @@ fn a_typed_folder_installs_and_a_taken_name_is_confirmed() -> TestResult {
 fn an_example_of_the_gallery_installs_in_one_click() -> TestResult {
     let site = Dir::new("galerie")?;
     let mut harness = harness(site.join("extensions"), Trust::default());
-    assert_eq!(harness.query_all_by_label("Installer l'exemple").count(), 6);
+    assert_eq!(harness.query_all_by_label("Installer l'exemple").count(), 7);
     harness
         .get_all_by_label("Installer l'exemple")
         .nth(2)
@@ -172,6 +172,33 @@ fn a_refused_address_is_said_next_to_the_field() -> TestResult {
     );
     assert!(
         super::scratch::listed(&site.join("extensions")).map_or(true, |listed| listed.is_empty())
+    );
+    Ok(())
+}
+
+/// LE CRITÈRE de SV-518 : la ligne d'une extension de générateurs dit,
+/// sans rien ouvrir, que le serveur la lancera à la demande d'une recette.
+#[test]
+fn a_generator_row_says_the_server_launches_it_for_a_recipe() -> TestResult {
+    let site = Dir::new("ligne-generateur")?;
+    let root = site.join("extensions");
+    std::fs::create_dir_all(&root)?;
+    let said = "que le serveur de Svarog lance à la demande d'une recette";
+    // La galerie le dit déjà de ses exemples de générateurs : la ligne
+    // de l'extension posée s'y ajoute.
+    let gallery = harness(root.clone(), Trust::default())
+        .query_all_by_label_contains(said)
+        .count();
+    let folder = root.join("graphes");
+    std::fs::create_dir_all(&folder)?;
+    let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/extensions/graphes/extension.toml");
+    std::fs::copy(example, folder.join("extension.toml"))?;
+    let harness = harness(root, Trust::default());
+    assert!(harness.query_by_label_contains("Activer « ").is_none());
+    assert_eq!(
+        harness.query_all_by_label_contains(said).count(),
+        gallery + 1
     );
     Ok(())
 }

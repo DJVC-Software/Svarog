@@ -8,9 +8,10 @@
 //! calcul.
 
 use std::fs;
+use std::path::Path;
 use std::process::{Command, Stdio};
 
-use svarog_render::{FontIndex, srt_to_ass_measured};
+use svarog_render::{FilterNode, FontIndex, Label, srt_to_ass_measured};
 use svarog_timeline::{Entrance, GroupSize, Karaoke, Rgba, TextPreset, Timecode, WordScale};
 
 use super::super::{Captioned, Overlay};
@@ -56,7 +57,7 @@ fn both(
 
 /// ffmpeg sur quatre secondes de noir à 25 images par seconde, sous
 /// `filter`, les trames brutes écrites dans `raw`.
-fn played(filter: &str, raw: &std::path::Path) -> std::io::Result<std::process::ExitStatus> {
+fn played(filter: &str, raw: &Path) -> std::io::Result<std::process::ExitStatus> {
     let lavfi = format!("color=c=black:s={}x{}:r=25:d=4", FRAME.0, FRAME.1);
     Command::new("ffmpeg")
         .args(["-hide_banner", "-nostdin", "-v", "error", "-y"])
@@ -67,6 +68,21 @@ fn played(filter: &str, raw: &std::path::Path) -> std::io::Result<std::process::
         .arg(raw)
         .stdin(Stdio::null())
         .status()
+}
+
+/// Le filtre `subtitles` de l'export sur `script`, ses polices dans
+/// `fonts` : écrit par le graphe, qui échappe le chemin à ses deux niveaux.
+/// Écrit à la main, `C:\\…\\12.ass` perdait sous Windows le `:` du lecteur
+/// et ses `\\`, et ffmpeg refusait le graphe (SV-520, `0xffffffea`).
+fn subtitles(script: &Path, fonts: &Path) -> Built<String> {
+    let utf8 = |path: &Path| path.to_str().map(str::to_owned).ok_or("chemin hors UTF-8");
+    let node = FilterNode::new(
+        "subtitles",
+        [("filename", utf8(script)?), ("fontsdir", utf8(fonts)?)],
+        Vec::<Label>::new(),
+        Vec::<Label>::new(),
+    );
+    Ok(node.to_string())
 }
 
 /// Les trames `frames` de `srt` incrustés par libass sur du noir.
@@ -86,13 +102,14 @@ fn burnt(
         dir.join("trames.rgb"),
     );
     fs::write(&file, script)?;
+    let staged = fonts.stage(&ass.font, &file)?;
     let picked: Vec<String> = frames
         .iter()
         .map(|frame| format!("eq(n\\,{frame})"))
         .collect();
     let filter = format!(
-        "subtitles=filename={},select='{}'",
-        file.display(),
+        "{},select='{}'",
+        subtitles(&file, &staged)?,
         picked.join("+")
     );
     let status = played(&filter, &raw);

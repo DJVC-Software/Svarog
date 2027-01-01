@@ -145,6 +145,10 @@ pub(super) struct ListParams {
     /// variantes, au lieu des médias du projet ; sans projet ouvert.
     #[serde(default)]
     pub(super) library: Option<super::sfx::Library>,
+    /// Vrai : les seuls médias générés, chacun avec son état sous
+    /// `generated`.
+    #[serde(default)]
+    pub(super) generated: bool,
 }
 
 /// Paramètres de `media_info`.

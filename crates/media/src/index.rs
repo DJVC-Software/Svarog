@@ -41,6 +41,7 @@ mod generated_entry;
 mod lookup;
 mod presented;
 mod proxy_view;
+mod recalled;
 mod reference;
 mod sequence_entry;
 #[cfg(test)]

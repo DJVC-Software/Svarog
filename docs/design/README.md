@@ -60,8 +60,13 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   tailles, les teintes et le graphique de ce guide, sa pastille (une
   lettre sur sa teinte) devant son titre, Actualiser à droite.
 - **Le panneau de droite** est l'inspecteur de ce qui est choisi. Ses cartes
-  vont dans cet ordre : Clip, Audio, Transformation, Couleur, puis les effets,
-  ceux qu'apportent les extensions après ceux de Svarog (SV-510).
+  vont dans cet ordre : Clip, Audio, « Généré par <extension> » pour un
+  média généré (SV-513), Transformation, Couleur, puis les effets,
+  ceux qu'apportent les extensions après ceux de Svarog (SV-510). Les
+  réglages d'un paramètre d'extension, d'effet ou de générateur, sont les
+  mêmes partout (`inspector/control.rs`) : curseur avec unité et champ,
+  bascule, carré de couleur et `#rrggbb`, liste, champ, `Parcourir…` ; rien
+  ne part pendant le geste.
   Rien de choisi, il le dit et dit comment choisir, jamais une colonne vide.
   Il s'ouvre à 280 points comme les sources et **ne dépasse jamais
   400 points** (SV-492) : la place d'un curseur avec unité derrière la
@@ -210,7 +215,7 @@ impossible à l'instant est grisée, pas cachée.
 
 | Menu | Entrées |
 |---|---|
-| Fichier | Nouveau projet Ctrl+N · Ouvrir… Ctrl+O · Projets récents › · Enregistrer Ctrl+S · Importer un média… Ctrl+I · Exporter… Ctrl+E · Fermer le projet Ctrl+W · Quitter Ctrl+Q |
+| Fichier | Nouveau projet Ctrl+N · Ouvrir… Ctrl+O · Projets récents › · Enregistrer Ctrl+S · Importer un média… Ctrl+I · Nouveau média généré… › (les générateurs des extensions actives, par extension ; grisé sans eux, et dit pourquoi) · Exporter… Ctrl+E · Fermer le projet Ctrl+W · Quitter Ctrl+Q |
 | Édition | Annuler Ctrl+Z · Rétablir Ctrl+Maj+Z / Ctrl+Y · Couper Ctrl+X · Copier Ctrl+C · Coller Ctrl+V · Coller les réglages Ctrl+Alt+V · Dupliquer Ctrl+D · Supprimer Suppr · Tout sélectionner Ctrl+A |
 | Montage | Couper à la tête de lecture S · Couper toutes les pistes Ctrl+Maj+B · Poser un marqueur M · Fondu enchaîné Ctrl+T · Lier · Délier · Figer l'image · Poser l'entrée I · Poser la sortie O · Effacer les points Alt+X · Extraire entre les points ' · Raccourcir jusqu'à la tête Q / W · Décaler d'une image Alt+Gauche / Alt+Droite · Choisir le clip sous la tête D · Rouler la coupe jusqu'à la tête Maj+E · Glisser le contenu Ctrl+Alt+Gauche / Ctrl+Alt+Droite · Faire coulisser Alt+, / Alt+. |
 | Affichage | Zoomer + · Dézoomer − · Ajuster la timeline Maj+Z · Panneaux › · Ouvrir dans une fenêtre › · Tout rattacher Échap · Sources F2 · Moniteur F3 · Inspecteur F4 (marqués quand ils sont visibles) |

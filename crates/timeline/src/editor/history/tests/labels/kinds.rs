@@ -6,8 +6,8 @@ use std::collections::BTreeSet;
 
 use crate::editor::kind::EditKind;
 
-/// Les quarante-six variantes.
-pub(super) const ALL: [EditKind; 49] = [
+/// Les cinquante variantes.
+pub(super) const ALL: [EditKind; 50] = [
     EditKind::AddTrack,
     EditKind::RemoveTrack,
     EditKind::RenameTrack,
@@ -57,6 +57,7 @@ pub(super) const ALL: [EditKind; 49] = [
     EditKind::SetMaster,
     EditKind::SetGuide,
     EditKind::SetExtensionEffects,
+    EditKind::Annex,
 ];
 
 /// Le rang de `kind` dans [`ALL`] : un second `match` sans joker, seul
@@ -117,6 +118,7 @@ const fn rank(kind: EditKind) -> usize {
         EditKind::SetMaster => 46,
         EditKind::SetGuide => 47,
         EditKind::SetExtensionEffects => 48,
+        EditKind::Annex => 49,
     }
 }
 

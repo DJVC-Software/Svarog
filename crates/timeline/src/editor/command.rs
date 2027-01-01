@@ -40,6 +40,12 @@ pub(crate) trait Command {
     /// Ce que l'opération refuse ; rien n'est écrit sur refus, et il n'y a
     /// donc rien à annuler.
     fn apply(&self, timeline: &mut Timeline) -> Result<Applied<Self::Output>, Error>;
+
+    /// L'état qu'un pas d'annexe vient de remettre hors de la timeline
+    /// (`history/annex.rs`) ; `None` pour toute autre commande.
+    fn annexed(&self) -> Option<&str> {
+        None
+    }
 }
 
 /// Une commande dont ce qui est rendu ne compte pas : l'inverse d'une

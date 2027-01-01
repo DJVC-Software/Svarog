@@ -1,7 +1,6 @@
 //! Les opérations qu'une écriture de la fenêtre porte, une par appel.
 //!
-//! Hors de `edit.rs`, que l'énumération ferait passer 300 lignes ; ses
-//! petites énumérations dans `kinds.rs`.
+//! Hors de `edit.rs` (300 lignes au plus) ; ses petites énumérations dans `kinds.rs`.
 
 use svarog_timeline::{
     ClipSound, ColorGrade, Edge, ExtensionEffect, Key, Mask, Motion, Ratio, SpeedRamp, TimeRange,
@@ -296,4 +295,6 @@ pub enum Op {
     /// ou rien, en un seul pas d'historique (SV-403) — le geste fait sur
     /// une sélection de plusieurs clips (SV-404).
     Batch(Vec<Op>),
+    /// `media_import {recipe}` : une recette posée, réglée ou arrêtée (SV-513).
+    Recipe(super::recipe::Tune),
 }

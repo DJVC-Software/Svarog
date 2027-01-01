@@ -26,12 +26,14 @@ const ACTIVATE: &str = "../../target/captures/extensions-activer.png";
 const REPLACE: &str = "../../target/captures/extensions-remplacer.png";
 const REMOVE: &str = "../../target/captures/extensions-desinstaller.png";
 
-/// Le dossier d'extensions de `site` : Marqueur et Plans installés depuis
-/// la galerie, Marqueur activé, et un brouillon posé à la main, refusé.
+/// Le dossier d'extensions de `site` : Graphes, Marqueur et Plans
+/// installés depuis la galerie, Marqueur activé, et un brouillon posé à
+/// la main, refusé. Graphes montre ce que la ligne d'un générateur dit de
+/// qui le lance (SV-518).
 fn installed(site: &Site) -> Result<(std::path::PathBuf, Trust), Box<dyn StdError>> {
     let root = site.dir.join("extensions");
     let installer = Installer::new(root.clone(), Arc::new(Git::system()));
-    for name in ["marqueur", "plans"] {
+    for name in ["graphes", "marqueur", "plans"] {
         installer.install(&ExtensionSource::Example(name.into()), false)?;
     }
     fs::create_dir_all(root.join("brouillon"))?;
@@ -124,19 +126,19 @@ fn replacement(
     Ok(())
 }
 
-/// La question de la désinstallation de Plans, la troisième ligne.
+/// La question de la désinstallation de Plans, la quatrième ligne.
 fn removal(harness: &mut Harness<'_, Tabs>, painter: &Painter) -> Result<(), Box<dyn StdError>> {
-    let third = || "pas de troisième Désinstaller…";
+    let fourth = || "pas de quatrième Désinstaller…";
     harness
         .get_all_by_label("Désinstaller…")
-        .nth(2)
-        .ok_or_else(third)?
+        .nth(3)
+        .ok_or_else(fourth)?
         .scroll_to_me();
     harness.run_steps(32);
     harness
         .get_all_by_label("Désinstaller…")
-        .nth(2)
-        .ok_or_else(third)?
+        .nth(3)
+        .ok_or_else(fourth)?
         .click();
     harness.run_steps(4);
     shown_at(harness, "Désinstaller « Plans » ?");

@@ -191,6 +191,12 @@ pub(super) async fn perform(peer: &Peer<RoleClient>, op: &Op) -> Result<Edited, 
             let (percent, _) = loud_volume(tenths(integrated_lufs), *target);
             request::leveled(clip, percent)
         }
+        // `media_import` ne rend pas de rang (SV-513) : une recette posée
+        // ou réglée change le projet, que la sauvegarde suit.
+        Op::Recipe(_) => {
+            call::<IgnoredAny>(peer, request::edit(op)).await?;
+            return Ok(Edited::written());
+        }
         _ => request::edit(op),
     };
     call::<Edited>(peer, request).await

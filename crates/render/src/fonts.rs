@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 #[cfg(not(windows))]
 mod fontconfig;
 mod metrics;
+mod staged;
 #[cfg(windows)]
 mod windows;
 

@@ -31,7 +31,8 @@ use super::file_error;
 
 /// Le script ASS à incruster sur une image de `resolution`, écrit dans
 /// `dir`, s'il y en a un ; la police du style mesurée dans `fonts`
-/// (SV-478), pour que son corps soit celui d'un calque texte.
+/// (SV-478), pour que son corps soit celui d'un calque texte, et ses
+/// fichiers posés à côté du script pour libass (SV-520).
 ///
 /// `None` sans sous-titres et en mode [`SubtitleMode::Sidecar`] : l'image
 /// ne porte alors rien. Le rendu et la trame d'aperçu (SV-455) passent
@@ -61,6 +62,12 @@ pub(super) fn burn_in(
     let path = dir.join("subtitles.ass");
     fs::write(&path, script)
         .map_err(|error| file_error(RenderFile::SubtitleScript, &path, &error))?;
+    // Le sous-titre se dessine dans le fichier du calque, pas dans la
+    // police de repli que libass trouverait seul (SV-520).
+    let staged = fonts
+        .stage(&style.font, &path)
+        .map_err(|error| file_error(RenderFile::SubtitleScript, &path, &error))?;
+    tracing::debug!(fonts = %staged.display(), family = %style.font, "polices des sous-titres");
     tracing::debug!(script = %path.display(), source = %source.display(), "sous-titres incrustés");
     Ok(Some(path))
 }
@@ -171,6 +178,34 @@ mod tests {
         );
         // La résolution est celle de la timeline, pas celle de libass.
         assert!(written.contains("PlayResX: 1920"), "{written}");
+        Ok(())
+    }
+
+    /// La mutation qu'elle tue : le script seul, que libass dessinait dans
+    /// sa police de repli quand le système ignorait celle de l'index
+    /// (SV-520, Windows).
+    #[test]
+    fn the_font_of_the_style_is_staged_beside_the_script_for_libass() -> TestResult {
+        let dir = WorkDir::new(crate::domain::RenderId(7_104))?;
+        let (source, font) = (dir.path().join("sr.srt"), dir.path().join("DejaVuSans.ttf"));
+        fs::write(&source, SRT)?;
+        fs::write(&font, b"police")?;
+        let subtitles = Subtitles {
+            source,
+            mode: SubtitleMode::BurnIn { style: style()? },
+        };
+        let job = job(output(Path::new("final.mp4"), Some(subtitles)))?;
+        let fonts: FontIndex = [("DejaVu Sans", &font)].into_iter().collect();
+        let resolution = job.timeline.settings().resolution();
+        let script = burn_in(
+            job.output.subtitles.as_ref(),
+            resolution,
+            &fonts,
+            dir.path(),
+        )?
+        .ok_or("aucun script écrit")?;
+        let staged = fs::read(dir.path().join("subtitles.fonts").join("DejaVuSans.ttf"))?;
+        assert_eq!(staged, b"police", "{}", script.display());
         Ok(())
     }
 

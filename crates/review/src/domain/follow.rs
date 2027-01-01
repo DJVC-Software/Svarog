@@ -57,6 +57,11 @@ use std::time::Duration;
 use super::desk::Flight;
 use super::{Call, Op, Phase, Review};
 
+/// Le rythme auquel la fenêtre relit le projet tant qu'un média s'y génère
+/// (SV-513) : la progression ne se notifie pas, seule la fin d'une
+/// génération le fait.
+const GENERATING: Duration = Duration::from_secs(1);
+
 /// Le rythme auquel la fenêtre relit d'elle-même.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Pace {
@@ -177,13 +182,14 @@ impl Review {
         // Le silence se juge sur la dernière nouvelle d'avant cette image :
         // une notification qu'elle lit après un long silence ne prouve pas
         // l'abonnement d'aujourd'hui (en-tête du module).
+        let spacing = self.spacing(pace);
+        let follow = &mut self.follow;
         let call = if now >= heard.saturating_add(pace.fallback) {
             Call::Fallback
-        } else if follow.changed {
-            let spaced = follow.read_at.map(|at| at.saturating_add(pace.spacing));
-            (now >= spaced.unwrap_or_default()).then_some(Call::Reread)?
         } else {
-            return None;
+            let spacing = spacing?;
+            let spaced = follow.read_at.map(|at| at.saturating_add(spacing));
+            (now >= spaced.unwrap_or_default()).then_some(Call::Reread)?
         };
         let call = self.start_following(call)?;
         let follow = &mut self.follow;
@@ -203,11 +209,29 @@ impl Review {
             return None;
         }
         let follow = &self.follow;
-        if follow.changed {
-            let spaced = follow.read_at.map(|at| at.saturating_add(pace.spacing));
+        if let Some(spacing) = self.spacing(pace) {
+            let spaced = follow.read_at.map(|at| at.saturating_add(spacing));
             return Some(spaced.unwrap_or_default());
         }
         follow.heard_at.map(|at| at.saturating_add(pace.fallback))
+    }
+
+    /// Le délai d'une relecture que rien d'autre ne retient : celui de
+    /// `pace` si une notification l'attend, [`GENERATING`] au moins tant
+    /// qu'un média de la scène se génère (SV-513) ; `None` sinon.
+    fn spacing(&self, pace: Pace) -> Option<Duration> {
+        if self.follow.changed {
+            return Some(pace.spacing);
+        }
+        let Phase::Attached(desk) = &self.phase else {
+            return None;
+        };
+        let media = &desk.scene().facts().media;
+        media
+            .iter()
+            .filter_map(|medium| medium.generated.as_ref())
+            .any(super::Generation::generating)
+            .then_some(GENERATING.max(pace.spacing))
     }
 
     /// Vrai tant qu'un appel attend sa réponse, de l'attache ou du bureau.

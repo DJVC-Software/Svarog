@@ -18,6 +18,7 @@
 //! (`grip/carry.rs`). Ni le port ni le dépôt ne le décrivent : seul un clic
 //! le fait.
 
+mod made;
 mod row;
 
 use egui::{

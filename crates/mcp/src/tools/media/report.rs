@@ -34,28 +34,38 @@ use super::stream::streams;
 /// La page demandée, et le curseur qui reprendra après elle — `null` sur
 /// la dernière page.
 ///
-/// `entries` arrive dans l'ordre de l'index, par identifiant croissant, et
-/// la page commence après celui que le curseur nomme : une insertion ou un
+/// `rows` arrive par identifiant croissant (`catalog.rs`), et la page
+/// commence après celui que le curseur nomme : une insertion ou un
 /// retrait entre deux appels ne fait ni sauter ni répéter une ligne, ce
 /// qu'un décalage ferait (ADR 0007).
-pub(super) fn listing<'a>(
-    entries: impl Iterator<Item = (MediaId, &'a MediaEntry)>,
-    page: &Page,
-) -> Value {
-    let mut rest = entries.filter(|(id, _)| page.after.is_none_or(|last| *id > last));
+pub(super) fn listing(rows: impl Iterator<Item = (MediaId, Value)>, page: &Page) -> Value {
+    let mut rest = rows.filter(|(id, _)| page.after.is_none_or(|last| *id > last));
     let mut last = None;
     let media: Vec<Value> = rest
         .by_ref()
         .take(page.limit)
-        .map(|(id, entry)| {
+        .map(|(id, row)| {
             last = Some(id);
-            listed(id, entry)
+            row
         })
         .collect();
     // Un média de plus derrière la page : il y a une page suivante, et
     // elle reprend après la dernière ligne rendue.
     let next = rest.next().and(last).map(cursor);
     json!({ "media": media, "next_cursor": next })
+}
+
+/// La ligne d'un média généré qui n'a pas encore de fichier : sans nom,
+/// à la durée de sa recette (SV-513).
+pub(super) fn promised(id: MediaId, duration: Timecode) -> Value {
+    let (duration, display) = time(duration);
+    json!({
+        "id": text(id),
+        "file_name": null,
+        "duration": duration,
+        "duration_display": display,
+        "has_proxy": false,
+    })
 }
 
 /// Une ligne de la liste : de quoi reconnaître un média et le demander,

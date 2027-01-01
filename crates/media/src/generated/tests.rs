@@ -154,13 +154,6 @@ fn a_duration_beyond_ten_minutes_is_refused() -> TestResult {
 }
 
 #[test]
-fn a_relative_file_is_refused() -> TestResult {
-    let refused = spec()?.recipe("graphes", &asked(json!({"data": "prix.csv"})));
-    assert_eq!(refused.err().map(|error| error.param), Some("data".into()));
-    Ok(())
-}
-
-#[test]
 fn retuning_keeps_the_values_it_is_not_given() -> TestResult {
     let spec = spec()?;
     let first = spec.recipe("graphes", &asked(json!({"title": "Loyers"})))?;
@@ -175,10 +168,19 @@ fn the_same_recipe_has_the_same_key_and_a_change_another() -> TestResult {
     let spec = spec()?;
     let recipe = spec.recipe("graphes", &Asked::default())?;
     let again = spec.recipe("graphes", &asked(json!({"color": "#e4572e"})))?;
-    assert_eq!(recipe.key(&spec, "0.1.0")?, again.key(&spec, "0.1.0")?);
+    assert_eq!(
+        recipe.key(&spec, "0.1.0", &std::env::temp_dir())?,
+        again.key(&spec, "0.1.0", &std::env::temp_dir())?
+    );
     let other = spec.recipe("graphes", &asked(json!({"title": "Loyers"})))?;
-    assert_ne!(recipe.key(&spec, "0.1.0")?, other.key(&spec, "0.1.0")?);
-    assert_ne!(recipe.key(&spec, "0.1.0")?, recipe.key(&spec, "0.2.0")?);
+    assert_ne!(
+        recipe.key(&spec, "0.1.0", &std::env::temp_dir())?,
+        other.key(&spec, "0.1.0", &std::env::temp_dir())?
+    );
+    assert_ne!(
+        recipe.key(&spec, "0.1.0", &std::env::temp_dir())?,
+        recipe.key(&spec, "0.2.0", &std::env::temp_dir())?
+    );
     Ok(())
 }
 
@@ -191,10 +193,64 @@ fn the_key_follows_the_content_of_an_input_file() -> TestResult {
     let spec = spec()?;
     let path = data.to_string_lossy().into_owned();
     let recipe = spec.recipe("graphes", &asked(json!({"data": path})))?;
-    let before = recipe.key(&spec, "0.1.0")?;
+    let before = recipe.key(&spec, "0.1.0", &dir)?;
     fs::write(&data, "1,3\n")?;
-    let after = recipe.key(&spec, "0.1.0")?;
+    let after = recipe.key(&spec, "0.1.0", &dir)?;
     fs::remove_dir_all(&dir)?;
     assert_ne!(before, after);
+    Ok(())
+}
+
+#[test]
+fn a_file_under_the_project_folder_is_written_relative_with_slashes() -> TestResult {
+    let dir = std::env::temp_dir().join("projet");
+    let data = dir.join("donnees").join("prix.csv");
+    let spec = spec()?;
+    let path = data.to_string_lossy().into_owned();
+    let recipe = spec.recipe("graphes", &asked(json!({"data": path})))?;
+    let anchored = recipe.anchored(&spec, &dir);
+    assert_eq!(anchored.values["data"], json!("donnees/prix.csv"));
+    assert_eq!(anchored.resolved(&spec, &dir).values["data"], json!(path));
+    Ok(())
+}
+
+#[test]
+fn a_file_outside_the_project_folder_stays_absolute() -> TestResult {
+    let dir = std::env::temp_dir().join("projet");
+    let data = std::env::temp_dir().join("ailleurs").join("prix.csv");
+    let spec = spec()?;
+    let path = data.to_string_lossy().into_owned();
+    let recipe = spec.recipe("graphes", &asked(json!({"data": path})))?;
+    assert_eq!(recipe.anchored(&spec, &dir).values["data"], json!(path));
+    Ok(())
+}
+
+#[test]
+fn a_relative_file_that_climbs_out_of_the_project_is_refused() -> TestResult {
+    let spec = spec()?;
+    let refused = spec.recipe("graphes", &asked(json!({"data": "../prix.csv"})));
+    assert_eq!(refused.map_err(|error| error.param), Err("data".to_owned()));
+    let kept = spec.recipe("graphes", &asked(json!({"data": "donnees/prix.csv"})))?;
+    assert_eq!(kept.values["data"], json!("donnees/prix.csv"));
+    Ok(())
+}
+
+#[test]
+fn a_moved_project_keeps_the_key_of_a_relative_input_file() -> TestResult {
+    let root = std::env::temp_dir().join(format!("svarog-deplace-{}", std::process::id()));
+    let (first, second) = (root.join("avant"), root.join("apres"));
+    for dir in [&first, &second] {
+        fs::create_dir_all(dir)?;
+        fs::write(dir.join("prix.csv"), "1,2\n")?;
+    }
+    let spec = spec()?;
+    let path = first.join("prix.csv").to_string_lossy().into_owned();
+    let recipe = spec
+        .recipe("graphes", &asked(json!({"data": path})))?
+        .anchored(&spec, &first);
+    let before = recipe.key(&spec, "0.1.0", &first)?;
+    let after = recipe.key(&spec, "0.1.0", &second)?;
+    fs::remove_dir_all(&root)?;
+    assert_eq!(before, after);
     Ok(())
 }

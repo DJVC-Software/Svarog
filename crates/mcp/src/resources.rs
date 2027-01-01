@@ -160,7 +160,7 @@ fn current(server: &SvarogServer) -> Result<String, ErrorData> {
     let state = Current {
         rank: tools::rank(editor),
         timeline: editor.timeline(),
-        media: tools::catalog(&service),
+        media: tools::catalog(server, &service),
     };
     serde_json::to_string(&state).map_err(|error| {
         // L'éditeur tient une timeline qui satisfait ses invariants, et le

@@ -64,7 +64,7 @@ pub use install::{
     EXAMPLES, Example, Fetch, Git, InstallError, Installed, Installer, Origin, Source,
 };
 pub use manifest::{Manifest, ManifestError};
-pub use offers::{Offer, Offers};
+pub use offers::{Maker, Offer, Offers};
 pub use outlet::Outlets;
 pub use pane::{Pane, Place};
 pub(crate) use session::KEY;

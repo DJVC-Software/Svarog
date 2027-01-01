@@ -31,10 +31,12 @@ pub(super) const IMPORT_DESCRIPTION: &str = "Importe un fichier dans le projet o
     par details.parameter (recipe.values.<nom>) ; le média a aussitôt son media_id et la durée de \
     sa recette, se pose sur track comme un fichier, et se génère en arrière-plan ; recipe \
     {media_id, values?, duration?} règle une recette posée, le clip gardant l'ancien fichier \
-    jusqu'au nouveau, et une recette inchangée ne régénère rien. La réponse porte generated \
+    jusqu'au nouveau, et une recette inchangée ne régénère rien ; recipe {media_id, cancel: true} \
+    arrête sa génération sans changer la recette. La réponse porte generated \
     {state ready|generating, progress?, values…} ; media_info le redit ensuite.";
 pub(super) const LIST_DESCRIPTION: &str = "Liste les médias du projet ouvert, par identifiant croissant, \
-    une page à la fois. Ne lance aucun processus. Refusé si aucun projet n'est ouvert. Avec \
+    une page à la fois. Ne lance aucun processus. Un média généré, même jamais généré, porte \
+    generated : sa recette et son état, comme media_info. Refusé si aucun projet n'est ouvert. Avec \
     library: \"sfx\", liste plutôt les bruitages que timeline_edit add_sfx pose par leur nom, \
     chacun avec ses variantes, sans projet ouvert.";
 pub(super) const INFO_DESCRIPTION: &str = "Décrit un média du projet ouvert — conteneur, durée, flux — et \

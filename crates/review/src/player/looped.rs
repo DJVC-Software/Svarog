@@ -6,6 +6,7 @@
 
 use std::error::Error;
 use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::Duration;
 
@@ -29,6 +30,50 @@ fn walked(feed: &Feed, count: usize) -> Result<Vec<(i64, i64)>, Box<dyn Error>> 
         }
     }
     Ok(walked)
+}
+
+/// Les fichiers sous `dir` qu'un processus tient encore ouverts, lus dans
+/// `/proc` : la lecture finie, aucun ne doit l'être. Sous Windows, le
+/// `remove_dir_all` qui suit le dit seul, par l'erreur 32 qu'il rend sur
+/// un morceau qu'un décodeur lit encore (SV-520) ; ailleurs, effacer un
+/// fichier ouvert réussit, d'où cette lecture.
+#[cfg(target_os = "linux")]
+fn held(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+    let mine = std::process::id().to_string();
+    let mut held = Vec::new();
+    for process in fs::read_dir("/proc")? {
+        let process = process?;
+        // Le nôtre garde `son.wav` ouvert pour le mix, et Windows laisse
+        // effacer ce qu'un fichier de Rust tient : seul un autre processus
+        // y fait obstacle.
+        let name = process.file_name();
+        let pid = name
+            .to_str()
+            .filter(|pid| pid.bytes().all(|b| b.is_ascii_digit()));
+        // `self` et `thread-self` sont le nôtre sous un autre nom.
+        if pid.is_none_or(|pid| pid == mine) {
+            continue;
+        }
+        // Un processus qui finit, ou celui d'un autre, ne se lit pas.
+        let Ok(fds) = fs::read_dir(process.path().join("fd")) else {
+            continue;
+        };
+        for fd in fds.flatten() {
+            if let Ok(target) = fs::read_link(fd.path())
+                && target.starts_with(dir)
+            {
+                held.push(target);
+            }
+        }
+    }
+    Ok(held)
+}
+
+#[cfg(not(target_os = "linux"))]
+// La signature de la lecture de `/proc`, pour un seul appel des deux côtés.
+#[allow(clippy::unnecessary_wraps)]
+fn held(_dir: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+    Ok(Vec::new())
 }
 
 /// La façon de lire de `shuttle`, en boucle sur `span`, en secondes.
@@ -106,6 +151,50 @@ fn backward_frames_come_down_one_by_one_across_a_joint() -> TestResult {
     drop(feed);
     let expected: Vec<(i64, i64)> = (0..60).map(|step| (step, 149 - step)).collect();
     assert_eq!(walked, expected);
+    fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+/// Une lecture en arrière arrêtée ne laisse aucun morceau ouvert : la
+/// fin attend le fil de l'image, qui tue et attend ses décodeurs
+/// (SV-520). Sous Windows, le `remove_dir_all` qui suivait tombait sur
+/// l'erreur 32, un décodeur lisant encore son morceau.
+///
+/// Un décodeur tient un morceau avant l'arrêt — le lot suivant, lancé à
+/// la première image —, sans quoi l'épreuve ne prouverait rien. Avant la
+/// correction, elle ne tombait pas sous Linux, où le fil se défait vite :
+/// la course n'y était pas assez large pour se voir.
+///
+/// La mutation qu'elle tue : une fin qui n'attend pas le fil
+/// (`player/running.rs`).
+#[test]
+fn a_stopped_backward_reading_leaves_no_piece_open() -> TestResult {
+    let dir = dir("arret")?;
+    let Some((reel, scene)) = montage(&dir, |_| true)? else {
+        return Ok(());
+    };
+    let feed = player(&dir.join("entendu.pcm")).play(
+        &reel,
+        Timecode::new(6, 1)?,
+        course(Shuttle::toward(true), None)?,
+    )?;
+    feed.tape.mix(&scene);
+    assert_eq!(walked(&feed, 1)?.len(), 1, "aucune image");
+    let mut waited = 0;
+    while held(&dir)?.is_empty() && waited < 500 {
+        std::thread::sleep(Duration::from_millis(10));
+        waited += 1;
+    }
+    assert!(
+        !held(&dir)?.is_empty() || cfg!(not(target_os = "linux")),
+        "aucun décodeur ouvert"
+    );
+    drop(feed);
+    assert_eq!(
+        held(&dir)?,
+        Vec::<PathBuf>::new(),
+        "morceaux encore ouverts"
+    );
     fs::remove_dir_all(&dir)?;
     Ok(())
 }

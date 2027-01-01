@@ -32,7 +32,7 @@ macro_rules! file {
 }
 
 /// Les exemples, par nom.
-pub const EXAMPLES: [Example; 6] = [
+pub const EXAMPLES: [Example; 7] = [
     Example {
         name: "carnet",
         files: &[
@@ -82,6 +82,24 @@ pub const EXAMPLES: [Example; 6] = [
         files: &[
             file!("retro", "extension.toml"),
             file!("retro", "README.md"),
+        ],
+    },
+    Example {
+        name: "scene-three",
+        files: &[
+            file!("scene-three", "extension.toml"),
+            file!("scene-three", "main.py"),
+            file!("scene-three", "browser.py"),
+            file!("scene-three", "devtools.py"),
+            file!("scene-three", "served.py"),
+            file!("scene-three", "capture.py"),
+            file!("scene-three", "demo.html"),
+            file!("scene-three", "demo.js"),
+            file!("scene-three", "lettering.js"),
+            file!("scene-three", "three.core.min.js"),
+            file!("scene-three", "three.module.min.js"),
+            file!("scene-three", "three-LICENSE.txt"),
+            file!("scene-three", "README.md"),
         ],
     },
 ];

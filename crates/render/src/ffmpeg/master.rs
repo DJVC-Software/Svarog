@@ -17,7 +17,8 @@
 //! suffit pas toujours : l'épreuve trop faible de `tests/master.rs`, dont
 //! les salves restent au plafond quel que soit le gain, finissait à −15,1
 //! LUFS pour une cible de −14. Les essais se répètent donc jusqu'à tenir
-//! la cible à 0,2 dB près, quatre au plus.
+//! la cible à 0,2 dB près et le plafond, huit au plus, et l'étage rendu
+//! est toujours un étage essayé (`settling.rs`, SV-519).
 //!
 //! Les passes ne lisent que du son, et tournent dans `start`, sur le fil
 //! de la file : l'annulation s'entend entre deux passes.
@@ -42,6 +43,10 @@ use super::blocking::block_on;
 use super::command::inputs;
 use super::file_error;
 
+use self::settling::Settling;
+
+mod settling;
+
 /// Ce qu'une passe peut durer : celle d'un long épisode, avec de la marge.
 const PATIENCE: Duration = Duration::from_hours(2);
 /// La sonie d'un silence, plancher d'`ebur128`, en dixièmes : rien à
@@ -49,15 +54,10 @@ const PATIENCE: Duration = Duration::from_hours(2);
 const SILENCE: i32 = -700;
 /// Le plus grand gain que le master pose, en centièmes de dB.
 const MOST: i32 = 4_000;
-/// Le plus d'essais : un limiteur qui écrase des salves rend moins de
-/// sonie qu'on ne lui donne de gain, et l'écart se referme en deux ou
-/// trois.
-const TRIALS: usize = 4;
-/// L'écart à la cible qu'un essai laisse, en centièmes de dB.
-const CLOSE: i32 = 20;
-/// Ce que le plafond descend de plus que l'excès mesuré à l'essai, en
-/// centièmes : l'encodeur ne rejoue pas l'essai à l'échantillon près.
-const MARGIN: i32 = 10;
+/// Le plus d'essais. Sur le mix de `montage whole`, ffmpeg 8.0.1 tient au
+/// sixième et 9.0.3 au quatrième (`settling.rs`) : l'AAC ne dépasse pas le
+/// plafond du même excès d'un essai à l'autre.
+const TRIALS: usize = 8;
 
 /// Ce que les passes lisent : la tâche, le poste, et le dossier du rendu.
 pub(super) struct Bench<'a> {
@@ -88,36 +88,39 @@ impl Bench<'_> {
             gain: master.lufs().map_or(0, |lufs| gain(lufs, measured)),
             ceiling: master.true_peak().map(|peak| peak * 10),
         };
-        if stage.ceiling.is_some() {
-            self.tune(&mix, &mut stage, cancel)?;
+        if let Some(ceiling) = stage.ceiling {
+            stage = self.tune(&mix, Settling::new(stage, ceiling), cancel)?;
         }
         tracing::info!(?stage, measured, "master réglé");
         Ok(Some(stage))
     }
 
-    /// `stage` réglé par des essais sur `mix`, jusqu'à ce que la sonie
-    /// tienne la cible et la crête le plafond, au plus [`TRIALS`] fois.
-    fn tune(&self, mix: &Path, stage: &mut Stage, cancel: &dyn Cancel) -> Result<(), Error> {
+    /// L'étage réglé par des essais sur `mix`, jusqu'à ce que la sonie
+    /// tienne la cible et la crête le plafond, au plus [`TRIALS`] fois ;
+    /// à défaut, le meilleur des étages essayés.
+    fn tune(
+        &self,
+        mix: &Path,
+        mut settling: Settling,
+        cancel: &dyn Cancel,
+    ) -> Result<Stage, Error> {
         let master = self.job.timeline.master();
-        let ceiling = master.true_peak().map_or(0, |peak| peak * 10);
         for _ in 0..TRIALS {
             if cancel.is_cancelled() {
                 return Err(Error::Cancelled);
             }
-            let tried = self.measure(&self.trial(mix, *stage)?)?;
+            let tried = self.measure(&self.trial(mix, settling.next)?)?;
             let short = master.lufs().map_or(0, |lufs| gain(lufs, tried.integrated));
-            let over = tried
-                .true_peak()
-                .map_or(0, |peak| (peak * 10 - ceiling).max(0));
-            if short.abs() <= CLOSE && over == 0 {
-                return Ok(());
-            }
-            stage.gain = (stage.gain + short).clamp(-MOST, MOST);
-            if over > 0 {
-                stage.ceiling = stage.ceiling.map(|limit| limit - over - MARGIN);
+            if let Some(stage) = settling.tried(short, tried.true_peak()) {
+                return Ok(stage);
             }
         }
-        Ok(())
+        let stage = settling.settled();
+        tracing::warn!(
+            ?stage,
+            "master : cible ou plafond manqué après {TRIALS} essais"
+        );
+        Ok(stage)
     }
 
     /// Le mix de la timeline entière, rendu seul en flottant.

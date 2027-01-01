@@ -17,7 +17,9 @@ use svarog_media::generated::{GeneratorSpec, WrittenGenerator};
 use super::*;
 use crate::recipes::{Generators, Job, Offer, Progress, Running};
 
+mod posing;
 mod refusing;
+mod tuning;
 
 /// Ce que le générateur simulé fait d'une demande.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -35,6 +37,8 @@ struct Fake {
     runs: AtomicUsize,
     dropped: Arc<AtomicBool>,
     offered: Mutex<Result<(), String>>,
+    /// La valeur `data` de chaque génération lancée, telle qu'il l'a reçue.
+    data: Mutex<Vec<Value>>,
 }
 
 /// Lâché, il dit que la génération a été arrêtée.
@@ -52,7 +56,8 @@ fn spec() -> Result<GeneratorSpec, Box<dyn StdError>> {
         "duration": "2", "frame_rate": "25", "width": 64, "height": 36,
         "param": [
             {"name": "title", "kind": "text", "default": "Prix", "max_length": 20},
-            {"name": "points", "kind": "number", "min": 2, "max": 50, "default": 12}
+            {"name": "points", "kind": "number", "min": 2, "max": 50, "default": 12},
+            {"name": "data", "kind": "file", "extensions": ["csv"]}
         ]
     }))?;
     Ok(written.judged()?)
@@ -72,6 +77,11 @@ impl Generators for Fake {
 
     fn run(&self, job: Job, progress: Progress) -> Running {
         self.runs.fetch_add(1, Ordering::SeqCst);
+        let data = job.recipe.values.get("data").cloned().unwrap_or_default();
+        self.data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(data);
         let behaviour = self.behaviour;
         let tripwire = Tripwire(Arc::clone(&self.dropped));
         Box::pin(async move {
@@ -116,6 +126,7 @@ fn fake(behaviour: Behaviour) -> Arc<Fake> {
         runs: AtomicUsize::new(0),
         dropped: Arc::default(),
         offered: Mutex::new(Ok(())),
+        data: Mutex::default(),
     })
 }
 

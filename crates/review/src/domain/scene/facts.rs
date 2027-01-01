@@ -39,6 +39,8 @@ pub struct Medium {
     pub name: Option<String>,
     /// Sa durée.
     pub duration: Timecode,
+    /// Sa recette et son état, s'il est généré (SV-513).
+    pub generated: Option<super::Generation>,
 }
 
 /// Ce que l'historique du projet peut défaire et refaire : le nom de
