@@ -7,7 +7,7 @@
 # la dit, et sans elle une génération échoue en le disant.
 name = "titres"
 title = "Titres animés"
-version = "0.1.0"
+version = "0.1.1"
 description = "Un bandeau bas, un titre d'ouverture, un compteur qui monte, un appel à s'abonner ; sur fond transparent. Demande Python 3 et pycairo."
 command = ["python3", "main.py"]
 provides = ["generator"]

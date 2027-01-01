@@ -9,6 +9,10 @@
 category = "diffusion"
 svarog = "0.0.0"
 
+[etalonnage]
+category = "image"
+svarog = "0.0.0"
+
 [graphes]
 category = "generation"
 svarog = "0.0.0"
@@ -33,6 +37,14 @@ svarog = "0.0.0"
 category = "generation"
 svarog = "0.0.0"
 
+[multicam]
+category = "montage"
+svarog = "0.0.0"
+
 [titres]
 category = "titres"
+svarog = "0.0.0"
+
+[voix-nette]
+category = "son"
 svarog = "0.0.0"

@@ -15,6 +15,7 @@ pub(super) const fn code(nest: NestError) -> &'static str {
         NestError::SplitsLink { .. } => "nest_splits_link",
         NestError::Stale => "nest_stale",
         NestError::Retimed { .. } => "nest_retimed",
+        NestError::NotABlock { .. } => "not_a_block",
     }
 }
 
@@ -24,5 +25,6 @@ pub(super) fn details(nest: NestError) -> Option<Value> {
         NestError::WrongKind { track } => Some(one("track", track)),
         NestError::Transition { clip } | NestError::Retimed { clip } => Some(one("clip", clip)),
         NestError::SplitsLink { clip, group } => Some(pair(("clip", clip), ("group", group))),
+        NestError::NotABlock { media } => Some(one("media", media)),
     }
 }

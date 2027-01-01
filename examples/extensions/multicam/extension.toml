@@ -1,0 +1,15 @@
+# Le paquet Multicaméra (SV-536) : plusieurs prises d'une même scène,
+# alignées par le son, puis un onglet où l'on coupe d'un angle à l'autre
+# en les regardant côte à côte (bloc `frames`, ADR 0024).
+name = "multicam"
+title = "Multicaméra"
+version = "0.1.0"
+description = "Synchronise plusieurs prises par le son et coupe entre les angles, touches 1 à 9."
+command = ["python3", "main.py"]
+provides = ["tools", "panel"]
+
+[panel]
+title = "Multicam"
+glyph = "M"
+color = "#e0a040"
+place = "tab"

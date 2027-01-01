@@ -14,19 +14,22 @@
 
 use rmcp::schemars;
 use serde::Deserialize;
-use svarog_timeline::{MixThresholds, Timeline};
+use svarog_timeline::MixThresholds;
 
 use crate::error::ToolError;
 use crate::tools::tracks::{TRACK, TrackRef};
 
 use super::checks::{Aim, AvoidParams, Guard, NetworkParams, SlotParams, ThresholdsParams};
 use super::entries::Filter;
+use crate::tools::ids;
 
 mod page;
+mod query;
 mod range;
 mod refusal;
 
 use self::page::{LEAST, MOST, limit};
+pub(super) use self::query::Query;
 pub(in crate::tools) use self::range::RangeParams;
 use self::refusal::{exclusive, only};
 
@@ -43,6 +46,11 @@ pub(super) struct InspectParams {
     /// `track_id`.
     #[serde(default)]
     track: Option<String>,
+    /// Le bloc imbriqué dont le contenu se lit à la place de la timeline
+    /// du projet (SV-526), forme décimale de son `media_id` : ses pistes et
+    /// ses clips, depuis zéro, que `timeline_edit batch {block}` écrit.
+    #[serde(default)]
+    block: Option<String>,
     /// Intervalle à lire ; toute la timeline par défaut.
     #[serde(default)]
     range: Option<RangeParams>,
@@ -156,18 +164,6 @@ pub(super) enum Mode {
     Checks(Option<ThresholdsParams>, Option<Aim>, Guard),
 }
 
-/// Ce qu'un appel demande, une fois jugé.
-pub(super) struct Query {
-    /// La piste et l'intervalle à lire.
-    pub(super) filter: Filter,
-    /// La page demandée, absente pour la première.
-    pub(super) cursor: Option<String>,
-    /// Le nombre d'éléments de la page.
-    pub(super) limit: usize,
-    /// La piste nommée par son nom, que l'état seul résout.
-    pub(super) named: Option<String>,
-}
-
 impl InspectParams {
     /// Ce que l'appel lit (SV-448, SV-450).
     ///
@@ -220,6 +216,7 @@ impl InspectParams {
         let paged = [
             ("track_id", self.track_id.is_some()),
             ("track", self.track.is_some()),
+            ("block", self.block.is_some()),
             ("range", self.range.is_some()),
             ("cursor", self.cursor.is_some()),
             ("limit", self.limit.is_some()),
@@ -270,25 +267,16 @@ impl InspectParams {
             },
         };
         let range = self.range.map(RangeParams::range).transpose()?;
+        let block = self
+            .block
+            .as_deref()
+            .map(|written| ids::read(written, "block"));
         Ok(Query {
             filter: Filter { track, range },
             cursor: self.cursor,
             limit: limit(self.limit)?,
             named,
+            block: block.transpose()?,
         })
-    }
-}
-
-impl Query {
-    /// La piste nommée par son nom, trouvée sur `timeline` (SV-430).
-    ///
-    /// # Errors
-    ///
-    /// `unknown_track_name` et `ambiguous_track_name` du domaine.
-    pub(super) fn resolve(&mut self, timeline: &Timeline) -> Result<(), ToolError> {
-        if let Some(name) = &self.named {
-            self.filter.track = Some(timeline.track_named(name)?);
-        }
-        Ok(())
     }
 }

@@ -20,6 +20,8 @@ use serde_json::{Map, Value, json};
 
 use crate::error::adapter::{BATCH_FAILED, BATCH_TOO_LARGE, INVALID_PARAMS, NESTED_BATCH};
 use crate::error::{ToolError, tool_error};
+use crate::tools::ids;
+use svarog_timeline::MediaId;
 
 use super::{EditParams, Op};
 
@@ -43,6 +45,15 @@ pub(in crate::tools::timeline::edit) struct BatchParams {
     /// un plan posé puis coupé (split à une liste) rend ses morceaux.
     #[schemars(length(max = MAX_OPS))]
     ops: Vec<Map<String, Value>>,
+    /// Le bloc imbriqué dont le lot écrit le contenu, forme décimale de
+    /// son `media_id` (`media_list`, `nested`) : les opérations nomment ses
+    /// pistes et ses clips, tels que `timeline_inspect {block}` les rend,
+    /// et le lot est un pas de l'historique du projet. Le bloc se
+    /// pré-rend de nouveau, et sert son ancien fichier jusqu'au neuf.
+    /// Refusé par `not_a_block` sur un média qui n'est pas un bloc. Sans
+    /// lui, le lot écrit la timeline du projet.
+    #[serde(default)]
+    block: Option<String>,
 }
 
 /// Une opération d'un lot, et le nom que l'appel lui donne.
@@ -87,6 +98,19 @@ impl BatchParams {
 }
 
 impl BatchParams {
+    /// Le bloc dont le lot écrit le contenu (SV-526) ; `None` pour la
+    /// timeline du projet.
+    ///
+    /// # Errors
+    ///
+    /// `invalid_id` sur un identifiant mal écrit.
+    pub(in crate::tools::timeline::edit) fn block(&self) -> Result<Option<MediaId>, ToolError> {
+        self.block
+            .as_deref()
+            .map(|written| ids::read(written, "block"))
+            .transpose()
+    }
+
     /// Les opérations telles qu'écrites, que l'import des chemins lit.
     pub(in crate::tools::timeline::edit) fn ops(&self) -> &[Map<String, Value>] {
         &self.ops

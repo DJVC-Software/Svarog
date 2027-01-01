@@ -129,8 +129,8 @@ pub use domain::{
     srt_to_ass, srt_to_ass_measured,
 };
 pub use effect_book::{
-    Choice, DefinitionError, EffectBook, EffectDef, EffectKind, EffectRefusal, Param, ParamError,
-    Shape, TemplateError, ValueError,
+    Choice, DefinitionError, EffectBook, EffectDef, EffectKind, EffectRefusal, FileChoice,
+    FileError, Param, ParamError, Shape, TemplateError, ValueError,
 };
 pub use ffmpeg::{FfmpegFrameEncoder, FfmpegRenderer};
 pub use fonts::FontIndex;

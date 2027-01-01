@@ -12,7 +12,9 @@
 //! ce qui est lancé.
 
 use serde::Deserialize;
-use svarog_render::EffectDef;
+use std::path::Path;
+
+use svarog_render::{EffectDef, FileError};
 
 use svarog_media::generated::{GeneratorSpec, WrittenGenerator};
 
@@ -122,6 +124,15 @@ pub enum ManifestError {
     /// `[[effects]]` vide, trop long, ou deux effets du même identifiant.
     #[error("effets : de 1 à 32, aux identifiants distincts")]
     Effects,
+    /// Un fichier du paquet qu'un effet nomme, absent ou hors du dossier
+    /// de l'extension (SV-541).
+    #[error("effet « {effect} » : {source}")]
+    File {
+        /// L'effet.
+        effect: String,
+        /// Le refus du fichier.
+        source: FileError,
+    },
     /// Un générateur de médias mal décrit, ou `generator` mêlé à ce
     /// qu'une extension ne fournit qu'en restant lancée (SV-512).
     #[error("{0}")]
@@ -174,6 +185,28 @@ impl Manifest {
             generators,
             effects,
         })
+    }
+}
+
+impl Manifest {
+    /// Le manifeste dont les fichiers du paquet que nomment ses effets
+    /// sont résolus sous `dir`, le dossier de l'extension.
+    ///
+    /// # Errors
+    ///
+    /// [`ManifestError::File`] pour le premier fichier refusé.
+    pub(crate) fn rooted(mut self, dir: &Path) -> Result<Self, ManifestError> {
+        self.effects = self
+            .effects
+            .into_iter()
+            .map(|effect| {
+                let id = effect.id.to_string();
+                effect
+                    .rooted(dir)
+                    .map_err(|source| ManifestError::File { effect: id, source })
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(self)
     }
 }
 

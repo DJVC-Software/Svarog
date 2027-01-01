@@ -83,6 +83,7 @@ fn drawn(scene: Scene, sight: Sight) -> Harness<'static, Drawn> {
                     listening: None,
                     fill: false,
                     curves: &[],
+                    inside: &crate::window::inside::Inside::default(),
                 };
                 if let Some(Ask::Write(edit)) = show(ui, view) {
                     drawn.edits.push(edit);

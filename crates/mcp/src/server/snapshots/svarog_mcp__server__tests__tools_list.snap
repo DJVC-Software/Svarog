@@ -669,7 +669,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
     "name": "media_import"
   },
   {
-    "description": "Décrit un média du projet ouvert — conteneur, durée, flux — et joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La vignette est refaite si le cache l'a évincée. Un média généré porte aussi generated : sa recette et son état, ready, generating (progress), failed (reason), never_generated ou stale (fichier d'une autre recette), et regenerable (unavailable dit pourquoi sinon). Refusé si aucun projet n'est ouvert.",
+    "description": "Décrit un média du projet ouvert — conteneur, durée, flux, path le chemin absolu de son fichier — et joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La vignette est refaite si le cache l'a évincée. Un média généré porte aussi generated : sa recette et son état, ready, generating (progress), failed (reason), never_generated ou stale (fichier d'une autre recette), et regenerable (unavailable dit pourquoi sinon). Refusé si aucun projet n'est ouvert.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -738,6 +738,11 @@ expression: "serde_json::to_string_pretty(&tools)?"
             "integer",
             "null"
           ]
+        },
+        "nested_content": {
+          "default": false,
+          "description": "Vrai : la ligne d'un bloc imbriqué porte aussi son contenu,\nnested.content, ses pistes et ses clips tels que le fichier de\nprojet les écrit (SV-526). Faux par défaut.",
+          "type": "boolean"
         }
       },
       "type": "object"
@@ -5504,6 +5509,14 @@ expression: "serde_json::to_string_pretty(&tools)?"
           "additionalProperties": false,
           "description": "Joue `ops` dans l'ordre, tout ou rien, en un seul pas d'historique\n(`batch` dans `undone`).",
           "properties": {
+            "block": {
+              "default": null,
+              "description": "Le bloc imbriqué dont le lot écrit le contenu, forme décimale de\nson `media_id` (`media_list`, `nested`) : les opérations nomment ses\npistes et ses clips, tels que `timeline_inspect {block}` les rend,\net le lot est un pas de l'historique du projet. Le bloc se\npré-rend de nouveau, et sert son ancien fichier jusqu'au neuf.\nRefusé par `not_a_block` sur un média qui n'est pas un bloc. Sans\nlui, le lot écrit la timeline du projet.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "op": {
               "const": "batch",
               "type": "string"
@@ -5784,6 +5797,14 @@ expression: "serde_json::to_string_pretty(&tools)?"
           },
           "type": [
             "array",
+            "null"
+          ]
+        },
+        "block": {
+          "default": null,
+          "description": "Le bloc imbriqué dont le contenu se lit à la place de la timeline\ndu projet (SV-526), forme décimale de son `media_id` : ses pistes et\nses clips, depuis zéro, que `timeline_edit batch {block}` écrit.",
+          "type": [
+            "string",
             "null"
           ]
         },

@@ -52,6 +52,8 @@ Le squelette porte :
 | son épreuve | `test_main.py` | `server.test.mjs` | dans `src/main.rs` |
 | ce qu'il faut, et comment le brancher | `README.md` | `README.md` | `README.md` |
 
+**Tout passe en UTF-8.** Les lignes JSON lues sur l'entrée et écrites sur la sortie sont en UTF-8. Svarog lance chaque extension avec `PYTHONUTF8=1` et `PYTHONIOENCODING=utf-8`, pour qu'une extension en Python tienne ses tubes en UTF-8 même sous Windows ; une extension dans un autre langage lit et écrit en UTF-8 elle-même (SV-539).
+
 ## 2. L'essayer hors de Svarog
 
 | Langage | Ce qu'il faut | L'épreuve |
@@ -201,7 +203,8 @@ Une extension ne touche jamais le fichier du projet : elle se connecte au
 serveur de Svarog nommé par `svarog.server`, en MCP sur HTTP, avec l'en-tête
 `Authorization: Bearer <svarog.token>`, et appelle ses outils publics comme
 un agent : `timeline_inspect`, `timeline_edit`, `media_import`… (voir
-`docs/mcp/`). Ce qu'elle écrit entre dans l'historique du projet : la fenêtre
+`docs/mcp/`). `media_info` rend `path`, le chemin absolu du fichier d'un
+média, pour une extension qui doit le lire elle-même (SV-536). Ce qu'elle écrit entre dans l'historique du projet : la fenêtre
 le voit arriver, et Ctrl+Z le défait. Le jeton est neuf à chaque ouverture et
 n'est donné qu'à l'appel : ne l'écrivez nulle part.
 

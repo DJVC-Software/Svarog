@@ -68,9 +68,9 @@ pub use domain::{
 #[cfg(any(test, feature = "fixtures"))]
 pub use extension::Served as ServedPackages;
 pub use extension::{
-    Action, Bench, CAPABILITIES, Catalog, Chart, Drawn, Found, Here, MANIFEST, Manifest,
-    ManifestError, Outcome, Outlets, Place, RENDER, Request, Session, Shape, Socket, Standing,
-    Status, TRUST, Tone, ToolSpec, Trust, scan,
+    Action, Bench, CAPABILITIES, Catalog, Chart, Drawn, Found, Frame as PanelFrame, Here, MANIFEST,
+    Manifest, ManifestError, Outcome, Outlets, Place, RENDER, Request, Session, Shape, Socket,
+    Standing, Status, TRUST, Tone, ToolSpec, Trust, scan,
 };
 pub use extension::{Block as PanelBlock, Pane as ExtensionPane};
 pub use extension::{

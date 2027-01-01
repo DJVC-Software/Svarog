@@ -197,9 +197,12 @@ fn moved(failure: &Failure) -> bool {
 /// Une lecture de toutes les pages, depuis la première.
 async fn attempt(peer: &Peer<RoleClient>) -> Result<Pages, Failure> {
     let whole = JsonObject::new();
+    // Le contenu des blocs, que la fenêtre ouvre sans rien redemander
+    // (SV-526).
+    let contents = JsonObject::from_iter([("nested_content".to_owned(), Value::Bool(true))]);
     Ok(Pages {
         timeline: paginate(peer, "timeline_inspect", &whole).await?,
-        media: paginate(peer, "media_list", &whole).await?,
+        media: paginate(peer, "media_list", &contents).await?,
     })
 }
 

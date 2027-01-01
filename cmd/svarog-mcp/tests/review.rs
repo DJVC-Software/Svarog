@@ -120,6 +120,8 @@ mod capture_follow;
 mod capture_fusion;
 #[path = "review/capture_generate.rs"]
 mod capture_generate;
+#[path = "review/capture_grading.rs"]
+mod capture_grading;
 #[path = "review/capture_guide.rs"]
 mod capture_guide;
 #[path = "review/capture_hand.rs"]
@@ -138,6 +140,8 @@ mod capture_master;
 mod capture_mix;
 #[path = "review/capture_motion.rs"]
 mod capture_motion;
+#[path = "review/capture_multicam.rs"]
+mod capture_multicam;
 #[path = "review/capture_nest.rs"]
 mod capture_nest;
 #[path = "review/capture_networks.rs"]
@@ -184,6 +188,8 @@ mod capture_transform;
 mod capture_trials;
 #[path = "review/capture_unmixed.rs"]
 mod capture_unmixed;
+#[path = "review/capture_voice.rs"]
+mod capture_voice;
 #[path = "review/capture_welcome.rs"]
 mod capture_welcome;
 #[path = "review/capture_windows.rs"]
@@ -227,6 +233,8 @@ mod kit;
 mod loss;
 #[path = "review/montage.rs"]
 mod montage;
+#[path = "review/multicam.rs"]
+mod multicam;
 #[path = "review/opening.rs"]
 mod opening;
 #[path = "review/oracle.rs"]
@@ -297,6 +305,8 @@ mod shelf_folder;
 mod shown;
 #[path = "review/site.rs"]
 mod site;
+#[path = "review/takes.rs"]
+mod takes;
 #[path = "review/unsaved.rs"]
 mod unsaved;
 #[path = "review/view.rs"]

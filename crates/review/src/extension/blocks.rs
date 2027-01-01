@@ -1,15 +1,22 @@
 //! Les blocs dont une extension remplit son onglet ou sa carte (SV-498) :
 //! du texte, un tableau, un graphique, des boutons qui appellent ses
-//! outils. L'outil `panel_render` les rend ; ils sont lus ici, à la
-//! frontière, et seule la fenêtre les dessine, dans son style.
+//! outils, des vignettes de clips (SV-536). L'outil `panel_render` les
+//! rend ; ils sont lus ici, à la frontière, et seule la fenêtre les
+//! dessine, dans son style.
 //!
 //! **Rien d'autre n'entre** : un type de bloc inconnu, un champ en trop ou
 //! une borne passée refusent la réponse entière, et la fenêtre dit
-//! pourquoi à la place du panneau. Aucun code, aucune image, aucune
-//! adresse de l'extension n'arrive dans la fenêtre.
+//! pourquoi à la place du panneau. Aucun code, aucune image venue de
+//! l'extension, aucune adresse n'arrive dans la fenêtre : une vignette
+//! n'est que le nom d'un clip que la fenêtre connaît déjà (ADR 0024).
+
+mod frames;
 
 use serde::Deserialize;
 use serde_json::{Map, Value};
+
+pub use frames::Frame;
+use frames::WrittenFrame;
 
 /// L'outil qui rend les blocs, appelé à l'ouverture, après chaque bouton
 /// et sur Actualiser.
@@ -51,6 +58,9 @@ pub enum Block {
     Chart(Chart),
     /// Une rangée de boutons.
     Buttons(Vec<Action>),
+    /// Des vignettes de clips, chacune un bouton (SV-536) ; une seule
+    /// rangée par panneau, ses touches n'étant qu'à elle.
+    Frames(Vec<Frame>),
 }
 
 /// Le style d'un texte : ceux du guide de design, rien d'autre.
@@ -134,6 +144,9 @@ enum Written {
     Buttons {
         buttons: Vec<WrittenAction>,
     },
+    Frames {
+        frames: Vec<WrittenFrame>,
+    },
 }
 
 #[derive(Deserialize)]
@@ -164,6 +177,13 @@ pub fn read(value: Value) -> Result<Vec<Block>, String> {
         serde_json::from_value(value).map_err(|error| format!("blocs illisibles : {error}"))?;
     if panel.blocks.len() > BLOCKS_MAX {
         return Err(format!("plus de {BLOCKS_MAX} blocs"));
+    }
+    let rows = panel
+        .blocks
+        .iter()
+        .filter(|block| matches!(block, Written::Frames { .. }));
+    if rows.count() > 1 {
+        return Err("plus d'un bloc de vignettes".into());
     }
     panel
         .blocks
@@ -200,6 +220,7 @@ fn judge(written: Written) -> Result<Block, String> {
             })
         }
         Written::Buttons { buttons } => actions(buttons),
+        Written::Frames { frames } => frames::read(frames).map(Block::Frames),
     }
 }
 

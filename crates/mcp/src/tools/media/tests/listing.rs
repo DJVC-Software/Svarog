@@ -85,6 +85,7 @@ fn a_full_page_of_the_costliest_rows_fits_in_the_response_budget() -> TestResult
         limit: Some(MAX_LIMIT),
         library: None,
         generated: false,
+        nested_content: false,
     };
     let rendered = page(&entries, &params)?;
     let bytes = rendered.to_string().len();
@@ -114,6 +115,7 @@ fn each_page_resumes_after_the_previous_one_and_the_last_carries_no_cursor() -> 
             limit: Some(2),
             library: None,
             generated: false,
+            nested_content: false,
         };
         let rendered = page(&entries, &params)?;
         let listed = rendered["media"].as_array().cloned().unwrap_or_default();
@@ -165,6 +167,7 @@ fn a_page_whose_size_is_not_given_carries_fifty_media() -> TestResult {
         limit: None,
         library: None,
         generated: false,
+        nested_content: false,
     };
     let rendered = page(&entries, &params)?;
 
@@ -193,6 +196,7 @@ fn a_listed_medium_writes_its_duration_in_both_forms() -> TestResult {
         limit: Some(1),
         library: None,
         generated: false,
+        nested_content: false,
     };
     let rendered = page(&entries, &params)?;
     let listed = &rendered["media"][0];

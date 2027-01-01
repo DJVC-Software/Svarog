@@ -30,4 +30,25 @@ pub(in crate::domain::scene) struct MediaRow {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub(in crate::domain::scene) struct Nesting {
     pub(in crate::domain::scene) state: String,
+    /// La part rendue, de 0 à 1, pendant un pré-rendu.
+    #[serde(default, deserialize_with = "fraction")]
+    pub(in crate::domain::scene) progress: Option<u8>,
+    /// Le contenu, que la ressource du projet porte, et `media_list` sous
+    /// `nested_content` (SV-526).
+    #[serde(default)]
+    pub(in crate::domain::scene) content: Option<svarog_timeline::Nest>,
+}
+
+/// Une part de 0 à 1 lue en pour cent ; le serveur l'écrit en flottant,
+/// que la scène, comparée d'une relecture à l'autre, ne garde pas.
+fn fraction<'de, D: serde::Deserializer<'de>>(reader: D) -> Result<Option<u8>, D::Error> {
+    let read = Option::<f64>::deserialize(reader)?;
+    // Bornée à [0, 100] avant la conversion : aucune troncature ne perd
+    // plus que la décimale qu'on jette.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "borné à [0, 100]"
+    )]
+    Ok(read.map(|part| (part * 100.0).round().clamp(0.0, 100.0) as u8))
 }

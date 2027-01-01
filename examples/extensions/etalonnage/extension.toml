@@ -1,0 +1,243 @@
+# Étalonnage : roues de couleur, température, courbes, vibrance et looks
+# (SV-540). Aucune commande : des effets seuls, que Svarog rend par ffmpeg.
+#
+# Les expressions de lutrgb et lutyuv portent les formules : une roue
+# répartit sa teinte sur les trois canaux par cos(h), cos(h - 120°) et
+# cos(h - 240°). Les courbes passent par lutyuv sur la luminance, `curves`
+# n'étant pas admis (il lit et écrit des fichiers). colorbalance n'est
+# pas retenu pour les roues : sous ffmpeg 9, ses tons moyens ne touchent
+# que les gris sombres et laissent le gris moyen tel quel.
+name = "etalonnage"
+title = "Étalonnage"
+version = "0.1.0"
+description = "Roues lift, gamma, gain, température, courbes, vibrance, et trois looks prêts."
+provides = ["effect"]
+
+[[effects]]
+id = "wheels"
+title = "Roues de couleur"
+kind = "video"
+
+[[effects.params]]
+name = "lift_hue"
+title = "Ombres, teinte"
+type = "number"
+min = 0
+max = 359
+default = 200
+unit = "°"
+
+[[effects.params]]
+name = "lift"
+title = "Ombres, force"
+type = "number"
+min = 0
+max = 100
+default = 0
+scale = 100
+unit = "%"
+
+[[effects.params]]
+name = "gamma_hue"
+title = "Tons moyens, teinte"
+type = "number"
+min = 0
+max = 359
+default = 30
+unit = "°"
+
+[[effects.params]]
+name = "gamma"
+title = "Tons moyens, force"
+type = "number"
+min = 0
+max = 100
+default = 0
+scale = 100
+unit = "%"
+
+[[effects.params]]
+name = "gain_hue"
+title = "Hautes lumières, teinte"
+type = "number"
+min = 0
+max = 359
+default = 30
+unit = "°"
+
+[[effects.params]]
+name = "gain"
+title = "Hautes lumières, force"
+type = "number"
+min = 0
+max = 100
+default = 0
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "lutrgb"
+options = { r = "maxval*pow(max((1+{gain}*0.3*cos({gain_hue}*PI/180))*(val/maxval+{lift}*0.2*cos({lift_hue}*PI/180)*(1-val/maxval)),0),1/(1+{gamma}*0.4*cos({gamma_hue}*PI/180)))", g = "maxval*pow(max((1+{gain}*0.3*cos(({gain_hue}-120)*PI/180))*(val/maxval+{lift}*0.2*cos(({lift_hue}-120)*PI/180)*(1-val/maxval)),0),1/(1+{gamma}*0.4*cos(({gamma_hue}-120)*PI/180)))", b = "maxval*pow(max((1+{gain}*0.3*cos(({gain_hue}-240)*PI/180))*(val/maxval+{lift}*0.2*cos(({lift_hue}-240)*PI/180)*(1-val/maxval)),0),1/(1+{gamma}*0.4*cos(({gamma_hue}-240)*PI/180)))" }
+
+[[effects]]
+id = "temperature"
+title = "Température et teinte"
+kind = "video"
+
+[[effects.params]]
+name = "kelvin"
+title = "Température"
+type = "number"
+min = 2000
+max = 12000
+default = 6500
+unit = "K"
+
+[[effects.params]]
+name = "tint"
+title = "Teinte vert-magenta"
+type = "number"
+min = -100
+max = 100
+default = 0
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "colortemperature"
+options = { temperature = "{kelvin}" }
+
+[[effects.filters]]
+name = "colorchannelmixer"
+options = { rr = "1+0.1*{tint}", gg = "1-0.1*{tint}", bb = "1+0.1*{tint}" }
+
+[[effects]]
+id = "curves"
+title = "Courbes"
+kind = "video"
+
+[[effects.params]]
+name = "contrast"
+title = "Contraste en S"
+type = "number"
+min = -100
+max = 100
+default = 30
+scale = 100
+unit = "%"
+
+[[effects.params]]
+name = "black"
+title = "Noirs relevés"
+type = "number"
+min = 0
+max = 100
+default = 0
+scale = 100
+unit = "%"
+
+[[effects.params]]
+name = "white"
+title = "Blancs tassés"
+type = "number"
+min = 0
+max = 100
+default = 0
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "lutyuv"
+options = { y = "minval+(maxval-minval)*({black}*0.25+(1-{black}*0.25-{white}*0.25)*((val-minval)/(maxval-minval)-{contrast}*0.14*sin(2*PI*(val-minval)/(maxval-minval))))" }
+
+[[effects]]
+id = "vibrance"
+title = "Vibrance"
+kind = "video"
+
+[[effects.params]]
+name = "amount"
+title = "Force"
+type = "number"
+min = -100
+max = 100
+default = 40
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "vibrance"
+options = { intensity = "{amount}" }
+
+[[effects]]
+id = "teal-orange"
+title = "Look Teal & orange"
+kind = "video"
+
+[[effects.params]]
+name = "amount"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 70
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "lutrgb"
+options = { r = "val+maxval*{amount}*0.4*(2*val/maxval-1)*4*val/maxval*(1-val/maxval)", b = "val-maxval*{amount}*0.4*(2*val/maxval-1)*4*val/maxval*(1-val/maxval)" }
+
+[[effects.filters]]
+name = "vibrance"
+options = { intensity = "0.4*{amount}" }
+
+[[effects]]
+id = "warm-film"
+title = "Look Film chaud"
+kind = "video"
+
+[[effects.params]]
+name = "amount"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 70
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "colortemperature"
+options = { temperature = "6500-2500*{amount}" }
+
+[[effects.filters]]
+name = "lutyuv"
+options = { y = "minval+(maxval-minval)*(0.08*{amount}+(1-0.12*{amount})*((val-minval)/(maxval-minval)-0.06*{amount}*sin(2*PI*(val-minval)/(maxval-minval))))" }
+
+[[effects.filters]]
+name = "eq"
+options = { saturation = "1-0.15*{amount}" }
+
+[[effects]]
+id = "cold-night"
+title = "Look Nuit froide"
+kind = "video"
+
+[[effects.params]]
+name = "amount"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 70
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "colortemperature"
+options = { temperature = "6500+5500*{amount}" }
+
+[[effects.filters]]
+name = "eq"
+options = { brightness = "-0.12*{amount}", saturation = "1-0.5*{amount}" }

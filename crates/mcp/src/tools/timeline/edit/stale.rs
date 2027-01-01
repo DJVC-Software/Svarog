@@ -18,7 +18,7 @@
 //! que `slide` rogne ne sont comparés : `seen` ne les décrit pas.
 
 use serde_json::{Value, json};
-use svarog_timeline::{Clip, ClipId, LinkGroup, Timeline, TrackId};
+use svarog_timeline::{Clip, ClipId, LinkGroup, MediaId, Timeline, TrackId};
 
 use crate::error::adapter::STALE_CLIP;
 use crate::error::{ToolError, text, tool_error};
@@ -31,11 +31,23 @@ use crate::server::SvarogServer;
 use svarog_project::ProjectService;
 
 impl SvarogServer {
-    /// `edit` jugé contre la timeline de `service` : les effets
-    /// d'extension contre leur manifeste (`added.rs`), puis la garde de
-    /// `seen` (`stale.rs`).
-    pub(super) fn judged(&self, service: &ProjectService, edit: &Edit) -> Result<(), ToolFailure> {
-        let timeline = service.editor().map_err(ToolError::from)?.timeline();
+    /// `edit` jugé contre la timeline de `service`, ou contre le contenu
+    /// de `block` qu'il écrit (SV-526) : les effets d'extension contre
+    /// leur manifeste (`added.rs`), puis la garde de `seen` (`stale.rs`).
+    pub(super) fn judged(
+        &self,
+        service: &ProjectService,
+        edit: &Edit,
+        block: Option<MediaId>,
+    ) -> Result<(), ToolFailure> {
+        let inside;
+        let timeline = match block {
+            Some(block) => {
+                inside = service.block_timeline(block).map_err(ToolError::from)?;
+                &inside
+            }
+            None => service.editor().map_err(ToolError::from)?.timeline(),
+        };
         added::checked(edit, timeline, self.effects())?;
         match edit {
             Edit::One(op) => check(timeline, op)?,

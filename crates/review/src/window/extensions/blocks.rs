@@ -10,6 +10,7 @@
 use egui::{Grid, Label, RichText, ScrollArea, Ui};
 
 use super::chart;
+use super::frames::{self, Looking};
 use crate::extension::{Action, Block, Request, Tone, ToolSpec};
 use crate::window::style::{self, MUTED, TOLD};
 
@@ -24,7 +25,12 @@ pub(super) struct Ready<'a> {
 }
 
 /// Les blocs l'un sous l'autre ; l'appel qu'un bouton cliqué demande.
-pub(super) fn show(ui: &mut Ui, id: &str, blocks: &[Block], ready: &Ready<'_>) -> Option<Request> {
+pub(super) fn show(
+    ui: &mut Ui,
+    (id, looking): (&str, &Looking<'_>),
+    blocks: &[Block],
+    ready: &Ready<'_>,
+) -> Option<Request> {
     let mut asked = None;
     // L'action principale est la première marquée : les suivantes restent
     // neutres, pour qu'un panneau n'ait jamais deux boutons pleins.
@@ -39,6 +45,11 @@ pub(super) fn show(ui: &mut Ui, id: &str, blocks: &[Block], ready: &Ready<'_>) -
             Block::Chart(drawn) => chart::show(ui, (id, index), drawn),
             Block::Buttons(actions) => {
                 if let Some(request) = buttons(ui, actions, ready, &mut primary) {
+                    asked = Some(request);
+                }
+            }
+            Block::Frames(shown) => {
+                if let Some(request) = frames::show(ui, shown, ready, looking) {
                     asked = Some(request);
                 }
             }

@@ -4,7 +4,7 @@
 # Blender et ce que chaque réglage touche.
 name = "scene-blender"
 title = "Scène Blender"
-version = "0.1.0"
+version = "0.1.1"
 description = "Une scène 3D rendue par Blender : un fichier .blend, un script de scène, ou un titre 3D de démonstration."
 command = ["python3", "main.py"]
 provides = ["generator"]

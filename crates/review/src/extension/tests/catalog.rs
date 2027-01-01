@@ -124,3 +124,56 @@ fn an_invalid_extension_cannot_be_activated() {
 fn an_unreadable_trust_file_trusts_nothing() {
     assert_eq!(Trust::read(b"{pas du json"), Trust::default());
 }
+
+/// Un débruitage dont le modèle est `path`, en manifeste d'extension
+/// `voix`.
+fn denoiser(path: &str) -> String {
+    format!(
+        "name = \"voix\"\ntitle = \"Voix\"\nversion = \"1\"\nprovides = [\"effect\"]\n\
+         [[effects]]\nid = \"debruitage\"\ntitle = \"Débruitage\"\nkind = \"audio\"\n\
+         [[effects.params]]\nname = \"model\"\ntitle = \"Modèle\"\ntype = \"file\"\n\
+         default = \"parole\"\noptions = [{{ id = \"parole\", title = \"Parole\", path = \"{path}\" }}]\n\
+         [[effects.filters]]\nname = \"arnndn\"\noptions = {{ model = \"{{model}}\" }}\n"
+    )
+}
+
+/// LE CRITÈRE de SV-541 : un fichier du paquet se lit dans le dossier de
+/// l'extension, et nulle part ailleurs.
+#[test]
+fn a_package_file_is_read_in_its_folder_and_refused_outside_or_missing() -> TestResult {
+    let root = root("fichiers")?;
+    place(&root, "voix", &denoiser("modeles/sh.rnnn"))?;
+    let missing = scan(&root).remove(0).manifest;
+    fs::create_dir_all(root.join("voix").join("modeles"))?;
+    fs::write(root.join("voix").join("modeles").join("sh.rnnn"), "modele")?;
+    let read = scan(&root).remove(0).manifest;
+    place(&root, "voix", &denoiser("../dehors.rnnn"))?;
+    let climbing = scan(&root).remove(0).manifest;
+    fs::remove_dir_all(&root)?;
+    assert!(
+        matches!(&missing, Err(ManifestError::File { .. })),
+        "{missing:?}"
+    );
+    assert!(read.is_ok(), "{read:?}");
+    let said = climbing.map_or_else(|error| error.to_string(), |_| "accepté".into());
+    assert!(said.contains("relatif au paquet"), "{said}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn a_package_file_linked_out_of_its_folder_refuses_the_manifest() -> TestResult {
+    let root = root("fuite")?;
+    place(&root, "voix", &denoiser("modeles/sh.rnnn"))?;
+    fs::create_dir_all(root.join("voix").join("modeles"))?;
+    fs::write(root.join("secret.rnnn"), "secret")?;
+    std::os::unix::fs::symlink(
+        root.join("secret.rnnn"),
+        root.join("voix").join("modeles").join("sh.rnnn"),
+    )?;
+    let said = scan(&root).remove(0).manifest;
+    fs::remove_dir_all(&root)?;
+    let said = said.map_or_else(|error| error.to_string(), |_| "accepté".into());
+    assert!(said.contains("hors du dossier de l'extension"), "{said}");
+    Ok(())
+}

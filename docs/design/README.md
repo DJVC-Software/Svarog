@@ -56,9 +56,14 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   200 points, où « Bibliothèque » tient entier ; un titre d'extension plus
   large s'abrège avec « … ». Une extension peut y
   ajouter son onglet, ou une carte dans Extensions (SV-498) : la fenêtre
-  y dessine ses blocs (texte, tableau, graphique, boutons) avec les
-  tailles, les teintes et le graphique de ce guide, sa pastille (une
-  lettre sur sa teinte) devant son titre, Actualiser à droite.
+  y dessine ses blocs (texte, tableau, graphique, boutons, vignettes)
+  avec les tailles, les teintes et le graphique de ce guide, sa pastille
+  (une lettre sur sa teinte) devant son titre, Actualiser à droite. Les
+  vignettes (SV-536) sont des cases au rapport de l'image du projet, au
+  fond de la scène, coins de 4, 96 points de large au moins (deux côte à côte dans le panneau ouvert à 280), 8 points
+  entre elles ; trait `IDLE_EDGE`, `HOVER_EDGE` au survol, `ACCENT` de
+  2 points pour celle qui est marquée ; dessous, « touche · libellé »,
+  abrégé avec « … ».
 - **Le panneau de droite** est l'inspecteur de ce qui est choisi. Ses cartes
   vont dans cet ordre : Clip, Audio, « Généré par <extension> » pour un
   média généré (SV-513), Transformation, Couleur, puis les effets,
@@ -240,6 +245,9 @@ Raccourcis de montage :
   lecture ; Maj+E roule jusqu'à elle la coupe la plus proche ;
   Ctrl+Alt+Gauche et Ctrl+Alt+Droite glissent le contenu du clip d'une
   image ; Alt+, et Alt+. le font coulisser entre ses voisins.
+- **Panneaux d'extension** : 1 à 9 appellent la vignette de ce numéro
+  du panneau montré (SV-536), un angle du paquet Multicaméra par exemple ;
+  jamais sous un champ de texte.
 
 La liste qui fait foi est l'aide F1 (`window/help.rs`). Elle et ce tableau
 changent dans la même PR.
@@ -272,7 +280,16 @@ changent dans la même PR.
   `window/stacked.rs`) : un liseré violet et deux feuillets décalés au coin
   bas droit de son pavé, son nom « Bloc N » au coin haut gauche. Tant que
   son pré-rendu n'est pas prêt, le pavé est voilé et dit « pré-rendu… »,
-  « en attente » ou « en échec » au coin haut droit, dans la même teinte.
+  « en attente » ou « en échec » au coin haut droit, dans la même teinte ;
+  pendant qu'il tourne, il peint sa part rendue seule, « 42 % », pour ne pas
+  couvrir le nom sur un pavé court, et la dit « pré-rendu 42 % » à l'arbre
+  d'accessibilité (SV-526).
+- **Un double-clic sur un bloc l'ouvre dans la timeline** (SV-526,
+  `window/inside.rs`) : un fil d'Ariane « Projet › Bloc 1 » au-dessus des
+  pistes, « Projet » en bouton qui ramène, le nom du bloc en gras. Les
+  gestes de la timeline y écrivent le contenu du bloc, chacun un pas de
+  l'historique commun ; le bloc se pré-rend à nouveau, et le clip du projet
+  bascule quand le fichier est prêt.
 - Le réglage montre sa valeur pendant le glissé, et **un seul appel part au
   relâchement**. Échap annule le geste en cours.
 - Une valeur neutre (100 %, 0 dB, 0°) s'affiche en `MUTED`, une valeur

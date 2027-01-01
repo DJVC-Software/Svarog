@@ -114,6 +114,28 @@ fn until_imported(shown: &mut Shown) -> TestResult {
     shown.until_answered()
 }
 
+/// Attend que le bouton `label` garde la même place deux images de suite.
+///
+/// Le clic vise le rectangle que l'arbre d'accessibilité a reçu à l'image
+/// d'avant : si la carte se remet en page entre deux images, le clic tombe
+/// à côté du bouton et se perd (SV-543).
+fn steady(shown: &mut Shown, label: &str) -> TestResult {
+    let deadline = std::time::Instant::now() + PATIENCE;
+    let place = |shown: &Shown| shown.harness.get_by_label(label).rect();
+    let mut last = place(shown);
+    loop {
+        shown.harness.step();
+        let now = place(shown);
+        if now == last {
+            return Ok(());
+        }
+        if std::time::Instant::now() > deadline {
+            return Err(format!("« {label} » bouge encore").into());
+        }
+        last = now;
+    }
+}
+
 /// Vrai si un nœud porte `label` dans son nom.
 fn told(shown: &Shown, label: &str) -> bool {
     shown
@@ -189,6 +211,7 @@ fn a_generation_in_flight_says_what_remains_and_cancels() -> TestResult {
     assert!(told(&shown, "Génération · 40 %"), "la part faite tue");
     assert!(told(&shown, "Environ 6 s restantes"), "le reste tu");
     assert!(told(&shown, "graphes · en cours 40 %"), "la liste muette");
+    steady(&mut shown, "Annuler la génération")?;
     shown.harness.get_by_label("Annuler la génération").click();
     until_imported(&mut shown)?;
     let cancel = json!({ "recipe": { "media_id": "1", "cancel": true } });

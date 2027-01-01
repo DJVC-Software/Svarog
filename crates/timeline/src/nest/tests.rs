@@ -74,3 +74,34 @@ fn a_nest_mounts_alone_with_its_clips_and_tracks() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn an_opened_nest_draws_from_the_project_generator_and_gives_it_back() -> TestResult {
+    let mut ids = IdGen::new();
+    let nest = content(&mut ids)?;
+    let beyond: crate::ClipId = ids.fresh()?;
+    let mut opened = nest.opened(settings()?, &mut ids)?;
+    let drawn: crate::ClipId = opened.fresh()?;
+    assert!(
+        drawn > beyond,
+        "l'identifiant vient du générateur du projet"
+    );
+    std::mem::swap(opened.ids_mut(), &mut ids);
+    let after: crate::ClipId = ids.fresh()?;
+    assert!(after > drawn, "le générateur repris ne ressert rien");
+    Ok(())
+}
+
+#[test]
+fn the_content_of_an_opened_nest_is_read_back_from_its_timeline() -> TestResult {
+    let mut ids = IdGen::new();
+    let nest = content(&mut ids)?;
+    let mut opened = nest.opened(settings()?, &mut ids)?;
+    assert_eq!(Nest::of(&opened)?, nest);
+    let video = nest.tracks()[0].id();
+    opened.remove_track(video).ok_or("piste vidéo absente")?;
+    let sound = &Nest::of(&opened)?;
+    assert_eq!(sound.tracks().len(), 1);
+    assert_eq!(sound.duration(), seconds(3)?);
+    Ok(())
+}

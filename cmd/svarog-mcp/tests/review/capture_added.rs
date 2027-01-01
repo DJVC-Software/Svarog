@@ -134,7 +134,7 @@ pub(super) fn extended(
 }
 
 /// L'effet `label` choisi dans « Ajouter un effet », puis la réponse.
-fn add(shown: &mut Shown, label: &str) -> Result<(), Box<dyn StdError>> {
+pub(super) fn add(shown: &mut Shown, label: &str) -> Result<(), Box<dyn StdError>> {
     answered(shown)?;
     shown.harness.get_by_label("Ajouter un effet").click();
     shown.harness.run_steps(2);
@@ -175,7 +175,7 @@ pub(super) fn typed(shown: &mut Shown, label: &str, text: &str) -> Result<(), Bo
 
 /// L'inspecteur défilé jusqu'à la carte, qu'un écran de 720 points ne
 /// montre pas entière sous les autres.
-fn unrolled(shown: &mut Shown) {
+pub(super) fn unrolled(shown: &mut Shown) {
     if let Some(head) = shown.harness.query_by_label("Effets d'extension") {
         head.hover();
     }

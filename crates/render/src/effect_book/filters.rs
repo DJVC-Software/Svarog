@@ -10,8 +10,15 @@
 //! (`atempo`, `setpts`, `trim`). Une option dont le nom dit `file` est
 //! refusée même sur un filtre admis : la liste est une garde de plus.
 //!
+//! **Une exception, tenue court** (SV-541) : `arnndn` lit un modèle, son
+//! option `model`. Il n'est admis que si cette option est remplie par un
+//! paramètre `file`, un fichier du paquet que Svarog résout lui-même
+//! (`file.rs`) ; son alias `m`, qui la contournerait, et toute option
+//! autre que `mix` sont refusés (`definition.rs`).
+//!
 //! Vérifié sur ffmpeg 9.0.3 : chaque nom existe (`ffmpeg -filters`), et
-//! aucun n'a d'option qui nomme un fichier (`ffmpeg -h filter=<nom>`).
+//! aucun n'a d'option qui nomme un fichier (`ffmpeg -h filter=<nom>`),
+//! hors de l'exception ci-dessus.
 
 use super::EffectKind;
 
@@ -50,12 +57,16 @@ const AUDIO: &[&str] = &[
     "acrusher",
     "aecho",
     "alimiter",
+    "anlmdn",
     "aphaser",
+    "arnndn",
     "bandpass",
     "bandreject",
     "bass",
     "chorus",
     "crystalizer",
+    "deesser",
+    "dynaudnorm",
     "equalizer",
     "extrastereo",
     "flanger",
@@ -68,6 +79,11 @@ const AUDIO: &[&str] = &[
     "volume",
 ];
 
+/// Les filtres qui lisent un fichier : le nom de l'option qui le nomme,
+/// remplie par un paramètre `file` seulement, et les autres options
+/// admises. Toute autre option d'un tel filtre est refusée.
+const FILED: &[(&str, &str, &[&str])] = &[("arnndn", "model", &["mix"])];
+
 /// Le plus long nom d'option admis.
 const KEY_MAX: usize = 32;
 
@@ -77,6 +93,15 @@ pub(super) fn allowed(kind: EffectKind, name: &str) -> bool {
         EffectKind::Video => VIDEO.contains(&name),
         EffectKind::Audio => AUDIO.contains(&name),
     }
+}
+
+/// Si le filtre `name` lit un fichier : l'option qui le nomme, et les
+/// autres options admises.
+pub(super) fn filed(name: &str) -> Option<(&'static str, &'static [&'static str])> {
+    FILED
+        .iter()
+        .find(|(filter, ..)| *filter == name)
+        .map(|(_, option, others)| (*option, *others))
 }
 
 /// Vrai si `key` peut nommer une option : `[a-z0-9_]`, 32 caractères au
@@ -118,6 +143,7 @@ mod tests {
         assert!(!allowed(EffectKind::Audio, "noise"));
         assert!(allowed(EffectKind::Audio, "aecho"));
         assert!(!allowed(EffectKind::Video, "aecho"));
+        assert!(!allowed(EffectKind::Video, "arnndn"));
     }
 
     #[test]

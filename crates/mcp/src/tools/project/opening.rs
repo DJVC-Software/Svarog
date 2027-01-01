@@ -24,12 +24,13 @@
 //! ceux qu'aucune recette ne cite. L'historique part vide à l'ouverture
 //! (ADR 0005) : aucun retour ne réclamera ce qui est effacé.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use rmcp::model::CallToolResult;
-use svarog_project::{LoadReport, PathGuard, ProjectLock, load, tidy_generated};
+use svarog_project::{LoadReport, PathGuard, ProjectLock, load, tidy_generated, tidy_nested};
 
 use super::report::open_report;
 use crate::error::adapter::timed_out;
@@ -125,7 +126,8 @@ impl SvarogServer {
 }
 
 /// Le verrou de `path` posé dans `cell`, puis le fichier lu, et le cache
-/// de ses médias générés débarrassé de ce qu'aucune recette ne cite.
+/// de ses médias générés débarrassé de ce qu'aucune recette ne cite, celui
+/// de ses blocs de ce qu'aucun bloc ne sert (SV-526).
 ///
 /// # Errors
 ///
@@ -151,5 +153,22 @@ fn read(
     if !gone.is_empty() {
         tracing::info!(count = gone.len(), "dossiers générés sans recette effacés");
     }
+    let gone = tidy_nested(path, &kept_renders(&report));
+    if !gone.is_empty() {
+        tracing::info!(count = gone.len(), "pré-rendus de blocs sans bloc effacés");
+    }
     Ok(report)
+}
+
+/// Les clés des pré-rendus que les blocs du projet de `report` servent ou
+/// demandent (SV-526) : ce que le ménage du cache garde.
+fn kept_renders(report: &LoadReport) -> BTreeSet<String> {
+    let project = &report.project;
+    let settings = project.timeline.settings();
+    let index = &project.media;
+    index
+        .nested_media()
+        .flat_map(|(media, nested)| [index.nest_key(media, settings), nested.served.clone()])
+        .flatten()
+        .collect()
 }

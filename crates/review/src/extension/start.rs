@@ -85,6 +85,11 @@ impl Start for Process {
             .args(args)
             .current_dir(&self.dir)
             .env_remove(TOKEN_VARIABLE)
+            // Le protocole est en UTF-8 : sous Windows, Python lirait et
+            // écrirait sinon ses tubes dans la page de code de la console,
+            // et un accent rendrait la ligne illisible (SV-539).
+            .env("PYTHONUTF8", "1")
+            .env("PYTHONIOENCODING", "utf-8")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(journal(&self.journal)?)
@@ -141,5 +146,31 @@ mod tests {
             PathBuf::from("/ext/miniatures/./bin/outil")
         );
         assert_eq!(program_in(dir, "python3"), PathBuf::from("python3"));
+    }
+
+    /// Une extension en Python tient ses tubes en UTF-8, quelle que soit
+    /// la page de code du poste (SV-539). La mutation qu'il tue : les
+    /// variables `PYTHONUTF8` et `PYTHONIOENCODING` retirées.
+    #[tokio::test]
+    async fn a_python_extension_speaks_utf8_on_its_pipes() -> Result<(), Box<dyn std::error::Error>>
+    {
+        use tokio::io::AsyncBufReadExt;
+        let script = "import sys; print(sys.flags.utf8_mode, sys.stdout.encoding)";
+        let dir = std::env::temp_dir().join(format!("svarog-utf8-{}", std::process::id()));
+        std::fs::create_dir_all(&dir)?;
+        let mut process = super::Process {
+            command: vec!["python3".into(), "-c".into(), script.into()],
+            dir: dir.clone(),
+            journal: dir.join("journal.txt"),
+        };
+        let Ok(pipe) = super::Start::start(&mut process) else {
+            return Ok(());
+        };
+        let mut lines = tokio::io::BufReader::new(pipe.read).lines();
+        let said = lines.next_line().await?.unwrap_or_default();
+        drop(pipe.keep);
+        assert_eq!(said.to_lowercase(), "1 utf-8");
+        let _ = std::fs::remove_dir_all(dir);
+        Ok(())
     }
 }

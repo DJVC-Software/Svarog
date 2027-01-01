@@ -47,7 +47,7 @@ pub(crate) fn published(site: &Dir) -> Result<(Served, Installer), Box<dyn StdEr
 fn the_packed_archives_match_the_committed_index() -> TestResult {
     let site = Dir::new("emballer")?;
     let packed = packed(&site)?;
-    assert_eq!(packed.index.packages.len(), 8);
+    assert_eq!(packed.index.packages.len(), 11);
     for (package, archive) in packed.index.packages.iter().zip(&packed.archives) {
         let bytes = fs::read(archive)?;
         assert_eq!(package.size, bytes.len() as u64, "{}", package.name);
@@ -88,7 +88,7 @@ fn every_package_installs_from_the_local_catalogue() -> TestResult {
         );
     }
     let found = scan(&site.join("extensions"));
-    assert_eq!(found.len(), 8);
+    assert_eq!(found.len(), 11);
     assert!(found.iter().all(|found| found.manifest.is_ok()));
     assert!(
         served

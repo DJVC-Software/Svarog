@@ -68,6 +68,8 @@ mod tests {
             generated: Some(made),
             steadying: Vec::new(),
             nested: None,
+            progress: None,
+            content: None,
         })
     }
 

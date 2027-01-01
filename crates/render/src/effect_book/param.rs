@@ -12,14 +12,15 @@
 use serde::Deserialize;
 use svarog_timeline::{EffectToken, Rgb};
 
+use super::file::FileChoice;
+
+use super::listed::{WrittenOption, chosen, filed};
 use super::template::{TemplateError, fixed};
 
 /// Le plus long titre ou libellé admis.
-const TITLE_MAX: usize = 80;
+pub(super) const TITLE_MAX: usize = 80;
 /// La plus longue unité admise.
 const UNIT_MAX: usize = 12;
-/// Le plus de choix admis pour un paramètre.
-const CHOICES_MAX: usize = 12;
 /// Les échelles admises.
 const SCALES: [u32; 4] = [1, 10, 100, 1000];
 
@@ -72,11 +73,18 @@ pub enum Shape {
         /// Les choix, dans l'ordre de la liste.
         options: Vec<Choice>,
     },
+    /// Un fichier du paquet parmi `options` (SV-541), écrit par son chemin
+    /// résolu dans le dossier de l'extension.
+    File {
+        /// L'identifiant de départ.
+        default: EffectToken,
+        /// Les fichiers, dans l'ordre de la liste.
+        options: Vec<FileChoice>,
+    },
 }
 
 /// Un choix d'un paramètre.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Choice {
     /// Ce que le projet garde.
     pub id: EffectToken,
@@ -98,6 +106,12 @@ pub enum ParamError {
     /// Des choix absents, en double, trop nombreux, ou un défaut absent.
     #[error("paramètre « {0} » : de 1 à 12 choix distincts, le défaut parmi eux")]
     Choices(String),
+    /// Un choix sans `value`, un fichier sans `path`, ou un chemin qui
+    /// n'est pas relatif au paquet.
+    #[error(
+        "paramètre « {0} » : un choix écrit `value`, un fichier écrit `path`, relatif au paquet (segments a-z, 0-9, ., _ et -, sans point en tête)"
+    )]
+    Path(String),
     /// Ce qu'écrit un booléen ou un choix n'est pas un texte admis.
     #[error("paramètre « {name} » : {source}")]
     Written {
@@ -126,7 +140,7 @@ struct Written {
     scale: Option<u32>,
     on: Option<String>,
     off: Option<String>,
-    options: Option<Vec<Choice>>,
+    options: Option<Vec<WrittenOption>>,
 }
 
 /// La nature, par `type`.
@@ -137,6 +151,7 @@ enum Nature {
     Switch,
     Color,
     Choice,
+    File,
 }
 
 /// Un défaut, de l'une des formes qu'un manifeste écrit.
@@ -202,6 +217,11 @@ fn judged(mut written: Written, name: &str) -> Result<Shape, ParamError> {
                 EffectToken::new(&text).map_err(|_| ParamError::Choices(name.to_owned()))?;
             chosen(default, written.options.unwrap_or_default(), name)
         }
+        (Nature::File, Some(Given::Text(text))) => {
+            let default =
+                EffectToken::new(&text).map_err(|_| ParamError::Choices(name.to_owned()))?;
+            filed(default, written.options.unwrap_or_default(), name)
+        }
         _ => Err(bounds()),
     }
 }
@@ -215,7 +235,7 @@ fn foreign(written: &Written) -> bool {
         Nature::Number => switched || listed,
         Nature::Switch => numeric || listed,
         Nature::Color => numeric || switched || listed,
-        Nature::Choice => numeric || switched,
+        Nature::Choice | Nature::File => numeric || switched,
     }
 }
 
@@ -232,27 +252,9 @@ fn numbered(written: &Written, default: i32) -> Option<Shape> {
     })
 }
 
-/// Un choix jugé : de 1 à 12 options distinctes, `default` parmi elles.
-fn chosen(default: EffectToken, options: Vec<Choice>, name: &str) -> Result<Shape, ParamError> {
-    let mut ids: Vec<&EffectToken> = options.iter().map(|choice| &choice.id).collect();
-    ids.sort();
-    ids.dedup();
-    let distinct = ids.len() == options.len() && (1..=CHOICES_MAX).contains(&ids.len());
-    if !distinct || !ids.contains(&&default) {
-        return Err(ParamError::Choices(name.to_owned()));
-    }
-    for choice in &options {
-        written_text(&choice.value, name)?;
-        if choice.title.trim().is_empty() || choice.title.chars().count() > TITLE_MAX {
-            return Err(ParamError::Title(name.to_owned()));
-        }
-    }
-    Ok(Shape::Choice { default, options })
-}
-
 /// Ce qu'un booléen ou un choix écrit dans le filtre, jugé comme le texte
 /// fixe d'un gabarit.
-fn written_text(value: &str, name: &str) -> Result<(), ParamError> {
+pub(super) fn written_text(value: &str, name: &str) -> Result<(), ParamError> {
     let empty = value.is_empty() || value.chars().count() > TITLE_MAX;
     let checked = if empty {
         Err(TemplateError::Length)

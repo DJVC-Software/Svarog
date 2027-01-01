@@ -123,7 +123,10 @@ fn a_timeline_that_changes_between_two_pages_is_read_again_from_its_first() -> T
     assert_eq!(bench.ask(Call::Read)?, read_b()?);
     let pages = [inspect(None), inspect(SECOND), inspect(None)];
     assert_eq!(bench.arguments("timeline_inspect"), pages);
-    assert_eq!(bench.arguments("media_list"), [json!({ "limit": 100 })]);
+    assert_eq!(
+        bench.arguments("media_list"),
+        [json!({ "limit": 100, "nested_content": true })]
+    );
     Ok(())
 }
 
@@ -158,9 +161,9 @@ fn a_catalog_that_changes_between_two_pages_is_read_again_with_its_timeline() ->
     ];
     assert_eq!(bench.arguments("timeline_inspect"), pages);
     let catalog = [
-        json!({ "limit": 100 }),
-        json!({ "limit": 100, "cursor": "1" }),
-        json!({ "limit": 100 }),
+        json!({ "limit": 100, "nested_content": true }),
+        json!({ "limit": 100, "nested_content": true, "cursor": "1" }),
+        json!({ "limit": 100, "nested_content": true }),
     ];
     assert_eq!(bench.arguments("media_list"), catalog);
     Ok(())

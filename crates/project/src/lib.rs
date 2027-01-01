@@ -76,12 +76,14 @@ mod subtitles;
 
 pub use domain::{CURRENT_SCHEMA, Project, ProjectMeta, ProjectParts, ProjectSettings};
 pub use error::Error;
-pub use io::{Autosave, LoadReport, MissingMedia, ProjectLock, load, save, tidy_generated};
+pub use io::{
+    Autosave, LoadReport, MissingMedia, ProjectLock, load, save, tidy_generated, tidy_nested,
+};
 pub use otio::{Dropped, DroppedKind, ImportReport, OtioDeps, from_otio, to_otio};
 pub use port::{Anywhere, MediaResolver, PathGuard, Unresolved};
 #[cfg(feature = "schema")]
 pub use schema::schema_json;
-pub use service::{NewProject, OpenReport, ProjectDeps, ProjectService};
+pub use service::{NewProject, OpenReport, ProjectDeps, ProjectService, is_block_note};
 pub use subtitles::{SubtitleMode, SubtitleStyle, SubtitleTrack};
 // L'étiquette de langue est déjà exposée par les champs de
 // [`ProjectSettings`] et par les clés de `Project::subtitles` : ne pas

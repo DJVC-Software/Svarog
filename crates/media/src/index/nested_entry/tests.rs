@@ -11,7 +11,7 @@ use super::*;
 
 type TestResult = Result<(), Box<dyn StdError>>;
 
-fn settings(width: u32) -> Result<TimelineSettings, Box<dyn StdError>> {
+pub(in crate::index) fn settings(width: u32) -> Result<TimelineSettings, Box<dyn StdError>> {
     let base = NonZeroU32::new(48_000).ok_or("base nulle")?;
     Ok(TimelineSettings::new(
         base,
@@ -20,12 +20,16 @@ fn settings(width: u32) -> Result<TimelineSettings, Box<dyn StdError>> {
     )?)
 }
 
-/// Le contenu d'un bloc : deux secondes du média `media` de l'index.
-fn content(index: &MediaIndex, media: MediaId) -> Result<Nest, Box<dyn StdError>> {
+/// Le contenu d'un bloc : `seconds` secondes du média `media` de l'index.
+pub(in crate::index) fn content(
+    index: &MediaIndex,
+    media: MediaId,
+    seconds: i64,
+) -> Result<Nest, Box<dyn StdError>> {
     let mut timeline = Timeline::new(settings(1280)?);
     let track = timeline.add_track(TrackKind::Video, "V1")?;
     let reference = index.media_ref(media).ok_or("média inconnu")?;
-    let source = TimeRange::new(Timecode::ZERO, Timecode::new(2, 1)?)?;
+    let source = TimeRange::new(Timecode::ZERO, Timecode::new(seconds, 1)?)?;
     let clip = Clip::new(timeline.fresh()?, &reference, source, Timecode::ZERO)?;
     let id = clip.id;
     timeline.add_clip(track, clip)?;
@@ -35,7 +39,7 @@ fn content(index: &MediaIndex, media: MediaId) -> Result<Nest, Box<dyn StdError>
 #[test]
 fn a_posed_block_is_named_by_its_rank_and_promised_to_the_timeline() -> TestResult {
     let (mut index, media) = one_entry()?;
-    let nest = content(&index, media)?;
+    let nest = content(&index, media, 2)?;
     let mut ids = IdGen::new();
     let _: MediaId = ids.fresh()?;
     let block = index.pose_nest(&mut ids, nest, FrameRate::FPS_25)?;
@@ -57,7 +61,7 @@ fn a_posed_block_is_named_by_its_rank_and_promised_to_the_timeline() -> TestResu
 #[test]
 fn the_key_follows_the_settings_and_waits_for_every_cited_file() -> TestResult {
     let (mut index, media) = one_entry()?;
-    let nest = content(&index, media)?;
+    let nest = content(&index, media, 2)?;
     let mut ids = IdGen::new();
     let _: MediaId = ids.fresh()?;
     let block = index.pose_nest(&mut ids, nest, FrameRate::FPS_25)?;
@@ -86,7 +90,7 @@ fn the_key_follows_the_settings_and_waits_for_every_cited_file() -> TestResult {
 #[test]
 fn an_index_with_a_block_is_read_back_as_written() -> TestResult {
     let (mut index, media) = one_entry()?;
-    let nest = content(&index, media)?;
+    let nest = content(&index, media, 2)?;
     let mut ids = IdGen::new();
     let _: MediaId = ids.fresh()?;
     index.pose_nest(&mut ids, nest, FrameRate::FPS_25)?;

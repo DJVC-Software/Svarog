@@ -32,6 +32,7 @@ la fusion vaut acceptation.
 | [0021](0021-medias-generes.md) | Des médias générés par une extension, réglables à la main | accepté | 2026-12-31 |
 | [0022](0022-le-serveur-lance-les-generateurs-actives.md) | Le serveur lance les générateurs que l'utilisateur a activés | accepté | 2026-12-31 |
 | [0023](0023-bloc-imbrique-media-pre-rendu.md) | Un bloc imbriqué est un média du projet, pré-rendu | accepté | 2027-01-01 |
+| [0024](0024-vignettes-de-clips-dans-les-blocs.md) | Des vignettes de clips dans les blocs d'une extension | accepté | 2027-01-01 |
 
 Statuts de l'index, et rien d'autre :
 

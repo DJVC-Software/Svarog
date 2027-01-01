@@ -15,6 +15,11 @@ import subprocess
 import sys
 import tempfile
 
+# Le protocole est en UTF-8 ; sous Windows, un tube serait sinon lu et
+# écrit dans la page de code de la console (SV-539).
+sys.stdin.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
+
 CONTRACT = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEMO = "demo.html"

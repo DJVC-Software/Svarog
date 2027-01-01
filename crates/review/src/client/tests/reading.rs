@@ -67,7 +67,8 @@ pub(super) const THIRD: Option<&str> = Some("b429b009c8395639.4");
 /// Les mutations qu'il tue, dans `client/read.rs` : la première page
 /// seule, un curseur qui ne part pas (la lecture tourne alors sur la
 /// première page jusqu'au délai de l'épreuve), `media_list` sauté, une
-/// autre taille de page, `project_close` oublié ou chargé d'arguments.
+/// autre taille de page, le contenu des blocs non demandé (SV-526),
+/// `project_close` oublié ou chargé d'arguments.
 #[test]
 fn a_read_follows_each_cursor_lists_the_media_then_closes() -> TestResult {
     let mut bench = Bench::ready(three_pages)?;
@@ -90,7 +91,10 @@ fn a_read_follows_each_cursor_lists_the_media_then_closes() -> TestResult {
     );
     let pages = [inspect(None), inspect(SECOND), inspect(THIRD)];
     assert_eq!(bench.arguments("timeline_inspect"), pages);
-    assert_eq!(bench.arguments("media_list"), [json!({ "limit": 100 })]);
+    assert_eq!(
+        bench.arguments("media_list"),
+        [json!({ "limit": 100, "nested_content": true })]
+    );
     assert_eq!(bench.arguments("project_close"), [json!({})]);
     assert_eq!(bench.stub.record().most_in_flight, 1);
     Ok(())

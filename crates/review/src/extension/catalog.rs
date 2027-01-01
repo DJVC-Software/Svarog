@@ -8,6 +8,10 @@
 //!
 //! **Le manifeste se lit borné** : un fichier énorme posé là n'a pas à
 //! remplir la mémoire de la fenêtre.
+//!
+//! **Les fichiers du paquet que nomment ses effets** (SV-541) se
+//! résolvent ici, sous le dossier trouvé : un fichier absent, ou dont la
+//! cible sort du dossier, refuse le manifeste comme une règle enfreinte.
 
 use std::fmt::Write as _;
 use std::fs;
@@ -60,7 +64,10 @@ pub fn scan(root: &Path) -> Vec<Found> {
 /// L'extension du dossier `dir`, nommé `folder`.
 pub(crate) fn read(dir: &Path, folder: &str) -> Found {
     let (digest, manifest) = match bytes(&dir.join(MANIFEST)) {
-        Ok(bytes) => (digest(&bytes), judge(&bytes, folder)),
+        Ok(bytes) => (
+            digest(&bytes),
+            judge(&bytes, folder).and_then(|manifest| manifest.rooted(dir)),
+        ),
         Err(reason) => (String::new(), Err(ManifestError::Syntax(reason))),
     };
     Found {

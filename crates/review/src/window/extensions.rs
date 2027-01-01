@@ -11,6 +11,7 @@
 mod blocks;
 mod chart;
 mod form;
+mod frames;
 mod page;
 pub(super) mod panel;
 #[cfg(test)]
@@ -24,7 +25,9 @@ use super::grip::Hand;
 use super::library::Catalog;
 use super::screen::{Ask, Parts};
 use super::{Window, library, shelves, tabs};
+use crate::domain::Phase;
 use crate::extension::{Bench, Found, Here, Offers, Place};
+use frames::Looking;
 use svarog_timeline::Timecode;
 
 /// Les extensions du projet, l'onglet qui les montre, et ce qui est tapé
@@ -96,13 +99,21 @@ impl Lab {
 /// et celui qui est ouvert.
 pub(super) fn left(ui: &mut Ui, catalog: &Catalog<'_>, parts: &mut Parts<'_>) -> Option<Ask> {
     let here = here(parts.sight.playhead, parts.hand);
+    let looking = Looking {
+        album: parts.album,
+        scene: match parts.phase {
+            Phase::Attached(desk) => Some(desk.scene()),
+            _ => None,
+        },
+        playhead: parts.sight.playhead,
+    };
     let lab = parts.extensions.as_deref_mut()?;
     if let Some(index) = lab.page {
-        page::tab(ui, lab, index, &here);
+        page::tab(ui, lab, index, (&here, &looking));
         return None;
     }
     if lab.open {
-        panel::show(ui, lab, &here);
+        panel::show(ui, lab, (&here, &looking));
         return None;
     }
     match parts.shelves.as_deref_mut() {

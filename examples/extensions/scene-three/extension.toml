@@ -5,7 +5,7 @@
 # l'isolement protège.
 name = "scene-three"
 title = "Scène three.js"
-version = "0.1.0"
+version = "0.1.1"
 description = "Une page web three.js rendue image par image : votre page, ou un objet 3D qui tourne au-dessus d'un texte en relief."
 command = ["python3", "main.py"]
 provides = ["generator"]

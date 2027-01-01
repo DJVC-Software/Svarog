@@ -55,7 +55,7 @@ pub(crate) use runner::{BOUNDS, Quiet, handshake};
 pub(crate) use start::{Pipe, Process, Start};
 
 pub use bench::Bench;
-pub use blocks::{Action, Block, Chart, RENDER, Shape, Tone};
+pub use blocks::{Action, Block, Chart, Frame, RENDER, Shape, Tone};
 pub use board::{Drawn, Outcome, Standing, Status, ToolSpec};
 pub use catalog::{Found, MANIFEST, scan};
 pub use generator::{Demand, Host, HostError, Offered, RunError, generate};

@@ -41,8 +41,8 @@ pub(super) const LIST_DESCRIPTION: &str = "Liste les médias du projet ouvert, p
     (progress), waiting ou failed (reason). Refusé si aucun projet n'est ouvert. Avec \
     library: \"sfx\", liste plutôt les bruitages que timeline_edit add_sfx pose par leur nom, \
     chacun avec ses variantes, sans projet ouvert.";
-pub(super) const INFO_DESCRIPTION: &str = "Décrit un média du projet ouvert — conteneur, durée, flux — et \
-    joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La \
+pub(super) const INFO_DESCRIPTION: &str = "Décrit un média du projet ouvert — conteneur, durée, flux, \
+    path le chemin absolu de son fichier — et joint sa vignette en bloc image, au plus 32 Kio ; un média sans image n'en a pas. La \
     vignette est refaite si le cache l'a évincée. Un média généré porte aussi generated : sa \
     recette et son état, ready, generating (progress), failed (reason), never_generated ou stale \
     (fichier d'une autre recette), et regenerable (unavailable dit pourquoi sinon). Refusé si \

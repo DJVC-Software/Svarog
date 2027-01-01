@@ -13,6 +13,7 @@ use serde_json::Map;
 
 use super::Lab;
 use super::blocks::{self, Ready};
+use super::frames::Looking;
 use super::panel;
 use crate::extension::{Drawn, Here, Manifest, Pane, RENDER, Request, Standing, Status};
 use crate::window::style::{self, MUTED, TOLD};
@@ -21,21 +22,31 @@ use crate::window::style::{self, MUTED, TOLD};
 pub(in crate::window) const REFRESH: &str = "Actualiser";
 
 /// Le panneau de l'extension de rang `index`, seul dans son onglet.
-pub(super) fn tab(ui: &mut Ui, lab: &mut Lab, index: usize, here: &Here) {
+pub(super) fn tab(
+    ui: &mut Ui,
+    lab: &mut Lab,
+    index: usize,
+    (here, looking): (&Here, &Looking<'_>),
+) {
     ScrollArea::vertical()
         .id_salt(("panneau-extension", index))
         .auto_shrink([false, true])
         .show(ui, |ui| {
             style::card().show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                section(ui, lab, index, here);
+                section(ui, lab, index, (here, looking));
             });
         });
 }
 
 /// Le panneau de l'extension de rang `index` : son en-tête, puis ses
 /// blocs ou ce qui les remplace ; et ce qu'un bouton a rendu.
-pub(super) fn section(ui: &mut Ui, lab: &mut Lab, index: usize, here: &Here) {
+pub(super) fn section(
+    ui: &mut Ui,
+    lab: &mut Lab,
+    index: usize,
+    (here, looking): (&Here, &Looking<'_>),
+) {
     let Some((manifest, standing)) = report(lab, index) else {
         return;
     };
@@ -60,7 +71,7 @@ pub(super) fn section(ui: &mut Ui, lab: &mut Lab, index: usize, here: &Here) {
             ui.label(RichText::new(format!("Panneau refusé : {why}")).color(TOLD));
         }
         Drawn::Shown(shown) => {
-            if let Some(request) = blocks::show(ui, &id, shown, &ready) {
+            if let Some(request) = blocks::show(ui, (&id, looking), shown, &ready) {
                 lab.bench.call(index, request, here);
             }
         }

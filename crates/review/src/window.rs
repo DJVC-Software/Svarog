@@ -105,6 +105,7 @@ mod header;
 pub(super) mod help;
 mod hush;
 mod input;
+mod inside;
 mod inspector;
 mod keyframes;
 mod keys;
@@ -225,6 +226,8 @@ pub struct Window {
     forge: Option<crate::forge::Forge>,
     /// Les courbes de rétention des posts du projet (SV-464).
     retention: retention::Retention,
+    /// Le bloc imbriqué ouvert dans la timeline (SV-526).
+    inside: inside::Inside,
 }
 
 impl Window {
@@ -270,6 +273,7 @@ impl Window {
             checks: checks::Checks::default(),
             forge: None,
             retention: retention::Retention::default(),
+            inside: inside::Inside::default(),
         }
     }
 

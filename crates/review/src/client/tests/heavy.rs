@@ -59,7 +59,10 @@ fn a_page_too_large_is_asked_again_half_as_long_until_it_fits() -> TestResult {
         inspect(3, THIRD),
     ];
     assert_eq!(bench.arguments("timeline_inspect"), pages);
-    assert_eq!(bench.arguments("media_list"), [json!({ "limit": 100 })]);
+    assert_eq!(
+        bench.arguments("media_list"),
+        [json!({ "limit": 100, "nested_content": true })]
+    );
     Ok(())
 }
 

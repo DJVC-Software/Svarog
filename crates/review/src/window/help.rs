@@ -145,6 +145,10 @@ const SECTIONS: [(&str, &[(&str, &str)]); 9] = [
                 "Régler la durée du fondu de la coupe",
             ),
             ("Échap", "Abandonner le geste en cours"),
+            (
+                "1 à 9",
+                "La vignette de ce numéro d'un panneau d'extension (un angle)",
+            ),
         ],
     ),
     (

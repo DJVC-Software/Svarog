@@ -16,6 +16,13 @@ lance jamais d'extension.
 
 L'exemple complet est [`examples/extensions/retro`](../../examples/extensions/retro) :
 un grain, une vignette, un voile coloré et un écho, sans une ligne de code.
+[`examples/extensions/voix-nette`](../../examples/extensions/voix-nette)
+apporte des effets de son, et les modèles de débruitage qu'ils lisent.
+
+Le paquet [`examples/extensions/etalonnage`](../../examples/extensions/etalonnage)
+(SV-540) va plus loin : roues lift, gamma, gain, courbes et looks, écrits
+en expressions de `lutrgb` et `lutyuv`, qu'une option numérique de ffmpeg
+évalue.
 
 ## 1. Le manifeste
 
@@ -63,11 +70,44 @@ chargé.
 | `switch` | `default` booléen ; `on` et `off`, les textes écrits | `on` allumé, `off` éteint |
 | `color` | `default` en `#rrggbb` | `0xrrggbb` |
 | `choice` | `default`, l'identifiant d'une option ; `options`, de 1 à 12 `{ id, title, value }` | la `value` de l'option choisie |
+| `file` | `default`, l'identifiant d'une option ; `options`, de 1 à 12 `{ id, title, path }` | le chemin absolu du fichier choisi, dans le dossier de l'extension |
 
 Le clip garde l'entier, le booléen, la couleur ou l'identifiant de l'option,
 jamais le texte écrit : c'est Svarog qui l'écrit, au rendu, d'après le
 manifeste. Une valeur absente ou qui ne va plus (un manifeste dont les
 bornes ont changé) se rend à son défaut.
+
+### Un fichier du paquet
+
+Un paramètre `file` (SV-541) propose des fichiers que l'extension
+apporte, un modèle de débruitage par exemple :
+
+```toml
+[[effects.params]]
+name = "model"
+title = "Modèle"
+type = "file"
+default = "parole"
+options = [
+  { id = "parole", title = "Parole", path = "modeles/sh.rnnn" },
+  { id = "bruyant", title = "Lieu bruyant", path = "modeles/lq.rnnn" },
+]
+```
+
+**Jamais un chemin libre.** `path` est relatif au dossier de l'extension,
+fait de segments `a-z`, `0-9`, `.`, `_` et `-` séparés par `/`, aucun
+commençant par un point : ni `..`, ni racine, ni lecteur. Svarog le
+résout lui-même quand il lit le dossier de l'extension, et refuse le
+manifeste entier si le fichier manque, n'est pas un fichier ordinaire,
+ou si sa cible sort du dossier (par un lien symbolique par exemple). Le
+clip ne garde que l'identifiant de l'option.
+
+Un paramètre `file` ne remplit qu'une option : celle par laquelle un
+filtre de la liste lit son fichier, **seule** dans son gabarit. Ce filtre
+n'admet alors que ses options listées. Aujourd'hui, un seul : `arnndn`,
+dont l'option `model` reçoit le fichier, et qui n'admet que `mix` en
+plus ; son alias `m` est refusé. L'exemple est
+[`examples/extensions/voix-nette`](../../examples/extensions/voix-nette).
 
 ## 3. Les filtres et leurs gabarits
 
@@ -79,10 +119,11 @@ sans fichier ni réseau :
   `edgedetect`, `eq`, `exposure`, `gblur`, `gradfun`, `hflip`, `hue`,
   `lutrgb`, `lutyuv`, `negate`, `noise`, `rgbashift`, `unsharp`, `vflip`,
   `vibrance`, `vignette` ;
-- son : `acompressor`, `acrusher`, `aecho`, `alimiter`, `aphaser`,
-  `bandpass`, `bandreject`, `bass`, `chorus`, `crystalizer`, `equalizer`,
-  `extrastereo`, `flanger`, `highpass`, `lowpass`, `stereowiden`,
-  `treble`, `tremolo`, `vibrato`, `volume`.
+- son : `acompressor`, `acrusher`, `aecho`, `alimiter`, `anlmdn`,
+  `aphaser`, `arnndn` (son modèle par un paramètre `file` seulement),
+  `bandpass`, `bandreject`, `bass`, `chorus`, `crystalizer`, `deesser`,
+  `dynaudnorm`, `equalizer`, `extrastereo`, `flanger`, `highpass`,
+  `lowpass`, `stereowiden`, `treble`, `tremolo`, `vibrato`, `volume`.
 
 Un effet `video` n'emploie que des filtres d'image, un effet `audio` que des
 filtres de son. Tout autre filtre est refusé, et notamment ceux qui ouvrent

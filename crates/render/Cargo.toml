@@ -77,6 +77,10 @@ insta.workspace = true
 # forme écrite est celle que le serveur MCP montrera. En test seulement,
 # la bibliothèque ne connaît pas serde_json.
 serde_json.workspace = true
+# Le manifeste de l'exemple « Étalonnage » (SV-540), lu tel que le dépôt
+# le livre : l'épreuve rend ses effets, pas une copie écrite à la main.
+# Les mêmes traits que la fenêtre, qui lit les manifestes.
+toml = { workspace = true, features = ["parse", "serde", "std"] }
 # Les timelines de référence (SV-045) : une tâche se valide contre une
 # timeline qui a une durée.
 svarog-timeline = { workspace = true, features = ["fixtures"] }
@@ -91,6 +95,9 @@ tokio = { workspace = true, features = ["rt-multi-thread"] }
 # (`tests/hardware.rs`), et ce qu'un rendu en échec laisse derrière lui
 # (`tests/journal.rs`).
 tracing-subscriber = { workspace = true, features = ["env-filter", "fmt"] }
+# Le manifeste du paquet « Voix nette » lu tel que le dépôt le livre
+# (`tests/voice_package.rs`, SV-541) : ses effets rendus par un vrai
+# ffmpeg. Déjà dans l'arbre par `platform` et `review`.
 
 [lints]
 workspace = true

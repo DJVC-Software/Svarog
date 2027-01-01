@@ -77,8 +77,12 @@ fn row<'a>(
         (Shape::Switch { default, .. }, _) => switched(ui, knob, *default),
         (Shape::Color { .. }, Some(EffectValue::Color(now))) => color(ui, knob, *now),
         (Shape::Color { default }, _) => color(ui, knob, *default),
-        (Shape::Choice { .. }, Some(EffectValue::Choice(now))) => choice(ui, row, now),
-        (Shape::Choice { default, .. }, _) => choice(ui, row, default),
+        (Shape::Choice { .. } | Shape::File { .. }, Some(EffectValue::Choice(now))) => {
+            choice(ui, row, now)
+        }
+        (Shape::Choice { default, .. } | Shape::File { default, .. }, _) => {
+            choice(ui, row, default)
+        }
     };
     asked.map(|value| (row.param, value))
 }
@@ -114,17 +118,26 @@ fn color(ui: &mut Ui, knob: Knob<'_>, now: Rgb) -> Option<EffectValue> {
     Some(EffectValue::Color(Rgb { r, g, b }))
 }
 
-/// Un choix : la liste de ses options, à leurs titres.
+/// Un choix, ou un fichier du paquet (SV-541) : la liste de ses options,
+/// à leurs titres.
 fn choice(ui: &mut Ui, row: Row<'_>, now: &EffectToken) -> Option<EffectValue> {
-    let Shape::Choice { options, .. } = &row.param.shape else {
-        return None;
+    let listed: Vec<(&EffectToken, &str)> = match &row.param.shape {
+        Shape::Choice { options, .. } => options
+            .iter()
+            .map(|option| (&option.id, option.title.as_str()))
+            .collect(),
+        Shape::File { options, .. } => options
+            .iter()
+            .map(|file| (&file.id, file.title.as_str()))
+            .collect(),
+        _ => return None,
     };
-    let listed: Vec<(&str, &str)> = options
+    let shown: Vec<(&str, &str)> = listed
         .iter()
-        .map(|option| (option.id.as_str(), option.title.as_str()))
+        .map(|(id, title)| (id.as_str(), *title))
         .collect();
-    let rank = control::choice(ui, row.knob(), &listed, now.as_str())?;
-    options
+    let rank = control::choice(ui, row.knob(), &shown, now.as_str())?;
+    listed
         .get(rank)
-        .map(|option| EffectValue::Choice(option.id.clone()))
+        .map(|(id, _)| EffectValue::Choice((*id).clone()))
 }

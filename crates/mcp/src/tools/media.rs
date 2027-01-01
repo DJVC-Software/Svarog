@@ -218,6 +218,7 @@ impl SvarogServer {
         let entry = service.media().info(id).map_err(ToolError::from)?;
         let mut described = json!({
             "file_name": report::file_name(entry),
+            "path": entry.path,
             "info": report::described(&entry.info),
             "has_proxy": entry.proxy.is_some(),
             "thumbnail": thumbnail.state(),

@@ -149,6 +149,11 @@ pub(super) struct ListParams {
     /// `generated`.
     #[serde(default)]
     pub(super) generated: bool,
+    /// Vrai : la ligne d'un bloc imbriqué porte aussi son contenu,
+    /// nested.content, ses pistes et ses clips tels que le fichier de
+    /// projet les écrit (SV-526). Faux par défaut.
+    #[serde(default)]
+    pub(super) nested_content: bool,
 }
 
 /// Paramètres de `media_info`.

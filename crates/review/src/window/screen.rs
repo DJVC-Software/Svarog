@@ -131,6 +131,8 @@ pub(super) struct Parts<'a> {
     pub(super) forge: Option<&'a mut crate::forge::Forge>,
     /// Les courbes de rétention du projet (SV-464).
     pub(super) curves: &'a [Overlay],
+    /// Le bloc ouvert dans la timeline (SV-526).
+    pub(super) inside: &'a super::inside::Inside,
 }
 
 impl Window {
@@ -165,6 +167,7 @@ impl Window {
             checks: &mut self.checks,
             forge: self.forge.as_mut(),
             curves: &self.retention.shown,
+            inside: &self.inside,
         }
     }
 }
@@ -222,7 +225,7 @@ fn narrow(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>, away: &panes::Away) -
 pub(super) fn view<'a>(desk: &'a Desk, parts: &'a mut Parts<'_>) -> View<'a> {
     let listening = listening(parts);
     View {
-        scene: desk.scene(),
+        scene: parts.inside.scene().unwrap_or(desk.scene()),
         subtitles: desk.subtitles(),
         hushed: desk.hushed(),
         free: !desk.busy() && !parts.hand.holding(),
@@ -233,6 +236,7 @@ pub(super) fn view<'a>(desk: &'a Desk, parts: &'a mut Parts<'_>) -> View<'a> {
         listening,
         fill: false,
         curves: parts.curves,
+        inside: parts.inside,
     }
 }
 

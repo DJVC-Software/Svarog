@@ -1,0 +1,166 @@
+# Voix nette : réduction de bruit et voix nette sur une piste audio
+# (SV-541). Aucune commande : Svarog lit ces données et les rend par
+# ffmpeg. Les modèles de RNNoise viennent avec le paquet (`modeles/`),
+# et Svarog les résout lui-même dans ce dossier : un paramètre `file`
+# ne nomme jamais un chemin libre.
+name = "voix-nette"
+title = "Voix nette"
+version = "0.1.0"
+description = "Débruitage neuronal (RNNoise), voix radio, souffle et bourdonnement secteur, réglables clip par clip."
+provides = ["effect"]
+
+# Le débruitage neuronal : RNNoise, avec trois modèles au choix.
+[[effects]]
+id = "debruitage"
+title = "Débruitage neuronal"
+kind = "audio"
+
+[[effects.params]]
+name = "model"
+title = "Modèle"
+type = "file"
+default = "parole"
+options = [
+  { id = "parole", title = "Parole, pièce calme", path = "modeles/sh.rnnn" },
+  { id = "voix", title = "Voix, rires et toux", path = "modeles/bd.rnnn" },
+  { id = "bruyant", title = "Lieu bruyant", path = "modeles/lq.rnnn" },
+]
+
+[[effects.params]]
+name = "mix"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 100
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "arnndn"
+options = { model = "{model}", mix = "{mix}" }
+
+# La voix radio : couper les graves, relever la présence, adoucir les
+# sifflantes, tenir la dynamique, puis normaliser doucement.
+[[effects]]
+id = "radio"
+title = "Voix radio"
+kind = "audio"
+
+[[effects.params]]
+name = "dose"
+title = "Dosage"
+type = "number"
+min = 0
+max = 100
+default = 50
+unit = "%"
+
+[[effects.params]]
+name = "cut"
+title = "Passe-haut"
+type = "number"
+min = 40
+max = 200
+default = 90
+unit = "Hz"
+
+[[effects.params]]
+name = "deess"
+title = "Dé-essage"
+type = "number"
+min = 0
+max = 100
+default = 40
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "highpass"
+options = { f = "{cut}" }
+
+# Jusqu'à 8 dB de présence à 3,5 kHz.
+[[effects.filters]]
+name = "equalizer"
+options = { f = "3500", t = "q", w = "1", g = "{dose}*0.08" }
+
+[[effects.filters]]
+name = "deesser"
+options = { i = "{deess}", m = "0.5", f = "0.5" }
+
+# Le ratio monte de 1 à 8 avec le dosage.
+[[effects.filters]]
+name = "acompressor"
+options = { threshold = "0.089", ratio = "1+{dose}*0.07", attack = "10", release = "150", makeup = "2" }
+
+[[effects.filters]]
+name = "dynaudnorm"
+options = { f = "500", g = "31", p = "0.9", m = "4" }
+
+# Le souffle : des moyennes non locales (`anlmdn`), de force
+# exponentielle, de 1 à 10 000.
+[[effects]]
+id = "souffle"
+title = "Souffle"
+kind = "audio"
+
+[[effects.params]]
+name = "strength"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 50
+unit = "%"
+
+[[effects.params]]
+name = "reach"
+title = "Portée"
+type = "choice"
+default = "large"
+options = [
+  { id = "court", title = "Courte, plus rapide", value = "0.006" },
+  { id = "large", title = "Large, plus propre", value = "0.02" },
+]
+
+[[effects.filters]]
+name = "anlmdn"
+options = { s = "pow(10,{strength}/25)", r = "{reach}", p = "0.005" }
+
+# Le bourdonnement secteur : le fondamental et deux harmoniques coupés.
+[[effects]]
+id = "bourdonnement"
+title = "Bourdonnement"
+kind = "audio"
+
+[[effects.params]]
+name = "mains"
+title = "Secteur"
+type = "choice"
+default = "europe"
+options = [
+  { id = "europe", title = "50 Hz (Europe)", value = "50" },
+  { id = "amerique", title = "60 Hz (Amériques)", value = "60" },
+]
+
+[[effects.params]]
+name = "strength"
+title = "Force"
+type = "number"
+min = 0
+max = 100
+default = 100
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "bandreject"
+options = { f = "{mains}", width_type = "h", w = "6", mix = "{strength}" }
+
+[[effects.filters]]
+name = "bandreject"
+options = { f = "{mains}*2", width_type = "h", w = "6", mix = "{strength}" }
+
+[[effects.filters]]
+name = "bandreject"
+options = { f = "{mains}*3", width_type = "h", w = "6", mix = "{strength}" }

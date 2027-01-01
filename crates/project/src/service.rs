@@ -73,6 +73,7 @@ use crate::io::{Autosave, ProjectLock};
 use crate::port::PathGuard;
 use crate::subtitles::SubtitleTrack;
 
+mod block;
 mod edit;
 mod generated;
 mod media;
@@ -84,6 +85,7 @@ mod session;
 mod steady;
 mod subtitles;
 
+pub use self::block::is_block_note;
 pub use self::session::{NewProject, OpenReport};
 
 /// Ce que le service reçoit à la construction.

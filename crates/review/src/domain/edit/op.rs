@@ -12,8 +12,7 @@ use super::title::LayerOp;
 use crate::domain::scene::{Ducking, ItemId, TrackId};
 use crate::domain::subtitles::Rewrite;
 
-/// Une opération prête à partir : de `timeline_edit`, de l'historique, de
-/// `text_layer_edit`, ou de `subtitles_set`.
+/// Une opération prête à partir : `timeline_edit`, historique, calques, sous-titres.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Op {
     /// `move` : le clip commence en `at` sur `track`, la sienne ou une
@@ -288,13 +287,14 @@ pub enum Op {
         /// L'intervalle retiré, sur des trames.
         range: TimeRange,
     },
-    /// `batch` : des opérations jouées en un pas, tout ou rien (SV-403) —
-    /// le geste fait sur une sélection de plusieurs clips (SV-404).
+    /// `batch` : des opérations en un pas, tout ou rien, d'une sélection (SV-403, SV-404).
     Batch(Vec<Op>),
     /// `nest` : des clips faits un seul bloc (SV-525).
     Nest(Vec<ItemId>),
     /// `unnest` : un bloc rendu aux clips qu'il montre (SV-525).
     Unnest(ItemId),
+    /// `batch {block}` : ce geste fait dans le bloc ouvert (SV-526).
+    Inside(String, Box<Op>),
     /// `media_import {recipe}` : une recette posée, réglée ou arrêtée (SV-513).
     Recipe(super::recipe::Tune),
 }

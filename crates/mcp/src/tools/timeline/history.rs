@@ -172,10 +172,15 @@ fn step_names(
             Way::Undo => (editor.undo()?, editor.undone_annex()),
             Way::Redo => (editor.redo()?, editor.redone_annex()),
         };
+        let mut name = kind::name(done);
         if done == EditKind::Annex {
+            // Un geste fait dans un bloc s'est écrit en lot (SV-526).
+            if annex.is_some_and(svarog_project::is_block_note) {
+                name = "batch";
+            }
             walked.annexes.extend(annex.map(str::to_owned));
         }
-        walked.names.push(kind::name(done));
+        walked.names.push(name);
     }
     Ok(())
 }

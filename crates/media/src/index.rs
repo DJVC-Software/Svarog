@@ -45,6 +45,7 @@ mod presented;
 mod proxy_view;
 mod recalled;
 mod reference;
+mod renest;
 mod sequence_entry;
 mod steadied;
 #[cfg(test)]

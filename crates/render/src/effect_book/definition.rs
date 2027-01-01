@@ -8,9 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use svarog_timeline::EffectToken;
 
-use super::filters::{allowed, key_allowed};
-use super::param::{Param, ParamError};
-use super::template::{Template, TemplateError};
+use super::filters::{allowed, filed, key_allowed};
+use super::param::{Param, ParamError, Shape};
+use super::template::{Piece, Template, TemplateError};
 
 /// Le plus long titre admis.
 const TITLE_MAX: usize = 80;
@@ -89,6 +89,17 @@ pub enum DefinitionError {
         /// L'option refusée.
         option: String,
     },
+    /// Un fichier du paquet hors de l'option de fichier de son filtre, ou
+    /// un filtre qui lit un fichier sans lui ou avec une option de trop.
+    #[error(
+        "effet « {effect} », option « {option} » : un paramètre `file` remplit seul l'option de fichier de son filtre (`model` d'`arnndn`, qui n'admet que `mix` en plus)"
+    )]
+    File {
+        /// L'effet.
+        effect: String,
+        /// L'option refusée, ou celle qui manque.
+        option: String,
+    },
     /// Le gabarit d'une option refusé.
     #[error("effet « {effect} », option « {option} » : {source}")]
     Template {
@@ -138,10 +149,16 @@ impl TryFrom<Written> for EffectDef {
         if written.filters.is_empty() || written.filters.len() > FILTERS_MAX {
             return Err(DefinitionError::Filters(effect));
         }
+        let files: BTreeSet<&str> = written
+            .params
+            .iter()
+            .filter(|param| matches!(param.shape, Shape::File { .. }))
+            .map(|param| param.name.as_str())
+            .collect();
         let filters = written
             .filters
             .into_iter()
-            .map(|filter| judged(filter, (&effect, written.kind), &names))
+            .map(|filter| judged(filter, (&effect, written.kind), &names, &files))
             .collect::<Result<_, _>>()?;
         Ok(Self {
             id: written.id,
@@ -154,24 +171,26 @@ impl TryFrom<Written> for EffectDef {
 }
 
 /// Le filtre `written` de l'effet `effect`, de nature `kind`, ses
-/// emplacements pris parmi `names`.
+/// emplacements pris parmi `names`, dont `files` sont des fichiers du
+/// paquet.
 fn judged(
     written: WrittenFilter,
     (effect, kind): (&str, EffectKind),
     names: &BTreeSet<&str>,
+    files: &BTreeSet<&str>,
 ) -> Result<Filter, DefinitionError> {
-    if !allowed(kind, &written.name) {
-        return Err(DefinitionError::Filter {
-            effect: effect.to_owned(),
-            filter: written.name,
-        });
-    }
+    admitted(&written, (effect, kind))?;
     let refused = |option: &str| DefinitionError::Option {
         effect: effect.to_owned(),
         option: option.to_owned(),
     };
-    if written.options.len() > OPTIONS_MAX {
-        return Err(refused(&written.name));
+    let filing = |option: &str| DefinitionError::File {
+        effect: effect.to_owned(),
+        option: option.to_owned(),
+    };
+    let reads = filed(&written.name);
+    if let Some((option, _)) = reads.filter(|(option, _)| !written.options.contains_key(*option)) {
+        return Err(filing(option));
     }
     let mut options = Vec::with_capacity(written.options.len());
     for (key, text) in written.options {
@@ -184,10 +203,55 @@ fn judged(
                 option: key.clone(),
                 source,
             })?;
+        if !filed_fine(reads, &key, &template, files) {
+            return Err(filing(&key));
+        }
         options.push((key, template));
     }
     Ok(Filter {
         name: written.name,
         options,
     })
+}
+
+/// Le filtre `written` admis : dans la liste blanche de sa nature, et
+/// sans trop d'options.
+fn admitted(
+    written: &WrittenFilter,
+    (effect, kind): (&str, EffectKind),
+) -> Result<(), DefinitionError> {
+    if !allowed(kind, &written.name) {
+        return Err(DefinitionError::Filter {
+            effect: effect.to_owned(),
+            filter: written.name.clone(),
+        });
+    }
+    if written.options.len() > OPTIONS_MAX {
+        return Err(DefinitionError::Option {
+            effect: effect.to_owned(),
+            option: written.name.clone(),
+        });
+    }
+    Ok(())
+}
+
+/// Vrai si l'option `key`, au gabarit `template`, respecte les fichiers
+/// du paquet : l'option de fichier d'un filtre qui en lit un (`reads`)
+/// est un seul emplacement d'un paramètre de `files` ; toute autre option
+/// n'en nomme aucun, et un tel filtre n'admet que ses options listées.
+fn filed_fine(
+    reads: Option<(&str, &[&str])>,
+    key: &str,
+    template: &Template,
+    files: &BTreeSet<&str>,
+) -> bool {
+    let names_file =
+        |piece: &Piece| matches!(piece, Piece::Slot(name) if files.contains(name.as_str()));
+    match reads {
+        Some((option, _)) if key == option => {
+            matches!(template.0.as_slice(), [piece] if names_file(piece))
+        }
+        Some((_, others)) if !others.contains(&key) => false,
+        _ => !template.0.iter().any(names_file),
+    }
 }

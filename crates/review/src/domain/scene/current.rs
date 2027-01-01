@@ -87,15 +87,22 @@ impl TryFrom<Wire> for Current {
             history: wire.rank.history(),
             master: timeline.master(),
         };
-        let names = names(&facts.media);
-        let lanes = timeline
-            .tracks()
-            .iter()
-            .map(|track| lane(&timeline, track, &names))
-            .collect::<Result<_, _>>()?;
-        let markers = timeline.markers().iter().map(pin).collect();
-        Ok(Self(Scene::of(facts, lanes, markers)))
+        scene_of(&timeline, facts).map(Self)
     }
+}
+
+/// La scène que `timeline` donne sous `facts` : ses pistes, ses clips,
+/// leurs médias nommés par le catalogue, ses marqueurs. C'est aussi celle
+/// du contenu d'un bloc ouvert (SV-526, `inside.rs`).
+pub(super) fn scene_of(timeline: &Timeline, facts: Facts) -> Result<Scene, Error> {
+    let names = names(&facts.media);
+    let lanes = timeline
+        .tracks()
+        .iter()
+        .map(|track| lane(timeline, track, &names))
+        .collect::<Result<_, _>>()?;
+    let markers = timeline.markers().iter().map(pin).collect();
+    Ok(Scene::of(facts, lanes, markers))
 }
 
 /// La rangée de `track`, une piste de `timeline`.

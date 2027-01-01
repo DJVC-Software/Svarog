@@ -61,3 +61,64 @@ fn an_extension_not_activated_or_modified_since_brings_nothing() -> TestResult {
     assert!(book(&dir).find(&grain()?).is_none(), "modifiée depuis");
     Ok(())
 }
+
+/// Le dossier du paquet « Voix nette », dans les exemples du dépôt.
+const VOICE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../examples/extensions/voix-nette"
+);
+
+/// Un répertoire de données qui porte le paquet « Voix nette », activé ;
+/// et le dossier du paquet.
+fn voice_data() -> Result<(PathBuf, PathBuf), Box<dyn StdError>> {
+    let dir = std::env::temp_dir().join(format!("svarog-effets-voix-{}", std::process::id()));
+    // Absent au premier passage : rien à retirer n'est pas un échec.
+    let _ = fs::remove_dir_all(&dir);
+    let into = dir.join(DIR).join("voix-nette");
+    fs::create_dir_all(into.join("modeles"))?;
+    for file in [
+        "extension.toml",
+        "README.md",
+        "modeles/sh.rnnn",
+        "modeles/bd.rnnn",
+        "modeles/lq.rnnn",
+    ] {
+        fs::copy(std::path::Path::new(VOICE).join(file), into.join(file))?;
+    }
+    let mut trust = Trust::default();
+    for found in scan(&dir.join(DIR)) {
+        trust.set(&found, true);
+    }
+    fs::write(dir.join(TRUST), trust.write()?)?;
+    Ok((dir, into))
+}
+
+/// LE CRITÈRE de SV-541 : le paquet installé, le serveur résout ses
+/// modèles dans son propre dossier, sous les données de Svarog.
+#[test]
+fn the_voice_package_reads_its_models_in_its_own_folder() -> TestResult {
+    let (dir, into) = voice_data()?;
+    let denoiser = ExtensionEffect {
+        extension: EffectToken::new("voix-nette")?,
+        effect: EffectToken::new("debruitage")?,
+        enabled: true,
+        values: std::collections::BTreeMap::new(),
+    };
+    let book = book(&dir);
+    let def = book.find(&denoiser).ok_or("débruitage absent du livre")?;
+    let Some(svarog_render::Shape::File { options, .. }) = def.params.first().map(|p| &p.shape)
+    else {
+        return Err("le modèle n'est pas un fichier du paquet".into());
+    };
+    let home = fs::canonicalize(&into)?;
+    for file in options {
+        let resolved = file.resolved().ok_or("modèle non résolu")?;
+        assert!(
+            std::path::Path::new(resolved).starts_with(&home),
+            "{resolved}"
+        );
+    }
+    assert_eq!(options.len(), 3);
+    fs::remove_dir_all(&dir)?;
+    Ok(())
+}

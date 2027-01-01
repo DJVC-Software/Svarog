@@ -47,4 +47,14 @@ impl MediaService {
             source: Box::new(source),
         })
     }
+
+    /// Donne au bloc `id` le contenu `nest`, et rend celui d'avant
+    /// (SV-526).
+    ///
+    /// # Errors
+    ///
+    /// Celles de [`crate::MediaIndex::renest`].
+    pub fn renest(&mut self, id: MediaId, nest: Nest) -> Result<Nest, Error> {
+        self.index.renest(id, nest)
+    }
 }

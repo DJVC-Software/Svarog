@@ -17,12 +17,15 @@ use std::collections::BTreeMap;
 use svarog_timeline::{EffectToken, ExtensionEffect};
 
 mod definition;
+mod file;
 mod filters;
+mod listed;
 mod param;
 mod template;
 mod values;
 
 pub use self::definition::{DefinitionError, EffectDef, EffectKind};
+pub use self::file::{FileChoice, FileError};
 pub use self::param::{Choice, Param, ParamError, Shape};
 pub use self::template::TemplateError;
 pub use self::values::ValueError;

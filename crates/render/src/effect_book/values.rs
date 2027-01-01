@@ -58,18 +58,20 @@ impl EffectDef {
     }
 
     /// La chaîne de filtres, chaque emplacement rempli de la valeur
-    /// donnée si elle va, du défaut sinon.
+    /// donnée si elle va, du défaut sinon ; vide si un fichier du paquet
+    /// n'a pas été résolu (`file.rs`) : l'effet n'est alors pas rendu.
     pub(crate) fn chain(&self, values: &BTreeMap<EffectToken, EffectValue>) -> Vec<Written> {
-        let rendered: BTreeMap<&str, String> = self
+        let rendered: Option<BTreeMap<&str, String>> = self
             .params
             .iter()
             .map(|param| {
-                (
-                    param.name.as_str(),
-                    rendered(param, values.get(&param.name)),
-                )
+                let text = rendered(param, values.get(&param.name))?;
+                Some((param.name.as_str(), text))
             })
             .collect();
+        let Some(rendered) = rendered else {
+            return Vec::new();
+        };
         self.filters
             .iter()
             .map(|filter| {
@@ -101,6 +103,9 @@ fn fits(shape: &Shape, value: &EffectValue) -> bool {
         (Shape::Choice { options, .. }, EffectValue::Choice(id)) => {
             options.iter().any(|choice| choice.id == *id)
         }
+        (Shape::File { options, .. }, EffectValue::Choice(id)) => {
+            options.iter().any(|file| file.id == *id)
+        }
         _ => false,
     }
 }
@@ -115,12 +120,16 @@ fn expected(shape: &Shape) -> String {
             let ids: Vec<&str> = options.iter().map(|choice| choice.id.as_str()).collect();
             format!("l'un de {}", ids.join(", "))
         }
+        Shape::File { options, .. } => {
+            let ids: Vec<&str> = options.iter().map(|file| file.id.as_str()).collect();
+            format!("l'un de {}", ids.join(", "))
+        }
     }
 }
 
 /// Ce que `param` écrit dans le filtre pour `given`, ou pour son défaut
-/// si `given` manque ou ne va pas.
-fn rendered(param: &Param, given: Option<&EffectValue>) -> String {
+/// si `given` manque ou ne va pas ; `None` pour un fichier non résolu.
+fn rendered(param: &Param, given: Option<&EffectValue>) -> Option<String> {
     let given = given.filter(|value| fits(&param.shape, value));
     match &param.shape {
         Shape::Number { default, scale, .. } => {
@@ -128,21 +137,21 @@ fn rendered(param: &Param, given: Option<&EffectValue>) -> String {
                 Some(EffectValue::Number(number)) => *number,
                 _ => *default,
             };
-            decimal(number, *scale)
+            Some(decimal(number, *scale))
         }
         Shape::Switch { default, on, off } => {
             let lit = match given {
                 Some(EffectValue::Switch(lit)) => *lit,
                 _ => *default,
             };
-            if lit { on.clone() } else { off.clone() }
+            Some(if lit { on.clone() } else { off.clone() })
         }
         Shape::Color { default } => {
             let color = match given {
                 Some(EffectValue::Color(color)) => *color,
                 _ => *default,
             };
-            format!("0x{:02x}{:02x}{:02x}", color.r, color.g, color.b)
+            Some(format!("0x{:02x}{:02x}{:02x}", color.r, color.g, color.b))
         }
         Shape::Choice { default, options } => {
             let id = match given {
@@ -150,7 +159,15 @@ fn rendered(param: &Param, given: Option<&EffectValue>) -> String {
                 _ => default,
             };
             let chosen = options.iter().find(|choice| choice.id == *id);
-            chosen.map_or_else(String::new, |choice| choice.value.clone())
+            Some(chosen.map_or_else(String::new, |choice| choice.value.clone()))
+        }
+        Shape::File { default, options } => {
+            let id = match given {
+                Some(EffectValue::Choice(id)) => id,
+                _ => default,
+            };
+            let chosen = options.iter().find(|file| file.id == *id)?;
+            chosen.resolved.clone()
         }
     }
 }

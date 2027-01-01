@@ -13,7 +13,7 @@ use crate::testing::Machine;
 
 /// Une session sur un projet à deux pistes vidéo, une seconde du média
 /// sur chacune, et les deux clips.
-async fn stacked(
+pub(super) async fn stacked(
     workspace: &Workspace,
     server: crate::server::SvarogServer,
     media: &Path,
@@ -40,7 +40,7 @@ async fn stacked(
 
 /// La ligne `nested` du bloc dans `media_list`, une fois dans l'état
 /// `state`, dans les trente secondes.
-async fn nested(session: &mut Session, state: &str) -> Result<Value, Box<dyn StdError>> {
+pub(super) async fn nested(session: &mut Session, state: &str) -> Result<Value, Box<dyn StdError>> {
     for _ in 0..300 {
         let listed = session.call("media_list", json!({})).await?;
         let rows = success(&listed)?["media"]

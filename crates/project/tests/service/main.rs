@@ -35,6 +35,7 @@ use svarog_media::{
 use svarog_project::{Anywhere, NewProject, ProjectDeps, ProjectService, ProjectSettings};
 use svarog_timeline::{FrameRate, Timeline, TimelineSettings};
 
+mod block;
 mod cycle;
 mod generated;
 mod revision;

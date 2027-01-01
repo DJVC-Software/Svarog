@@ -47,6 +47,13 @@ pub struct Medium {
     /// L'état du pré-rendu d'un bloc imbriqué (SV-525) : `ready`,
     /// `rendering`, `waiting` ou `failed` ; `None` pour un autre média.
     pub nested: Option<String>,
+    /// Où en est le pré-rendu d'un bloc qui se rend, en pour cent
+    /// (SV-526) ; `None` sans rendu en cours.
+    pub progress: Option<u8>,
+    /// Le contenu d'un bloc imbriqué (SV-526), ce que la timeline montre
+    /// quand on l'ouvre ; `None` pour un autre média, ou si le serveur ne
+    /// l'a pas écrit.
+    pub content: Option<svarog_timeline::Nest>,
 }
 
 /// Ce que l'historique du projet peut défaire et refaire : le nom de

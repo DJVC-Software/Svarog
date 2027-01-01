@@ -23,6 +23,8 @@ fn medium() -> Result<Medium, Box<dyn StdError>> {
         generated: None,
         steadying: Vec::new(),
         nested: None,
+        progress: None,
+        content: None,
     })
 }
 

@@ -9,6 +9,7 @@
 use egui::{CollapsingHeader, RichText, ScrollArea, Spinner, Ui};
 
 use super::form::{self, Field, Values};
+use super::frames::Looking;
 use super::{Lab, page};
 use crate::extension::{
     Here, Manifest, Outcome, Place, RENDER, Request, Standing, Status, ToolSpec,
@@ -35,7 +36,7 @@ pub(super) struct Sheet {
 }
 
 /// L'onglet, une carte par extension.
-pub(super) fn show(ui: &mut Ui, lab: &mut Lab, here: &Here) {
+pub(super) fn show(ui: &mut Ui, lab: &mut Lab, (here, looking): (&Here, &Looking<'_>)) {
     let reports: Vec<(Manifest, Standing)> = lab
         .bench
         .reports()
@@ -49,21 +50,26 @@ pub(super) fn show(ui: &mut Ui, lab: &mut Lab, here: &Here) {
             for (index, (manifest, standing)) in reports.iter().enumerate() {
                 style::card().show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    card(ui, lab, (index, manifest, standing), here);
+                    card(ui, lab, (index, manifest, standing), (here, looking));
                 });
                 ui.add_space(6.0);
             }
         });
 }
 
-fn card(ui: &mut Ui, lab: &mut Lab, shown: (usize, &Manifest, &Standing), here: &Here) {
+fn card(
+    ui: &mut Ui,
+    lab: &mut Lab,
+    shown: (usize, &Manifest, &Standing),
+    (here, looking): (&Here, &Looking<'_>),
+) {
     let (index, manifest, standing) = shown;
     ui.label(RichText::new(&manifest.title).size(14.0).strong());
     status(ui, lab, index, &standing.status);
     match manifest.pane.as_ref().map(|pane| (pane.place, &pane.title)) {
         Some((Place::Card, _)) => {
             ui.add_space(8.0);
-            page::section(ui, lab, index, here);
+            page::section(ui, lab, index, (here, looking));
             ui.separator();
         }
         Some((Place::Tab, title)) => {

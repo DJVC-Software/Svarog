@@ -52,6 +52,8 @@ async fn a_described_medium_carries_its_streams_and_its_thumbnail_as_an_image_bl
         "{described}"
     );
     assert_eq!(described["thumbnail"], json!("attached"), "{described}");
+    // Le fichier même, pour une extension qui doit le lire (SV-536).
+    assert_eq!(described["path"], json!(media), "{described}");
     // Le bloc texte que `CallToolResult::structured` pose, puis l'image.
     let blocks = result["content"]
         .as_array()

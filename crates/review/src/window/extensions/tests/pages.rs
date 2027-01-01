@@ -10,6 +10,7 @@ use egui_kittest::kittest::{NodeT, Queryable};
 use tokio::runtime::Runtime;
 
 use super::super::{Lab, page};
+use super::blank;
 use crate::client::tests::stub::Answers;
 use crate::extension::tests::drawing::{PANEL, plans};
 use crate::extension::tests::memory::{Launches, Mounted, PATIENCE};
@@ -27,7 +28,7 @@ fn shown() -> Result<(Harness<'static, Lab>, Launches, Runtime), Box<dyn StdErro
         runtime,
     } = mounted;
     let harness = Harness::new_ui_state(
-        |ui, lab: &mut Lab| page::tab(ui, lab, 0, &Here::default()),
+        |ui, lab: &mut Lab| blank(|looking| page::tab(ui, lab, 0, (&Here::default(), looking))),
         Lab::new(bench),
     );
     Ok((harness, launches, runtime))
@@ -111,7 +112,9 @@ fn a_card_panel_is_drawn_in_the_extensions_tab_without_a_render_form() -> TestRe
         runtime: _runtime,
     } = mounted;
     let mut harness = Harness::new_ui_state(
-        |ui, lab: &mut Lab| super::super::panel::show(ui, lab, &Here::default()),
+        |ui, lab: &mut Lab| {
+            blank(|looking| super::super::panel::show(ui, lab, (&Here::default(), looking)));
+        },
         Lab::new(bench),
     );
     until(&mut harness, "0 appel(s)")?;

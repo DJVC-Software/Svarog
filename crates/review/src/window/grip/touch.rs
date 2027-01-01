@@ -58,6 +58,10 @@ impl Touch {
         // le rouvre (SV-467).
         if response.double_clicked() {
             board::ask(&response.ctx, Ask::Reveal(Pane::Inspector));
+            // Un double-clic sur un bloc l'ouvre dans la timeline (SV-526).
+            if let Some(media) = block.media.as_deref().filter(|_| nested) {
+                crate::window::inside::open(&response.ctx, media);
+            }
         }
         Self {
             press,

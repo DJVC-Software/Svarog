@@ -13,6 +13,12 @@
 //! ce que l'agent relit pour savoir où en sont ses recettes, sans tourner
 //! les pages de tout le catalogue.
 //!
+//! **Le contenu d'un bloc ne part que sur demande** (SV-526) : la
+//! ressource du projet le porte toujours, pour que la fenêtre ouvre un
+//! bloc sans rien redemander ; `media_list` seulement sous
+//! `nested_content`, parce qu'il pèse des tokens que l'agent n'a pas
+//! toujours à lire.
+//!
 //! **Un générateur se cherche une fois par catalogue**, quel que soit le
 //! nombre de ses médias : l'hôte relit le dossier des extensions à chaque
 //! demande (`svarog_review::GeneratorHost`), et la fenêtre relit le
@@ -40,7 +46,7 @@ use crate::server::SvarogServer;
 /// fenêtre de montage lit déjà.
 pub(crate) fn catalog(server: &SvarogServer, service: &ProjectService) -> Vec<Value> {
     server
-        .rows(service)
+        .rows(service, true)
         .into_iter()
         .map(|(_, row)| row)
         .collect()
@@ -66,7 +72,7 @@ impl SvarogServer {
         let page = params.page()?;
         let service = self.project()?;
         service.editor().map_err(ToolError::from)?;
-        let mut rows = self.rows(&service);
+        let mut rows = self.rows(&service, params.nested_content);
         if params.generated {
             rows.retain(|(_, row)| row.get("generated").is_some());
         }
@@ -83,8 +89,9 @@ impl SvarogServer {
 
     /// Chaque média du projet et sa ligne, par identifiant croissant : ceux
     /// de l'index, puis les recettes qui n'ont pas encore de fichier, chaque
-    /// média généré portant sa recette et son état.
-    fn rows(&self, service: &ProjectService) -> Vec<(MediaId, Value)> {
+    /// média généré portant sa recette et son état, chaque bloc son
+    /// contenu si `contents`.
+    fn rows(&self, service: &ProjectService, contents: bool) -> Vec<(MediaId, Value)> {
         let media = service.media();
         let mut rows: BTreeMap<MediaId, Value> = media
             .list()
@@ -107,13 +114,7 @@ impl SvarogServer {
             row["generated"] = said;
         }
         // Les blocs imbriqués, sous leur nom (SV-525).
-        for said in self.nests_said(service) {
-            let row = rows
-                .entry(said.media)
-                .or_insert_with(|| report::promised(said.media, said.duration));
-            row["file_name"] = Value::String(said.name);
-            row["nested"] = said.line;
-        }
+        self.nest_rows(service, &mut rows, contents);
         // Où en sont les analyses des clips stabilisés (SV-522).
         for (id, analyses) in self.analyses(service) {
             if let Some(row) = rows.get_mut(&id) {
@@ -121,6 +122,28 @@ impl SvarogServer {
             }
         }
         rows.into_iter().collect()
+    }
+
+    /// La ligne de chaque bloc de `service` dans `rows`, sous son nom, son
+    /// état, et son contenu si `contents`.
+    fn nest_rows(
+        &self,
+        service: &ProjectService,
+        rows: &mut BTreeMap<MediaId, Value>,
+        contents: bool,
+    ) {
+        let index = service.media().index();
+        for said in self.nests_said(service) {
+            let row = rows
+                .entry(said.media)
+                .or_insert_with(|| report::promised(said.media, said.duration));
+            row["file_name"] = Value::String(said.name);
+            row["nested"] = said.line;
+            if let Some(nested) = index.nested(said.media).filter(|_| contents) {
+                // Un contenu relu du fichier se réécrit toujours.
+                row["nested"]["content"] = serde_json::to_value(&nested.nest).unwrap_or_default();
+            }
+        }
     }
 }
 

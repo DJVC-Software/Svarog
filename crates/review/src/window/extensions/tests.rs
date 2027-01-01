@@ -11,11 +11,14 @@ use tokio::runtime::Runtime;
 
 use super::Lab;
 use super::form::{self, Values};
+use super::frames::Looking;
 use super::panel::{self, RUN, STOP};
+use crate::album::Album;
 use crate::client::tests::stub::Reply;
 use crate::extension::BOUNDS;
 use crate::extension::tests::memory::{Launches, Mounted, PATIENCE};
 use crate::extension::{Here, Status};
+use svarog_timeline::Timecode;
 
 type TestResult = Result<(), Box<dyn StdError>>;
 
@@ -54,7 +57,7 @@ fn shown() -> Result<(Harness<'static, Lab>, Launches, Runtime), Box<dyn StdErro
         selection: vec!["clip-7".into()],
     };
     let harness = Harness::new_ui_state(
-        move |ui, lab: &mut Lab| panel::show(ui, lab, &here),
+        move |ui, lab: &mut Lab| blank(|looking| panel::show(ui, lab, (&here, looking))),
         Lab::new(bench),
     );
     Ok((harness, launches, runtime))
@@ -116,6 +119,17 @@ fn a_running_call_is_shown_and_stopped_from_the_tab() -> TestResult {
     Ok(())
 }
 
+/// `draw` avec ce que voit une fenêtre sans projet lu : un album vide, la
+/// tête de lecture à zéro.
+pub(super) fn blank<T>(draw: impl FnOnce(&Looking<'_>) -> T) -> T {
+    let album = Album::new(None);
+    draw(&Looking {
+        album: &album,
+        scene: None,
+        playhead: Timecode::ZERO,
+    })
+}
+
 fn schema() -> Map<String, Value> {
     let schema = json!({
         "type": "object",
@@ -164,4 +178,5 @@ fn a_missing_or_unreadable_field_is_named_and_an_empty_option_is_left_out() {
     );
 }
 
+mod frames;
 mod pages;

@@ -34,6 +34,7 @@ const COLOR: &str = "#ffffffff";
 mod cutout;
 mod dress;
 mod grouping;
+mod inside;
 mod layer;
 mod master;
 mod other;
@@ -42,13 +43,11 @@ mod recipe;
 mod setting;
 mod tracking;
 
-use other::other;
 pub(in crate::client) use setting::{add_track, leveled};
 
-/// L'appel qui porte `op` : `timeline_edit`, ou l'un des outils que
-/// [`other`] nomme.
+/// L'appel qui porte `op` : `timeline_edit`, ou l'outil que `other.rs` nomme.
 pub(super) fn edit(op: &Op) -> CallToolRequestParams {
-    if let Some(call) = other(op) {
+    if let Some(call) = inside::routed(op) {
         return call;
     }
     let arguments = match op {
@@ -86,7 +85,7 @@ pub(super) fn edit(op: &Op) -> CallToolRequestParams {
         Op::Extract { range: span } => fields([("op", text("extract")), ("range", range(*span))]),
         Op::Follow { clip, tracking } => tracking::followed(clip, tracking),
         Op::Batch(ops) => batch(ops),
-        // [`other`] a pris les autres.
+        // `inside::routed` a pris les autres.
         _ => JsonObject::new(),
     };
     CallToolRequestParams::new("timeline_edit").with_arguments(arguments)

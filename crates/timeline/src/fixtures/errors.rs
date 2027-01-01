@@ -262,6 +262,7 @@ fn nest_samples(ids: &Ids) -> Vec<Error> {
         .into(),
         NestError::Stale.into(),
         NestError::Retimed { clip: ids.clip }.into(),
+        NestError::NotABlock { media: ids.media }.into(),
     ]
 }
 

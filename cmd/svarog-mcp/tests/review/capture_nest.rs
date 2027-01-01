@@ -3,8 +3,9 @@
 //! sur « V2 » (0 à 2 s) et « V3 » (1 à 3 s). Dans la fenêtre, les deux
 //! choisis, puis Ctrl+G : le serveur en fait « Bloc 1 » et le pré-rend.
 //! Ce que `just capture` écrit dans `target/captures/imbrique-en-cours.png`
-//! (le pavé voilé tant que le pré-rendu tourne, s'il se voit) et
-//! `imbrique.png` (le bloc prêt).
+//! (le pavé voilé tant que le pré-rendu tourne, s'il se voit),
+//! `imbrique.png` (le bloc prêt) et `bloc-ouvert.png` (le bloc ouvert par
+//! un double-clic, son fil d'Ariane au-dessus des pistes, SV-526).
 
 use std::error::Error as StdError;
 use std::path::Path;
@@ -56,15 +57,22 @@ fn the_nested_block_is_written_as_pictures() -> Result<(), Box<dyn StdError>> {
     patiently(&mut shown, |shown| {
         shown.harness.query_all_by_label("Bloc 1").next().is_some()
     })?;
+    rendered(&painter, &mut shown)?;
+    opened(&mut shown)?;
+    save(&painter, &shown, "bloc-ouvert")
+}
+
+/// Le bloc pris en image pendant son pré-rendu, s'il se voit, puis prêt.
+fn rendered(painter: &Painter, shown: &mut Shown) -> Result<(), Box<dyn StdError>> {
     if shown
         .harness
         .query_all_by_label_contains("pré-rendu")
         .next()
         .is_some()
     {
-        save(&painter, &shown, "imbrique-en-cours")?;
+        save(painter, shown, "imbrique-en-cours")?;
     }
-    patiently(&mut shown, |shown| {
+    patiently(shown, |shown| {
         shown
             .harness
             .query_all_by_label_contains("pré-rendu")
@@ -72,7 +80,23 @@ fn the_nested_block_is_written_as_pictures() -> Result<(), Box<dyn StdError>> {
             .is_none()
     })?;
     shown.harness.run_steps(6);
-    save(&painter, &shown, "imbrique")
+    save(painter, shown, "imbrique")
+}
+
+/// Un double-clic sur le pavé du bloc, jusqu'à son fil d'Ariane (SV-526).
+fn opened(shown: &mut Shown) -> Result<(), Box<dyn StdError>> {
+    for _ in 0..2 {
+        let left = |node: &egui_kittest::Node<'_>| node.rect().left();
+        let nodes = shown.harness.query_all_by_label("Bloc 1");
+        let node = nodes.max_by(|a, b| left(a).total_cmp(&left(b)));
+        node.ok_or("« Bloc 1 » absent")?.click();
+        shown.harness.step();
+    }
+    patiently(shown, |shown| {
+        shown.harness.query_by_label("Projet").is_some()
+    })?;
+    shown.harness.run_steps(6);
+    Ok(())
 }
 
 /// Maj+clic sur le clip `label` de la timeline : le plus à droite des

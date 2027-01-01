@@ -62,6 +62,7 @@ nommant le bloc.
 | `table` | `columns` : 1 à 8 titres ; `rows` : 200 lignes au plus, une cellule par colonne | un tableau rayé, les titres en retrait ; il défile s'il est plus large que le panneau |
 | `chart` | `shape` : `bars` ou `line` ; `points` : 1 à 120 `{"label", "value"}` ; `title`, `unit` facultatifs | des barres à l'accent sur une piste grise, dans l'ordre des points, la valeur au bout ; ou une courbe graduée sur une aire légère, la valeur au survol |
 | `buttons` | `buttons` : 1 à 6 `{"label", "tool", "arguments"?, "primary"?}` | une rangée de boutons ; le premier `primary` du panneau est plein, les autres neutres |
+| `frames` | `frames` : 1 à 9 `{"clip_id", "label", "tool", "arguments"?, "key"?, "chosen"?}` ; un seul bloc `frames` par panneau | des vignettes côte à côte : l'image du clip `clip_id` sous la tête de lecture de la fenêtre, son libellé dessous ; chacune est un bouton (SV-536, ADR 0024) |
 
 - Les cellules et les libellés sont des chaînes : écrivez les nombres à la
   française (« 3,0 s », « 12 345 »). Les valeurs d'un graphique sont des
@@ -72,6 +73,27 @@ nommant le bloc.
   que l'extension ne publie pas grise le bouton, sa raison au survol.
   Ce que l'outil répond s'affiche sous les blocs, puis les blocs sont
   redemandés.
+
+### Les vignettes de clips (`frames`)
+
+Une vignette ne porte **aucune image** : elle nomme un clip de la timeline
+(`clip_id`, tel que `timeline_inspect` le rend), et la fenêtre dessine
+l'image de ce clip sous **sa** tête de lecture, tirée de son album, comme
+la bande de la timeline. L'image suit donc la tête de lecture sans que
+`panel_render` soit rappelé, à la demi-seconde d'en dessous ; hors du
+clip, la case dit « hors du plan », et « clip absent » pour un clip que la
+scène n'a pas.
+
+- Un clic appelle `tool` avec `arguments`, comme un bouton ; une vignette
+  n'est jamais l'action principale.
+- `key`, un seul chiffre de `"1"` à `"9"`, fait de même au clavier, sans
+  modificateur, tant que le panneau est montré et qu'aucun champ texte n'a
+  le focus. Deux vignettes n'ont pas la même touche.
+- `chosen` trace l'accent autour de la vignette, et son libellé finit par
+  « à l'antenne ».
+
+L'exemple est [`examples/extensions/multicam`](../../examples/extensions/multicam) :
+une vignette par angle, la touche de son numéro.
 
 ```json
 {"blocks": [

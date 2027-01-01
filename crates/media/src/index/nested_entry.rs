@@ -140,4 +140,4 @@ impl MediaIndex {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

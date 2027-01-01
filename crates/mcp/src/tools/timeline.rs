@@ -173,8 +173,15 @@ impl SvarogServer {
         // C'est le service qui dit qu'aucun projet n'est ouvert
         // (`no_project`) : l'adaptateur n'a rien à redire de l'état.
         let editor = service.editor().map_err(ToolError::from)?;
-        query.resolve(editor.timeline())?;
-        let page = inspect(editor.timeline(), &Rank::of(editor), &query)?;
+        // Le contenu d'un bloc se lit sous le rang du projet (SV-526) :
+        // c'est dans son historique qu'un geste du bloc fait un pas.
+        let inside = match query.block {
+            Some(block) => Some(service.block_timeline(block).map_err(ToolError::from)?),
+            None => None,
+        };
+        let timeline = inside.as_ref().unwrap_or_else(|| editor.timeline());
+        query.resolve(timeline)?;
+        let page = inspect(timeline, &Rank::of(editor), &query)?;
         Ok(CallToolResult::structured(page))
     }
 }

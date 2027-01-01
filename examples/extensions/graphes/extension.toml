@@ -3,7 +3,7 @@
 # Le contrat est dans docs/extensions/generateurs.md.
 name = "graphes"
 title = "Graphes animés"
-version = "0.1.0"
+version = "0.1.1"
 description = "Une courbe qui se trace, des barres qui montent, une carte de liens d'enquête."
 command = ["python3", "main.py"]
 provides = ["generator"]

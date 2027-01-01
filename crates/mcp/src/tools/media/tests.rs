@@ -23,6 +23,7 @@ use crate::testing::{self, Session, TestResult, Workspace};
 
 mod analyzing;
 mod beating;
+mod blocks;
 mod catalog;
 mod cutting;
 mod describing;

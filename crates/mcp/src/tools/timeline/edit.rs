@@ -39,14 +39,15 @@ use rmcp::handler::server::router::tool::ToolRoute;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::CallToolResult;
 use serde_json::Value;
-use svarog_timeline::{Editor, Error, MediaCatalog};
+use svarog_project::ProjectService;
+use svarog_timeline::{Editor, Error, MediaCatalog, MediaId};
 
 use crate::error::adapter::INVALID_PARAMS;
 use crate::error::{ToolError, ToolFailure, tool_error};
 use crate::schema::{SchemaError, described_tool};
 use crate::server::SvarogServer;
 
-use self::params::{Edit, EditParams, Op, Ranked};
+use self::params::{Edit, EditParams, Op};
 // La nature d'une piste à la frontière, que `project_new` lit aussi pour
 // les pistes qu'il pose (SV-430).
 pub(in crate::tools) use self::params::{
@@ -204,6 +205,8 @@ impl SvarogServer {
         if let Some(answer) = self.nesting(&params)? {
             return Ok(answer);
         }
+        // Un lot peut écrire le contenu d'un bloc (SV-526, `batch.rs`).
+        let block = batch::block(&params)?;
         let held = self.with_paths_imported(&mut params)?;
         let edit = params.edit()?;
         if let Some(answer) = self.steady_cancelled(&edit)? {
@@ -222,21 +225,16 @@ impl SvarogServer {
         let (edit, snapped) = snap::resolved(&mut service, edit)?;
         // Une LUT se lit et se juge avant la commande (`lut.rs`).
         let edit = lut::checked(edit, self.roots())?;
-        // La garde de `seen` et la commande sous la même garde du verrou
-        // (`stale.rs`).
-        self.judged(&service, &edit)?;
+        // La garde de `seen` et la commande sous le même verrou (`stale.rs`).
+        self.judged(&service, &edit, block)?;
         // Avant la commande : elle prête l'éditeur en écriture, et l'index
         // vit à côté de lui dans le même service.
         let catalog = service.media().index().catalog();
-        let done = match edit {
-            Edit::One(op) => service
-                .command(|editor| {
-                    let created = apply(editor, &catalog, op)?;
-                    Ok(Done::new(created, editor))
-                })
-                .map_err(ToolError::from)?,
-            Edit::Batch(ops) => play_batch(&mut service, &catalog, ops)?,
-        };
+        let done = commanded(&mut service, &catalog, (edit, block))?;
+        // Un bloc changé se pré-rend de nouveau (`tools/nesting`).
+        if block.is_some() {
+            self.nest_again(&mut service);
+        }
         // Un réglage de la stabilisation lance l'analyse (`steadying.rs`).
         if retry {
             self.steady_again(&service);
@@ -261,36 +259,25 @@ fn told(mut answer: Value, snapped: Vec<Value>, followed: Vec<Value>) -> Value {
     answer
 }
 
-/// Joue le lot `ops` par la commande de `service`, et nomme le rang d'un
-/// refus du domaine.
-///
-/// Le rang ne traverse pas la commande, qui ne connaît que le refus du
-/// domaine : il est gardé à côté, avec ce refus, pour envelopper ce dernier
-/// directement plutôt que sous le `command` du service.
+/// `edit` joué par la commande de `service`, sur la timeline du projet ou,
+/// pour un lot, sur le contenu de `block` (SV-526).
 ///
 /// # Errors
 ///
-/// `batch_failed` sur le refus d'une opération ; ce que le service refuse
-/// d'autre — la sauvegarde automatique — tel quel.
-fn play_batch(
-    service: &mut svarog_project::ProjectService,
+/// Ce que la commande refuse ; `batch_failed` sur le refus d'une opération
+/// d'un lot.
+fn commanded(
+    service: &mut ProjectService,
     catalog: &MediaCatalog,
-    ops: Vec<Ranked>,
+    (edit, block): (Edit, Option<MediaId>),
 ) -> Result<Done, ToolError> {
-    let names: Vec<String> = ops.iter().map(|ranked| ranked.name.clone()).collect();
-    let mut refused = None;
-    let done = service.command(|editor| {
-        let created = batch::play(editor, catalog, ops).map_err(|refusal| {
-            refused = Some((refusal.index, refusal.source.clone()));
-            refusal.source
-        })?;
-        Ok(Done::new(created, editor))
-    });
-    done.map_err(|why| match refused {
-        Some((index, source)) => {
-            let name = names.get(index).map_or("", String::as_str);
-            failed(index, name, &ToolError::from(source))
-        }
-        None => ToolError::from(why),
-    })
+    match edit {
+        Edit::One(op) => service
+            .command(|editor| {
+                let created = apply(editor, catalog, op)?;
+                Ok(Done::new(created, editor))
+            })
+            .map_err(ToolError::from),
+        Edit::Batch(ops) => batch::played(service, catalog, (ops, block)),
+    }
 }

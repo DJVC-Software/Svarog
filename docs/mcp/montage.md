@@ -762,6 +762,32 @@ chaque membre absent garde sa valeur :
   ralenti, inversé ou figé est refusé (`nest_retimed`).
 - Ni l'un ni l'autre ne se joue dans un lot (`nest_in_batch`).
 
+### Éditer le contenu d'un bloc (SV-526)
+
+Le contenu se lit et s'écrit sans désimbriquer, par le `media_id` du bloc
+(la ligne `nested` de `media_list`) :
+
+```json
+{"name": "timeline_inspect", "arguments": {"block": "17"}}
+{"name": "timeline_edit", "arguments": {"op": "batch", "block": "17",
+  "ops": [{"op": "split", "track": "V2", "at": "2/5"}]}}
+```
+
+- `timeline_inspect {block}` rend les pistes et les clips du bloc, depuis
+  zéro, sous le rang d'historique du projet.
+- `timeline_edit` `batch {block, ops}` joue ses opérations sur ce contenu,
+  tout ou rien, en **un pas de l'historique du projet** : `timeline_undo`
+  le défait sous le nom `batch`, entre les gestes du montage. Les clips
+  posés dans un bloc prennent des identifiants jamais servis dans le
+  projet.
+- Le bloc garde son identifiant et son nom ; sa clé change, il se
+  pré-rend de nouveau (`nested.state` repasse par `rendering`) et sert
+  l'ancien fichier jusqu'au neuf. Défaire adopte aussitôt le fichier de
+  l'ancien contenu s'il est encore dans le cache.
+- Refusé : un média qui n'est pas un bloc (`command`, source
+  `not_a_block`) ; un contenu laissé vide (`nest_empty`), ou qui porterait
+  une transition (`nest_transition`) ou un calque (`nest_wrong_kind`).
+
 ## Ce qu'il ne faut plus faire
 
 - Rendre une piste muette avant l'export, puis la remettre : `mute` le

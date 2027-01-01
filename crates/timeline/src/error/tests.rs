@@ -19,8 +19,8 @@ type TestResult = Result<(), Error>;
 /// Les variantes d'[`Error`], sous-enums compris : 30 propres, 3 de
 /// [`GridError`], 2 de [`LayerError`], 7 de [`LinkError`], 3 de
 /// [`ParseError`], 2 de [`HistoryError`], 2 de [`TextError`], 2 de
-/// [`NameError`], 7 de [`NestError`].
-const VARIANTS: usize = 59;
+/// [`NameError`], 8 de [`NestError`].
+const VARIANTS: usize = 60;
 
 /// Les identifiants que la variante porte, et que son message montre.
 fn identifiers(error: &Error) -> Vec<AnyId> {
@@ -100,6 +100,7 @@ fn nest_identifiers(nest: &NestError) -> Vec<AnyId> {
         NestError::WrongKind { track } => vec![track.into()],
         NestError::Transition { clip } | NestError::Retimed { clip } => vec![clip.into()],
         NestError::SplitsLink { clip, group } => vec![clip.into(), group.into()],
+        NestError::NotABlock { media } => vec![media.into()],
     }
 }
 

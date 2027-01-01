@@ -72,4 +72,4 @@ pub use self::load::{LoadReport, load};
 pub use self::lock::ProjectLock;
 pub use self::relink::MissingMedia;
 pub use self::save::save;
-pub use self::tidy::tidy_generated;
+pub use self::tidy::{tidy_generated, tidy_nested};

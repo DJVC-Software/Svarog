@@ -89,3 +89,56 @@ fn an_answer_without_blocks_is_refused() {
     assert!(read(json!({ "texte": "bonjour" })).is_err());
     assert!(read(json!([])).is_err());
 }
+
+/// LE CRITÈRE : des vignettes se lisent avec leur clip, leur outil, leur
+/// touche de 1 à 9 et leur marque (SV-536) ; une vignette n'est jamais
+/// l'action principale.
+#[test]
+fn frames_are_read_with_their_clip_key_and_mark() -> Result<(), String> {
+    let blocks = read(panel(&json!([{ "type": "frames", "frames": [
+        { "clip_id": "12", "label": "Angle 1", "tool": "cut",
+          "arguments": { "angle": 1 }, "key": "1", "chosen": true },
+        { "clip_id": "13", "label": "Angle 2", "tool": "cut" },
+    ]}])))?;
+    let [Block::Frames(frames)] = blocks.as_slice() else {
+        return Err("pas de vignettes".into());
+    };
+    assert_eq!(frames[0].clip_id, "12");
+    assert_eq!(frames[0].key, Some(1));
+    assert!(frames[0].chosen && !frames[0].action.primary);
+    assert_eq!(frames[0].action.arguments["angle"], 1);
+    assert_eq!((frames[1].key, frames[1].chosen), (None, false));
+    Ok(())
+}
+
+/// LE CRITÈRE : une touche qui n'est pas un seul chiffre de 1 à 9, deux
+/// vignettes d'une même touche, plus de neuf vignettes, une image ou une
+/// adresse, ou deux rangées de vignettes refusent la réponse entière.
+///
+/// Les mutations qu'il tue : « 0 » ou « 10 » admis, qui ne seraient la
+/// touche d'aucune vignette ; deux vignettes qui se disputent un chiffre ;
+/// une image de l'extension laissée passer.
+#[test]
+fn frames_beyond_their_bounds_refuse_the_whole_answer() {
+    let frame = |key: &str| json!({ "clip_id": "1", "label": "A", "tool": "t", "key": key });
+    let ten: Vec<Value> = (1..=10)
+        .map(|_| json!({ "clip_id": "1", "label": "A", "tool": "t" }))
+        .collect();
+    let row = |frames: Value| json!({ "type": "frames", "frames": frames });
+    let cases = [
+        json!([row(json!([frame("0")]))]),
+        json!([row(json!([frame("10")]))]),
+        json!([row(json!([frame("a")]))]),
+        json!([row(json!([frame("2"), frame("2")]))]),
+        json!([row(Value::Array(ten))]),
+        json!([row(json!([]))]),
+        json!([row(
+            json!([{ "clip_id": "1", "label": "A", "tool": "t", "png": "AAAA" }])
+        )]),
+        json!([row(json!([{ "clip_id": "", "label": "A", "tool": "t" }]))]),
+        json!([row(json!([frame("1")])), row(json!([frame("2")]))]),
+    ];
+    for case in cases {
+        assert!(read(panel(&case)).is_err(), "{case}");
+    }
+}

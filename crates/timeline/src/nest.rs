@@ -148,6 +148,35 @@ impl Nest {
     }
 }
 
+impl Nest {
+    /// Le contenu que porte `timeline`, la timeline de travail d'un bloc
+    /// ouvert (SV-526) après qu'un geste l'a changée : ses pistes telles
+    /// quelles, jugées comme une pose les juge.
+    ///
+    /// # Errors
+    ///
+    /// Celles de la relecture : aucun clip, une transition, un calque.
+    pub fn of(timeline: &Timeline) -> Result<Self, Error> {
+        Self::new(timeline.tracks().to_vec())
+    }
+
+    /// Le contenu monté pour s'éditer (SV-526), aux réglages `settings` :
+    /// la timeline de [`Nest::timeline`], qui tire ses identifiants neufs
+    /// de `ids`, le générateur du projet. Il y est déplacé, et `ids` reste
+    /// vide jusqu'à ce que l'appelant le reprenne de la timeline
+    /// ([`Timeline::ids_mut`]) : un clip posé dans un bloc ne prend ainsi
+    /// jamais l'identifiant d'un clip du montage.
+    ///
+    /// # Errors
+    ///
+    /// Celles de [`Nest::timeline`] ; `ids` est alors intact.
+    pub fn opened(&self, settings: TimelineSettings, ids: &mut IdGen) -> Result<Timeline, Error> {
+        let mut timeline = Timeline::mounted(settings, IdGen::new(), &self.tracks)?;
+        std::mem::swap(timeline.ids_mut(), ids);
+        Ok(timeline)
+    }
+}
+
 impl TryFrom<Stored> for Nest {
     type Error = Error;
 

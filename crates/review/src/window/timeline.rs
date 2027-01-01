@@ -10,24 +10,16 @@
 //! l'arbre d'accessibilité, à ses bornes non rognées : les épreuves y
 //! lisent ce que la vue montre et où, sans carte graphique ni police.
 //!
-//! **Seul ce que la vue montre est dessiné.** Chaque rangée se lit par
-//! `Row::within` sur l'intervalle visible, les marqueurs par
-//! `Scene::markers` : une image qui soumettrait les mille clips de
-//! `fixtures::large(1_000)` les paierait tous pour en montrer une poignée.
+//! **Seul ce que la vue montre est dessiné** (`Row::within`,
+//! `Scene::markers`) : mille clips ne se paient pas pour une poignée vue.
 //!
-//! **La vue ne prend que la hauteur qui lui reste.** Allouée à la hauteur
-//! de toutes ses pistes, elle débordait du panneau, qui coupait les
-//! dernières sans recours. La bande des pistes défile donc d'elle-même
-//! (`lanes.rs`), la règle et les marqueurs restant en haut, la rangée des
-//! sous-titres en bas.
+//! **La vue ne prend que la hauteur qui lui reste** : la bande des pistes
+//! défile (`lanes.rs`), règle et marqueurs en haut, sous-titres en bas.
 //!
-//! **Le temps devient pixel ici, et seulement par `Viewport::x_of`.** Le
-//! bord gauche du temps tombe sur un pixel entier, pour qu'un instant rond
-//! y tombe exactement ; l'abscisse que `x_of` rend n'est pas arrondie une
-//! seconde fois, et une trame à 25 i/s, 1,6 pixel à 40 pixels par seconde,
-//! ne se dessine pas à 2. Dans l'autre sens, un pointeur devient un écart
-//! en pixels entiers depuis ce bord, puis un instant exact par
-//! `Viewport::time_at` : jamais un flottant rendu en temps.
+//! **Le temps devient pixel ici, et seulement par `Viewport::x_of`**, son
+//! bord gauche sur un pixel entier, l'abscisse jamais arrondie deux fois
+//! (une trame à 25 i/s, 1,6 pixel, ne se dessine pas à 2). Un pointeur
+//! redevient un instant exact par `Viewport::time_at`, jamais un flottant.
 //!
 //! **Les poignées** (`grip.rs`). Le geste en cours suit le pointeur avant
 //! que la bande ne se dessine, pour que l'aperçu de l'image soit celui de
@@ -58,6 +50,7 @@ use super::Ask;
 use super::captions::{self, Captioned, Captioner, Row};
 use super::grip::Hand;
 use super::input;
+use super::inside::Inside;
 use super::lanes::{self, Look};
 use super::{beats, points, rack, retention, ruler, sweep};
 use crate::album::Album;
@@ -140,6 +133,8 @@ pub(super) struct View<'a> {
     pub(super) fill: bool,
     /// Les courbes de rétention du projet, au-dessus de la règle (SV-464).
     pub(super) curves: &'a [Overlay],
+    /// Le bloc ouvert (SV-526) : son fil d'Ariane, où vont les gestes.
+    pub(super) inside: &'a Inside,
 }
 
 /// Dessine la scène de `view` telle que sa vue la montre, sur toute la
@@ -149,6 +144,7 @@ pub(super) struct View<'a> {
 /// demande.
 pub(super) fn show(ui: &mut Ui, view: View<'_>) -> Option<Ask> {
     let (scene, sight, hand) = (view.scene, view.sight, view.hand);
+    view.inside.crumbs(ui);
     retention::band(ui, view.curves, (scene, view.free), sight);
     let canvas = lay_out(ui, scene, (view.album, view.fill), sight);
     let released = hand
@@ -156,10 +152,7 @@ pub(super) fn show(ui: &mut Ui, view: View<'_>) -> Option<Ask> {
         .or_else(|| hand.carried(ui, scene, &canvas));
     ui.painter_at(canvas.area)
         .rect_filled(canvas.area, 0.0, ui.visuals().extreme_bg_color);
-    ruler::scrub(ui, &canvas, scene, sight);
-    if let Some(swept) = sweep::show(ui, &canvas, scene) {
-        hand.swept(swept);
-    }
+    scrubbed(ui, &canvas, scene, (sight, hand));
     let look = Look {
         scene,
         preview: hand.shown(),
@@ -187,7 +180,15 @@ pub(super) fn show(ui: &mut Ui, view: View<'_>) -> Option<Ask> {
     let read = captioned(hand, asked).or_else(|| drop::show(ui, scene, &canvas));
     let edit = released.or(commanded).or(added).or(menu);
     let edit = edit.or_else(|| typed(ui, scene, (hand, sight, &stage), view.free));
-    edit.map(Ask::Write).or(read)
+    view.inside.tagged(edit).map(Ask::Write).or(read)
+}
+
+/// La tête posée dans la règle, puis le rectangle de sélection tiré.
+fn scrubbed(ui: &Ui, canvas: &Canvas, scene: &Scene, (sight, hand): (&mut Sight, &mut Hand)) {
+    ruler::scrub(ui, canvas, scene, sight);
+    if let Some(swept) = sweep::show(ui, canvas, scene) {
+        hand.swept(swept);
+    }
 }
 
 /// Ce qui accompagne un geste tenu : les guides de l'aimant (SV-432) et

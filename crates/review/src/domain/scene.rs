@@ -56,6 +56,7 @@ mod current;
 mod cuts;
 mod facts;
 mod generation;
+mod inside;
 mod item;
 mod links;
 mod page;
@@ -246,6 +247,11 @@ fn catalogue(rows: impl IntoIterator<Item = MediaRow>) -> Vec<Medium> {
                 duration: row.duration,
                 generated: row.generated,
                 steadying: row.stabilization,
+                progress: row.nested.as_ref().and_then(|nesting| nesting.progress),
+                content: row
+                    .nested
+                    .as_ref()
+                    .and_then(|nesting| nesting.content.clone()),
                 nested: row.nested.map(|nesting| nesting.state),
             }
         })

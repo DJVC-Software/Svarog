@@ -16,15 +16,29 @@
       ]
     },
     {
+      "name": "etalonnage",
+      "title": "Étalonnage",
+      "description": "Roues lift, gamma, gain, température, courbes, vibrance, et trois looks prêts.",
+      "category": "image",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 2407,
+      "sha256": "c2e4844b86114d50abb1537e0a212a0767dec81fe186d0d94c694b0f59650d23",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-etalonnage-0.1.0/etalonnage-0.1.0.tar.gz",
+      "provides": [
+        "effect"
+      ]
+    },
+    {
       "name": "graphes",
       "title": "Graphes animés",
       "description": "Une courbe qui se trace, des barres qui montent, une carte de liens d'enquête.",
       "category": "generation",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "svarog": "0.0.0",
-      "size": 6472,
-      "sha256": "2b876dd78f021752a22ab9254f2dffa2e514e333d171c956a1ac4d43525ca95a",
-      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-graphes-0.1.0/graphes-0.1.0.tar.gz",
+      "size": 6570,
+      "sha256": "df0bd72f841173783e18b64118e8f5472817b5ba4a11fd410fa1cc3ab04d914f",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-graphes-0.1.1/graphes-0.1.1.tar.gz",
       "provides": [
         "generator"
       ]
@@ -41,6 +55,21 @@
       "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-marqueur-0.1.0/marqueur-0.1.0.tar.gz",
       "provides": [
         "tools"
+      ]
+    },
+    {
+      "name": "multicam",
+      "title": "Multicaméra",
+      "description": "Synchronise plusieurs prises par le son et coupe entre les angles, touches 1 à 9.",
+      "category": "montage",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 10414,
+      "sha256": "eae69a9d7524e4a28cf86600fb1e8cd1389116fa32f992c58e1b2f52a1ad3352",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-multicam-0.1.0/multicam-0.1.0.tar.gz",
+      "provides": [
+        "tools",
+        "panel"
       ]
     },
     {
@@ -76,11 +105,11 @@
       "title": "Scène Blender",
       "description": "Une scène 3D rendue par Blender : un fichier .blend, un script de scène, ou un titre 3D de démonstration.",
       "category": "generation",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "svarog": "0.0.0",
-      "size": 10204,
-      "sha256": "3c210680b096f88f0ce402d676d20e2098f6b2786a49f5cd232f8609a15ebbcc",
-      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-scene-blender-0.1.0/scene-blender-0.1.0.tar.gz",
+      "size": 10293,
+      "sha256": "cf274714678a2c3c5a8ee5267a201224fb37972723986700f9baaec97b4a6b3f",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-scene-blender-0.1.1/scene-blender-0.1.1.tar.gz",
       "provides": [
         "generator"
       ]
@@ -90,11 +119,11 @@
       "title": "Scène three.js",
       "description": "Une page web three.js rendue image par image : votre page, ou un objet 3D qui tourne au-dessus d'un texte en relief.",
       "category": "generation",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "svarog": "0.0.0",
-      "size": 205594,
-      "sha256": "6020f77d8f12983cdea821703f3363f47a2969b4dc1025d7f42b6a783b33fed2",
-      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-scene-three-0.1.0/scene-three-0.1.0.tar.gz",
+      "size": 205697,
+      "sha256": "32fad522a2955f83172b9aae26b571c60affd1c2cbb26c51574bce8b5baf782c",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-scene-three-0.1.1/scene-three-0.1.1.tar.gz",
       "provides": [
         "generator"
       ]
@@ -104,13 +133,27 @@
       "title": "Titres animés",
       "description": "Un bandeau bas, un titre d'ouverture, un compteur qui monte, un appel à s'abonner ; sur fond transparent. Demande Python 3 et pycairo.",
       "category": "titres",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "svarog": "0.0.0",
-      "size": 10996,
-      "sha256": "776835e71839417cabbc3351372783e244974a5bd006bec14358817dd74fcd37",
-      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-titres-0.1.0/titres-0.1.0.tar.gz",
+      "size": 11089,
+      "sha256": "c8b62c88705a0f53e01838e13f6910c1fb5459360825e61d6bef8e2eff184513",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-titres-0.1.1/titres-0.1.1.tar.gz",
       "provides": [
         "generator"
+      ]
+    },
+    {
+      "name": "voix-nette",
+      "title": "Voix nette",
+      "description": "Débruitage neuronal (RNNoise), voix radio, souffle et bourdonnement secteur, réglables clip par clip.",
+      "category": "son",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 326068,
+      "sha256": "a9c67527017c76f0517cf03a53772e7a94f8b493f71aa964d21ecf7cde1acf11",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-voix-nette-0.1.0/voix-nette-0.1.0.tar.gz",
+      "provides": [
+        "effect"
       ]
     }
   ]

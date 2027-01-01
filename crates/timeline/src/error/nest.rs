@@ -7,7 +7,7 @@
 //! `error.rs` reste à sa taille, et la table des codes du serveur MCP en
 //! fait un bras.
 
-use crate::ids::{ClipId, LinkGroupId, TrackId};
+use crate::ids::{ClipId, LinkGroupId, MediaId, TrackId};
 
 /// Règle d'un bloc imbriqué violée.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -51,5 +51,12 @@ pub enum NestError {
     Retimed {
         /// Le bloc.
         clip: ClipId,
+    },
+    /// Éditer un bloc (SV-526) nomme un média que le projet garde en
+    /// bloc imbriqué ; celui-là n'en est pas un.
+    #[error("média {media:?} : ce n'est pas un bloc imbriqué")]
+    NotABlock {
+        /// Le média nommé.
+        media: MediaId,
     },
 }
