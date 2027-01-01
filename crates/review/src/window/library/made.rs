@@ -5,9 +5,12 @@
 use super::row::{Kind, detail};
 use crate::domain::{Making, Medium};
 
-/// La nature de `medium` : celle que son générateur produit, sinon celle
-/// que son nom dit.
+/// La nature de `medium` : celle que son générateur produit, vidéo pour
+/// un bloc imbriqué (SV-525), sinon celle que son nom dit.
 pub(super) fn kind(medium: &Medium) -> Kind {
+    if medium.nested.is_some() {
+        return Kind::Video;
+    }
     let Some(made) = &medium.generated else {
         return Kind::of(medium.name.as_deref().unwrap_or(&medium.id));
     };
@@ -64,6 +67,7 @@ mod tests {
             duration,
             generated: Some(made),
             steadying: Vec::new(),
+            nested: None,
         })
     }
 

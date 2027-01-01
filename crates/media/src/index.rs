@@ -34,11 +34,13 @@ use crate::port::Prober;
 use crate::sequence;
 
 pub use self::generated_entry::Produced;
+pub use self::nested_entry::Nested;
 pub use self::proxy_view::ProxyView;
 pub(crate) use self::sequence_entry::count;
 
 mod generated_entry;
 mod lookup;
+mod nested_entry;
 mod presented;
 mod proxy_view;
 mod recalled;
@@ -83,6 +85,13 @@ pub struct MediaIndex {
     /// schéma 3, que sa migration pose (`project/migrations/generated.rs`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     generated: BTreeMap<MediaId, Generated>,
+    /// Les blocs imbriqués (SV-525, ADR 0023) : le contenu de chacun, sous
+    /// son identifiant, qu'il ait déjà un fichier rendu ou pas encore.
+    ///
+    /// Tu quand il est vide, comme `generated` : un projet sans bloc
+    /// s'écrit comme avant, et un projet d'avant se relit sans migration.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    nested: BTreeMap<MediaId, Nested>,
     /// Les analyses de stabilisation finies (SV-522), par média et force
     /// d'analyse : le fichier de `vidstabdetect` que le rendu lit.
     ///
@@ -229,6 +238,7 @@ impl MediaIndex {
     pub fn remove(&mut self, id: MediaId) -> Result<MediaEntry, Error> {
         let entry = self.entries.remove(&id).ok_or(Error::UnknownMedia { id })?;
         self.generated.remove(&id);
+        self.nested.remove(&id);
         Ok(entry)
     }
 }

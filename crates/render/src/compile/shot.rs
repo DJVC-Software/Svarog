@@ -23,6 +23,7 @@ use svarog_timeline::{TimeRange, Timecode, Timeline, Track, TrackId};
 use crate::domain::{Error, check_range, overflow};
 use crate::graph::FilterGraph;
 
+use super::compose::Ground;
 use super::transitions::{self, Planning};
 use super::video::Overlays;
 use super::{Assets, Builder, text, track, window};
@@ -39,6 +40,11 @@ pub struct Shot<'a> {
     /// Vrai pour le son d'une lecture : les pistes guide y entrent comme
     /// les autres. Faux partout ailleurs, et d'abord à l'export.
     pub audition: bool,
+    /// Vrai pour un rendu qui garde l'alpha (SV-525, le pré-rendu d'un
+    /// bloc imbriqué) : ce que la piste du fond ne couvre pas est
+    /// transparent, et non noir, pour que le bloc laisse voir ce qui est
+    /// sous lui. Faux partout ailleurs.
+    pub clear: bool,
 }
 
 /// Les pistes que le mélange garde, parmi celles qu'on entend.
@@ -104,6 +110,7 @@ pub fn compile_shot(
         origin: range.map_or(Timecode::ZERO, |window| window.start()),
     };
     let mut builder = Builder::new(timeline.settings(), assets);
+    builder.base = Ground::under(shot.clear);
     let sources = builder.picture(&videos, &plan, &overlays)?;
     let heard: Vec<&Track> = track::sounding(timeline, assets.media, &plan.pieces)?
         .into_iter()

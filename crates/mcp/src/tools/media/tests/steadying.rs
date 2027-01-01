@@ -52,7 +52,9 @@ async fn placed(
             let engine = Counted::new(Duration::ZERO).steadied(steady);
             testing::server_with(workspace.path(), engine)?
         }
-        None => testing::server(workspace.path())?,
+        // Sans analyseur nommé, celui d'un poste sans libvidstab : le ffmpeg
+        // du poste n'en décide pas, et celui d'Ubuntu l'a (SV-533).
+        None => testing::server_with(workspace.path(), Counted::new(Duration::ZERO).engine())?,
     };
     let mut session = Session::serve(server);
     let params = json!({

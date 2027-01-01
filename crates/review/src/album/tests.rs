@@ -22,6 +22,7 @@ fn medium() -> Result<Medium, Box<dyn StdError>> {
         duration: Timecode::new(10, 1)?,
         generated: None,
         steadying: Vec::new(),
+        nested: None,
     })
 }
 

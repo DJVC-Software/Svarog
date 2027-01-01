@@ -1,7 +1,7 @@
 //! La section Extensions de Réglages (SV-407, ADR 0019) : chaque dossier
 //! trouvé, sa commande exacte, et la case qui l'active ; depuis SV-511, de
-//! quoi les installer, les mettre à jour, les retirer, et la galerie des
-//! exemples livrés.
+//! quoi les installer, les mettre à jour, les retirer ; depuis SV-529,
+//! l'onglet « Catalogue » des paquets à télécharger (`settings/shop.rs`).
 //!
 //! **La commande se montre telle qu'elle sera lancée**, un argument par
 //! bloc, sans rien recoller : c'est ce que l'utilisateur approuve. Cocher
@@ -22,10 +22,10 @@
 //! désactivée, la fenêtre reçoit les actives sans elle et arrête son
 //! processus, et son dossier ne s'efface qu'à l'image suivante.
 
-mod gallery;
 mod manage;
 mod review;
 mod row;
+mod shop;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -34,13 +34,22 @@ use egui::{RichText, Ui};
 
 use super::catalog::{Found, scan};
 use super::install::{Git, Installer, Origin};
+use super::packages::Packages;
 use super::trust::Trust;
 use crate::window::style;
 use manage::Manager;
 use review::Asking;
+use shop::Shop;
 
 /// Le bouton qui relit le dossier et relance les extensions.
 pub(crate) const RELOAD: &str = "Recharger";
+
+/// Les deux onglets de la section.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum View {
+    Installed,
+    Shop,
+}
 
 /// Les extensions du dossier, et la confiance qu'on leur donne.
 #[derive(Debug)]
@@ -58,6 +67,10 @@ pub struct Catalog {
     relaunched: Option<usize>,
     /// Les installations et mises à jour, et ce qu'elles ont dit.
     manager: Manager,
+    /// L'onglet montré.
+    view: View,
+    /// Le catalogue des paquets, lu à l'ouverture de son onglet.
+    shop: Shop,
     /// La confirmation ouverte : activer ou désinstaller.
     asking: Option<Asking>,
     /// Les extensions désinstallées dont la fenêtre doit d'abord arrêter
@@ -81,11 +94,23 @@ impl Catalog {
             reloaded: false,
             relaunched: None,
             manager: Manager::new(installer),
+            view: View::Installed,
+            shop: Shop::new(Packages::default()),
             asking: None,
             doomed: (Vec::new(), false),
         };
         catalog.rescan();
         catalog
+    }
+
+    /// La même section, qui lit le catalogue `packages` ; rien n'est lu
+    /// avant qu'on ouvre son onglet.
+    #[must_use]
+    pub fn with_packages(mut self, packages: Packages) -> Self {
+        let installer = self.manager.installer().clone();
+        self.manager = Manager::new(installer.with_packages(packages.clone()));
+        self.shop = Shop::new(packages);
+        self
     }
 
     /// Les extensions valides et activées sous leur manifeste actuel.
@@ -131,11 +156,15 @@ impl Catalog {
                 .small(),
         );
         ui.add_space(8.0);
+        self.tabs(ui);
+        ui.add_space(8.0);
+        if self.view == View::Shop {
+            self.shop(ui);
+            return;
+        }
         self.manager.bar(ui);
         ui.add_space(8.0);
         self.rows(ui);
-        ui.add_space(8.0);
-        self.gallery(ui);
         ui.add_space(8.0);
         self.footer(ui);
     }
@@ -150,6 +179,21 @@ impl Catalog {
             .iter()
             .map(|found| Origin::read(&found.dir))
             .collect();
+    }
+
+    /// « Installées » et « Catalogue ».
+    fn tabs(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            let count = self.found.len();
+            for (view, name) in [
+                (View::Installed, format!("Installées ({count})")),
+                (View::Shop, "Catalogue".to_owned()),
+            ] {
+                if ui.selectable_label(self.view == view, name).clicked() {
+                    self.view = view;
+                }
+            }
+        });
     }
 
     /// Ce qui prend effet quand, et de quoi relire le dossier et relancer.

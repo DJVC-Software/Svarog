@@ -62,6 +62,7 @@ mod invariants;
 mod layers;
 mod links;
 mod master;
+mod nest;
 mod overwrite;
 // `pub(crate)` : l'historique (`editor`) lit ce qu'une vitesse a remplacé.
 pub(crate) mod playback;
@@ -84,6 +85,7 @@ mod validate;
 
 pub use self::insert::Insertion;
 pub use self::links::LinkGroup;
+pub use self::nest::Nesting;
 pub use self::reposition::Move;
 pub use self::segments::Segment;
 pub use self::serialize::Unvalidated;

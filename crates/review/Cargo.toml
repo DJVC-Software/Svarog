@@ -10,6 +10,12 @@ publish = false
 # Ni `svarog-project` ni `svarog-mcp` : la fenêtre n'ouvre jamais un
 # `.svarog`, le serveur seul en tient le verrou, et elle parle le contrat
 # JSON des outils, pas les types du serveur. deny.toml le bannit.
+[features]
+# Le serveur HTTP local qui sert le catalogue des paquets aux épreuves
+# (SV-529, `extension/packages/served.rs`) : les épreuves des binaires
+# l'activent, jamais une construction livrée.
+fixtures = []
+
 [dependencies]
 # Le bloc image de `preview`, en base64 sur le fil (SV-357). Déjà dans
 # l'arbre par `svarog-mcp`.

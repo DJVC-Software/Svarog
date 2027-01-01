@@ -152,6 +152,8 @@ impl Window {
             Command::Fade => Action::Fade(None),
             Command::Link => Action::Link,
             Command::Unlink => Action::Unlink,
+            Command::Nest => Action::Nest,
+            Command::Unnest => Action::Unnest,
             Command::Freeze => Action::Freeze,
             Command::NudgeLeft => Action::Nudge(-1),
             Command::NudgeRight => Action::Nudge(1),

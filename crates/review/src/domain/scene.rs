@@ -246,6 +246,7 @@ fn catalogue(rows: impl IntoIterator<Item = MediaRow>) -> Vec<Medium> {
                 duration: row.duration,
                 generated: row.generated,
                 steadying: row.stabilization,
+                nested: row.nested.map(|nesting| nesting.state),
             }
         })
         .collect()

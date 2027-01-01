@@ -1,6 +1,6 @@
 //! D'où vient une extension à installer, lu de ce que l'utilisateur tape
-//! ou choisit : un dossier, une archive, une adresse Git, ou un exemple
-//! livré avec Svarog.
+//! ou choisit : un dossier, une archive, une adresse Git, ou un paquet du
+//! catalogue (SV-529).
 //!
 //! **Seules `https://` et `git@` passent.** Git sait aussi lire
 //! `file://`, et `ext::` lui fait lancer une commande : une adresse collée
@@ -10,6 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::super::packages::Package;
 use super::error::InstallError;
 
 /// D'où installer.
@@ -21,8 +22,9 @@ pub enum Source {
     Archive(PathBuf),
     /// Une adresse Git admise, clonée.
     Git(String),
-    /// Un exemple livré avec Svarog, par son nom.
-    Example(String),
+    /// Un paquet du catalogue, téléchargé et vérifié, puis extrait comme
+    /// une archive.
+    Package(Package),
 }
 
 /// Les fins de nom d'une archive lue.

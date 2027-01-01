@@ -29,7 +29,7 @@ pub(crate) const fn frame_ticks(frames: i64) -> i64 {
 }
 
 /// 1080p à 25 i/s sur une base de 48 kHz.
-pub(super) fn settings() -> Result<TimelineSettings, Error> {
+pub(crate) fn settings() -> Result<TimelineSettings, Error> {
     TimelineSettings::new(
         NonZeroU32::new(48_000).ok_or(Error::ZeroDenominator)?,
         FrameRate::FPS_25,
@@ -41,13 +41,13 @@ pub(super) fn timeline() -> Result<Timeline, Error> {
     Ok(Timeline::new(settings()?))
 }
 
-pub(super) fn seconds(num: i64) -> Result<Timecode, Error> {
+pub(crate) fn seconds(num: i64) -> Result<Timecode, Error> {
     Timecode::new(num, 1)
 }
 
 /// Clip de `seconds` secondes, source depuis zéro, posé à `at` secondes,
 /// aux identifiants de la timeline.
-pub(super) fn seconds_at(timeline: &mut Timeline, at: i64, seconds: i64) -> Result<Clip, Error> {
+pub(crate) fn seconds_at(timeline: &mut Timeline, at: i64, seconds: i64) -> Result<Clip, Error> {
     Ok(Clip {
         id: timeline.fresh()?,
         media: timeline.fresh()?,

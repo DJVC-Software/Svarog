@@ -23,6 +23,8 @@ use super::time::{RationalTime, TimeRange};
 #[serde(untagged)]
 pub(super) enum Item {
     Clip(Box<Clip>),
+    /// Un bloc imbriqué (SV-525, `nest.rs`).
+    Stack(Box<super::nest::Stack>),
     Gap(Gap),
     Transition(Transition),
 }

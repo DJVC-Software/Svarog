@@ -11,8 +11,10 @@ use std::path::PathBuf;
 
 use svarog_project::ProjectService;
 
+use crate::error::ToolFailure;
 use crate::error::{ToolError, text};
 use crate::roots::Roots;
+use crate::server::{Held, SvarogServer};
 use crate::tools::paths;
 
 use super::params::EditParams;
@@ -42,4 +44,20 @@ pub(super) fn paths(
         seen.insert(checked.into_path(), media.clone());
         Ok(media)
     })
+}
+
+impl SvarogServer {
+    /// Le projet, tenu, si `params` nomme des chemins : chacun importé et
+    /// remplacé par son `media_id` (`params/imports.rs`).
+    pub(super) fn with_paths_imported(
+        &self,
+        params: &mut EditParams,
+    ) -> Result<Option<Held<'_>>, ToolFailure> {
+        if !params.has_paths() {
+            return Ok(None);
+        }
+        let mut service = self.project()?;
+        paths(params, &mut service, self.roots())?;
+        Ok(Some(service))
+    }
 }

@@ -16,7 +16,7 @@ use super::subtitles;
 use crate::error::adapter::NOT_GENERATED;
 use crate::error::{ToolError, ToolFailure, text, tool_error};
 use crate::server::SvarogServer;
-use crate::tools::steady;
+use crate::tools::{nesting, steady};
 
 impl SvarogServer {
     /// La tâche à soumettre : l'instantané de la timeline du projet
@@ -31,12 +31,16 @@ impl SvarogServer {
         output: RenderOutput,
         language: Option<&LanguageTag>,
     ) -> Result<RenderJob, ToolFailure> {
-        let service = self.project()?;
+        let mut service = self.project()?;
+        // Les blocs imbriqués d'abord : un pré-rendu déjà dans le cache
+        // s'adopte ici, un qui manque se lance (SV-525).
+        self.nest_again(&mut service);
         let attached = language
             .map(|tag| subtitles::attached(&service, tag))
             .transpose()?;
         let editor = service.editor().map_err(ToolError::from)?;
         ungenerated(editor.timeline(), service.media().index())?;
+        nesting::unrendered(editor.timeline(), service.media().index())?;
         // Les analyses de stabilisation finies, nommées pour le rendu ;
         // une qui manque refuse l'export (SV-522).
         let media = self.steadied(&service, false);

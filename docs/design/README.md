@@ -221,7 +221,7 @@ impossible à l'instant est grisée, pas cachée.
 |---|---|
 | Fichier | Nouveau projet Ctrl+N · Ouvrir… Ctrl+O · Projets récents › · Enregistrer Ctrl+S · Importer un média… Ctrl+I · Nouveau média généré… › (les générateurs des extensions actives, par extension ; grisé sans eux, et dit pourquoi) · Exporter… Ctrl+E · Fermer le projet Ctrl+W · Quitter Ctrl+Q |
 | Édition | Annuler Ctrl+Z · Rétablir Ctrl+Maj+Z / Ctrl+Y · Couper Ctrl+X · Copier Ctrl+C · Coller Ctrl+V · Coller les réglages Ctrl+Alt+V · Dupliquer Ctrl+D · Supprimer Suppr · Tout sélectionner Ctrl+A |
-| Montage | Couper à la tête de lecture S · Couper toutes les pistes Ctrl+Maj+B · Poser un marqueur M · Fondu enchaîné Ctrl+T · Lier · Délier · Figer l'image · Poser l'entrée I · Poser la sortie O · Effacer les points Alt+X · Extraire entre les points ' · Raccourcir jusqu'à la tête Q / W · Décaler d'une image Alt+Gauche / Alt+Droite · Choisir le clip sous la tête D · Rouler la coupe jusqu'à la tête Maj+E · Glisser le contenu Ctrl+Alt+Gauche / Ctrl+Alt+Droite · Faire coulisser Alt+, / Alt+. |
+| Montage | Couper à la tête de lecture S · Couper toutes les pistes Ctrl+Maj+B · Poser un marqueur M · Fondu enchaîné Ctrl+T · Lier · Délier · Imbriquer la sélection Ctrl+G · Désimbriquer le bloc Ctrl+Maj+G · Figer l'image · Poser l'entrée I · Poser la sortie O · Effacer les points Alt+X · Extraire entre les points ' · Raccourcir jusqu'à la tête Q / W · Décaler d'une image Alt+Gauche / Alt+Droite · Choisir le clip sous la tête D · Rouler la coupe jusqu'à la tête Maj+E · Glisser le contenu Ctrl+Alt+Gauche / Ctrl+Alt+Droite · Faire coulisser Alt+, / Alt+. |
 | Affichage | Zoomer + · Dézoomer − · Ajuster la timeline Maj+Z · Panneaux › · Ouvrir dans une fenêtre › · Tout rattacher Échap · Sources F2 · Moniteur F3 · Inspecteur F4 (marqués quand ils sont visibles) |
 | Aide | Raccourcis F1 · À propos |
 
@@ -268,6 +268,11 @@ changent dans la même PR.
   clip, la poignée de bord rogne ce clip seul (double flèche), et la bulle
   dit « Rogner le début » ou « Rogner la fin ». Un bord libre se rogne sur
   toute sa poignée (SV-482, `window/grip/hold.rs`).
+- **Un bloc imbriqué se reconnaît sans se lire** (SV-525,
+  `window/stacked.rs`) : un liseré violet et deux feuillets décalés au coin
+  bas droit de son pavé, son nom « Bloc N » au coin haut gauche. Tant que
+  son pré-rendu n'est pas prêt, le pavé est voilé et dit « pré-rendu… »,
+  « en attente » ou « en échec » au coin haut droit, dans la même teinte.
 - Le réglage montre sa valeur pendant le glissé, et **un seul appel part au
   relâchement**. Échap annule le geste en cours.
 - Une valeur neutre (100 %, 0 dB, 0°) s'affiche en `MUTED`, une valeur

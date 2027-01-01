@@ -51,6 +51,7 @@ use crate::error::Error;
 mod clip_meta;
 mod item;
 mod marker;
+mod nest;
 mod read;
 #[cfg(test)]
 mod tests;

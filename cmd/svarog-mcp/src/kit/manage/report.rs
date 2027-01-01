@@ -5,7 +5,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use svarog_review::{ExtensionOrigin, Found, Installed, Manifest, Trust};
+use svarog_review::{ExtensionOrigin, Found, Installed, Manifest, PackageIndex, Trust};
 
 /// Les extensions de `found`, une par ligne : nom, version, état,
 /// provenance.
@@ -76,6 +76,40 @@ pub(super) fn updated(installed: &Installed, trust: &Trust) -> String {
     } else {
         said.push_str("Recharger, dans Réglages › Extensions, relance son nouveau code.\n");
     }
+    said
+}
+
+/// Les paquets de `index`, un par ligne : nom, version, rayon, taille, et
+/// ce qu'il est sur ce poste parmi `found`.
+pub(super) fn catalogue(index: &PackageIndex, found: &[Found]) -> String {
+    if index.packages.is_empty() {
+        return "Le catalogue est vide.\n".to_owned();
+    }
+    let mut said = String::new();
+    for package in &index.packages {
+        let here = found
+            .iter()
+            .find(|found| found.folder == package.name)
+            .map(|found| found.manifest.as_ref().map(|m| m.version.clone()));
+        let state = match here {
+            None => "—".to_owned(),
+            Some(Ok(version)) if version == package.version => "installé".to_owned(),
+            Some(Ok(version)) => format!("installé en {version}"),
+            Some(Err(_)) => "installé, refusé".to_owned(),
+        };
+        // Écrire dans une `String` n'échoue pas.
+        let _ = writeln!(
+            said,
+            "{:<16} {:<8} {:<11} {:>7} Ko  {:<24} {}",
+            package.name,
+            package.version,
+            package.category.title(),
+            package.size.div_ceil(1024),
+            state,
+            package.title
+        );
+    }
+    said.push_str("Installer : svarog-mcp extension install <nom>\n");
     said
 }
 

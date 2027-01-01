@@ -89,6 +89,8 @@ pub(in crate::tools::timeline) const fn name(kind: EditKind) -> &'static str {
         | EditKind::SetStabilization => "set_clip",
         EditKind::Link => "link",
         EditKind::Unlink => "unlink",
+        EditKind::Nest => "nest",
+        EditKind::Unnest => "unnest",
         EditKind::AddMarker => "set_marker",
         EditKind::RemoveMarker => "remove_marker",
         EditKind::SplitAll => "split_all",

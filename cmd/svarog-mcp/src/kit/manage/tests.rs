@@ -8,7 +8,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use svarog_review::{Git, Installer, MANIFEST, Trust, scan};
+use svarog_review::{
+    Git, Installer, MANIFEST, Packages, ServedPackages, Trust, pack_packages, scan,
+};
 
 use super::{Error, Manage, Shelf};
 
@@ -80,6 +82,7 @@ fn each_subcommand_reads_its_arguments_and_flags() -> Result<(), Error> {
         }
     );
     assert_eq!(parsed(&["list"])?, Manage::List);
+    assert_eq!(parsed(&["catalogue"])?, Manage::Catalogue);
     assert_eq!(
         parsed(&["update", "essai"])?,
         Manage::Update("essai".into())
@@ -96,11 +99,12 @@ fn each_subcommand_reads_its_arguments_and_flags() -> Result<(), Error> {
 
 #[test]
 fn a_missing_argument_or_an_unknown_word_is_a_usage_error() {
-    let lines: [&[&str]; 6] = [
+    let lines: [&[&str]; 7] = [
         &[],
         &["install"],
         &["update", "a", "b"],
         &["list", "x"],
+        &["catalogue", "x"],
         &["remove", "essai", "--force"],
         &["enlever", "essai"],
     ];
@@ -174,5 +178,70 @@ fn no_trust_file_is_created_by_the_command_line() -> TestResult {
     let created = shelf.trust.exists();
     fs::remove_dir_all(&dir)?;
     assert!(!created);
+    Ok(())
+}
+
+/// Les exemples emballés dans `dir` et servis en local ; le dossier
+/// d'extensions de `dir`, qui lit ce catalogue.
+fn catalogued(dir: &Path) -> Result<(ServedPackages, Shelf), Box<dyn StdError>> {
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let packed = pack_packages(
+        &repository.join("examples/extensions"),
+        &repository.join("packages/sources.toml"),
+        &dir.join("paquets"),
+    )?;
+    let served = ServedPackages::new()?;
+    let index = served.publish(&packed)?;
+    let mut shelf = shelf(dir);
+    shelf.installer = shelf.installer.with_packages(Packages::new(index));
+    Ok((served, shelf))
+}
+
+/// LE CRITÈRE : `catalogue` liste les paquets, et `install <nom>` en
+/// télécharge un, vérifié, qui arrive désactivé ; la liste le dit alors
+/// installé. Le catalogue est servi en local.
+#[test]
+fn catalogue_lists_and_install_takes_a_package_by_name() -> TestResult {
+    let dir = empty("catalogue")?;
+    let (served, shelf) = catalogued(&dir)?;
+    let listed = ran(&parsed(&["catalogue"])?, &shelf, "")?;
+    let said = ran(&parsed(&["install", "marqueur"])?, &shelf, "")?;
+    let again = ran(&parsed(&["catalogue"])?, &shelf, "")?;
+    let hits = served.hits();
+    fs::remove_dir_all(&dir)?;
+    assert!(
+        listed.contains("marqueur") && listed.contains("Montage"),
+        "{listed}"
+    );
+    assert_eq!(listed.lines().count(), 8, "{listed}");
+    assert!(
+        said.contains("« Marqueur » 0.1.0 installée") && said.contains("désactivée"),
+        "{said}"
+    );
+    assert!(
+        again
+            .lines()
+            .any(|line| line.starts_with("marqueur") && line.contains("installé")),
+        "{again}"
+    );
+    assert!(
+        hits.contains(&"/marqueur-0.1.0.tar.gz".to_owned()),
+        "{hits:?}"
+    );
+    Ok(())
+}
+
+/// La mutation qu'elle tue : un nom absent du catalogue rendu en code 1,
+/// alors que c'est la ligne qui se corrige.
+#[test]
+fn an_unknown_package_is_a_usage_error() -> TestResult {
+    let dir = empty("paquet-inconnu")?;
+    let (_served, shelf) = catalogued(&dir)?;
+    let refused = ran(&parsed(&["install", "inexistant"])?, &shelf, "");
+    fs::remove_dir_all(&dir)?;
+    assert!(
+        matches!(&refused, Err(error) if error.usage() && error.to_string().contains("aucun paquet")),
+        "{refused:?}"
+    );
     Ok(())
 }

@@ -35,19 +35,27 @@ pub(super) enum Told {
 /// Ce qu'un fil rend.
 pub(super) type Outcome = Result<Installed, InstallError>;
 
-/// Le travail en cours, et la source qu'il installe, pour la reprendre
-/// si le nom est pris.
+/// Ce qu'on demande d'installer : une source lue, ou un mot tapé que le
+/// fil cherchera au catalogue, pour que la fenêtre n'attende pas le réseau.
+#[derive(Clone, Debug)]
+enum Wanted {
+    Ready(Source),
+    Named(String),
+}
+
+/// Le travail en cours, et ce qu'il installe, pour le reprendre si le nom
+/// est pris.
 #[derive(Debug)]
 struct Running {
     job: Job,
-    source: Option<Source>,
+    source: Option<Wanted>,
     done: Receiver<Outcome>,
 }
 
 /// Une installation refusée faute de place sous son nom.
 #[derive(Clone, Debug)]
 struct Taken {
-    source: Source,
+    source: Wanted,
     name: String,
     version: String,
 }
@@ -84,9 +92,19 @@ impl Manager {
 
     /// Installe `source` dans un fil ; `replace` écrase un nom pris.
     pub(super) fn install(&mut self, source: Source, replace: bool, ctx: &Context) {
+        self.want(Wanted::Ready(source), replace, ctx);
+    }
+
+    /// Installe `wanted` dans un fil, le mot tapé cherché d'abord au
+    /// catalogue.
+    fn want(&mut self, wanted: Wanted, replace: bool, ctx: &Context) {
         let installer = self.installer.clone();
-        let kept = source.clone();
+        let kept = wanted.clone();
         self.spawn((Job::Install, Some(kept)), ctx, move || {
+            let source = match wanted {
+                Wanted::Ready(source) => source,
+                Wanted::Named(text) => installer.resolve(&text)?,
+            };
             installer.install(&source, replace)
         });
     }
@@ -99,7 +117,7 @@ impl Manager {
 
     fn spawn(
         &mut self,
-        (job, source): (Job, Option<Source>),
+        (job, source): (Job, Option<Wanted>),
         ctx: &Context,
         work: impl FnOnce() -> Outcome + Send + 'static,
     ) {
@@ -149,7 +167,8 @@ impl Manager {
     pub(super) fn bar(&mut self, ui: &mut Ui) {
         ui.label(RichText::new("Installer une extension").strong());
         ui.horizontal(|ui| {
-            let hint = "Dossier, archive .zip ou .tar.gz, ou adresse https:// ou git@";
+            let hint =
+                "Dossier, archive .zip ou .tar.gz, adresse https:// ou git@, ou nom d'un paquet";
             ui.add(
                 TextEdit::singleline(&mut self.typed)
                     .hint_text(hint)
@@ -174,6 +193,9 @@ impl Manager {
             if ui.add_enabled(ready, style::primary("Installer")).clicked() {
                 match Source::parse(&self.typed) {
                     Ok(source) => self.install(source, false, ui.ctx()),
+                    Err(InstallError::Source(_)) => {
+                        self.want(Wanted::Named(self.typed.clone()), false, ui.ctx());
+                    }
                     Err(error) => self.told = Some(Told::Failed(error.to_string())),
                 }
             }
@@ -182,7 +204,7 @@ impl Manager {
     }
 
     /// Le travail en cours, la question d'un nom pris, ou ce qui est dit.
-    fn state(&mut self, ui: &mut Ui) {
+    pub(super) fn state(&mut self, ui: &mut Ui) {
         if let Some(running) = &self.running {
             let doing = match running.job {
                 Job::Install => "Installation en cours…",
@@ -198,7 +220,7 @@ impl Manager {
             ui.label(RichText::new(asked).color(style::TOLD));
             ui.horizontal(|ui| {
                 if ui.button("Remplacer").clicked() {
-                    self.install(taken.source, true, ui.ctx());
+                    self.want(taken.source, true, ui.ctx());
                 }
                 if ui.button("Annuler").clicked() {
                     self.taken = None;

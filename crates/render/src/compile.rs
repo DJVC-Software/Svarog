@@ -202,6 +202,7 @@ pub fn compile(
             burn_in,
             mixing: Mixing::Heard,
             audition: false,
+            clear: false,
         },
     )
 }
@@ -217,6 +218,9 @@ struct Builder<'a> {
     /// Ce qui est sous la piste vidéo en cours de montage
     /// (`compose.rs`).
     ground: Ground,
+    /// Ce qui est sous la piste du fond : le noir, ou le transparent d'un
+    /// rendu à alpha (`Shot::clear`).
+    base: Ground,
 }
 
 impl<'a> Builder<'a> {
@@ -231,6 +235,7 @@ impl<'a> Builder<'a> {
             settings,
             assets,
             ground: Ground::Opaque,
+            base: Ground::Opaque,
         }
     }
 

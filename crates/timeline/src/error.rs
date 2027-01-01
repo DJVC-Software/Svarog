@@ -15,6 +15,7 @@ mod history;
 mod layer;
 mod links;
 mod name;
+mod nest;
 mod operation;
 mod parse;
 #[cfg(test)]
@@ -26,6 +27,7 @@ pub use self::history::HistoryError;
 pub use self::layer::LayerError;
 pub use self::links::LinkError;
 pub use self::name::NameError;
+pub use self::nest::NestError;
 pub use self::operation::Operation;
 pub use self::parse::ParseError;
 pub use self::text::TextError;
@@ -35,11 +37,6 @@ pub use self::text::TextError;
 /// Les messages sont en français, sans point final, et nomment les
 /// identifiants que la variante porte ; ils montrent la fraction exacte
 /// (`Debug`), pas la forme horaire : c'est la fraction qui explique le refus.
-///
-/// ```
-/// use svarog_timeline::{Error, Timecode};
-/// assert_eq!(Timecode::new(1, 0), Err(Error::ZeroDenominator));
-/// ```
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Error {
     /// Un dénominateur nul ne définit aucune valeur.
@@ -297,4 +294,7 @@ pub enum Error {
     /// Un nom de piste qui ne désigne pas une piste et une seule.
     #[error(transparent)]
     Name(#[from] NameError),
+    /// Règle d'un bloc imbriqué violée (SV-525).
+    #[error(transparent)]
+    Nest(#[from] NestError),
 }

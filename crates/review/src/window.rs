@@ -127,6 +127,7 @@ mod screen;
 mod shapes;
 mod shelves;
 mod shelving;
+mod stacked;
 mod stills;
 mod strip;
 pub(crate) mod style;

@@ -30,6 +30,7 @@ use self::tracks::mix;
 use super::*;
 
 mod kinds;
+mod nesting;
 mod tracks;
 
 /// Un montage où les trente-trois opérations ont de quoi s'appliquer : une
@@ -52,6 +53,8 @@ struct Stage {
     catalog: MediaCatalog,
     marker: MarkerId,
     region: RegionId,
+    /// Un bloc imbriqué, seul sur sa piste, et son contenu (SV-525).
+    block: (ClipId, crate::Nest),
 }
 
 /// Un clip de deux secondes de `source`, posé à `at` secondes sur `track`,
@@ -100,6 +103,7 @@ fn staged() -> Result<Stage, Error> {
     editor.link(&[row[2], mate])?;
     let (text, title, marker, region) = decorated(&mut editor)?;
     let spare = editor.add_track(TrackKind::Audio, "A3")?;
+    let block = nesting::block(&mut editor)?;
     Ok(Stage {
         editor,
         video,
@@ -111,6 +115,7 @@ fn staged() -> Result<Stage, Error> {
         catalog: [media(source, 8)?].into_iter().collect(),
         marker,
         region,
+        block,
     })
 }
 
@@ -238,6 +243,8 @@ impl Stage {
             EditKind::SplitAll => editor.split_all(&[video, spare], seconds(1)?).map(drop)?,
             EditKind::RippleDeleteClips => editor.ripple_delete_clips(&[middle, sound])?,
             EditKind::LiftClips => editor.lift_clips(&[middle, sound])?,
+            EditKind::Nest => nesting::nest(editor, self.block.0).map(drop)?,
+            EditKind::Unnest => editor.unnest(self.block.0, &self.block.1).map(drop)?,
             EditKind::SetMaster => {
                 let master =
                     crate::Master::new(Some(-140), None).unwrap_or_else(|_| unreachable!());

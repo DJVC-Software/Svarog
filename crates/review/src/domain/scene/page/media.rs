@@ -19,4 +19,15 @@ pub(in crate::domain::scene) struct MediaRow {
     /// stabilisé, et d'un serveur d'avant elles.
     #[serde(default)]
     pub(in crate::domain::scene) stabilization: Vec<crate::domain::scene::Analysis>,
+    /// Le nom et l'état d'un bloc imbriqué (SV-525) ; absent d'un autre
+    /// média, et d'un serveur d'avant lui.
+    #[serde(default)]
+    pub(in crate::domain::scene) nested: Option<Nesting>,
+}
+
+/// Ce que `media_list` dit d'un bloc imbriqué ; son nom est déjà en
+/// `file_name`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(in crate::domain::scene) struct Nesting {
+    pub(in crate::domain::scene) state: String,
 }

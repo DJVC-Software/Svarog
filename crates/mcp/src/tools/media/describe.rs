@@ -36,7 +36,9 @@ pub(super) const IMPORT_DESCRIPTION: &str = "Importe un fichier dans le projet o
     {state ready|generating, progress?, values…} ; media_info le redit ensuite.";
 pub(super) const LIST_DESCRIPTION: &str = "Liste les médias du projet ouvert, par identifiant croissant, \
     une page à la fois. Ne lance aucun processus. Un média généré, même jamais généré, porte \
-    generated : sa recette et son état, comme media_info. Refusé si aucun projet n'est ouvert. Avec \
+    generated : sa recette et son état, comme media_info. Un bloc imbriqué (timeline_edit nest) \
+    porte nested : son nom, aussi en file_name, et l'état de son pré-rendu, ready, rendering \
+    (progress), waiting ou failed (reason). Refusé si aucun projet n'est ouvert. Avec \
     library: \"sfx\", liste plutôt les bruitages que timeline_edit add_sfx pose par leur nom, \
     chacun avec ses variantes, sans projet ouvert.";
 pub(super) const INFO_DESCRIPTION: &str = "Décrit un média du projet ouvert — conteneur, durée, flux — et \

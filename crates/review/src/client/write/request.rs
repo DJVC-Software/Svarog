@@ -5,22 +5,19 @@
 //! l'horloge, tronquée au millième, une valeur intacte se lirait changée
 //! (Écarts de SV-273).
 //!
-//! Le rognage part en mode `plain` et le fondu en `cross_fade` : ce sont
-//! les seuls que la fenêtre propose (`domain/edit.rs`). Une insertion part
-//! sans `ripple_all_tracks`, que l'outil tient alors pour faux : seule la
-//! piste visée recule (SV-350). Un titre part de
-//! même dans le seul style que la fenêtre pose, à la police qu'elle
-//! dessine ([`LayerOp::Create`]) : blanc opaque, 64 pixels de l'image
-//! rendue, lignes centrées, au centre de l'image, sans contour ni fond ;
-//! la carte « Texte » l'habille ensuite (SV-423, `request/dress.rs`).
+//! Le rognage part en mode `plain` et le fondu en `cross_fade`, les seuls
+//! que la fenêtre propose. Une insertion part sans `ripple_all_tracks` :
+//! seule la piste visée recule (SV-350). Un titre part dans le seul style
+//! que la fenêtre pose ([`LayerOp::Create`]) : blanc opaque, 64 pixels de
+//! l'image rendue, centré, sans contour ni fond ; la carte « Texte »
+//! l'habille ensuite (SV-423, `request/dress.rs`).
 //!
 //! Un clip retiré, sa vitesse et les réglages d'une piste (SV-364) partent
 //! dans `setting.rs`.
 //!
-//! Une réplique corrigée part avec tous les sous-titres de sa langue
-//! (SV-354), en clair, sous le mode et le style que `subtitles_get` a
-//! rendus : `subtitles_set` remplace la piste entière, et une piste
-//! réécrite autrement changerait ce qu'un rendu en fait.
+//! Une réplique corrigée part avec toute sa langue (SV-354), sous le mode
+//! et le style que `subtitles_get` a rendus : `subtitles_set` remplace la
+//! piste entière.
 
 use rmcp::model::{CallToolRequestParams, JsonObject};
 use serde_json::Value;
@@ -36,6 +33,7 @@ const COLOR: &str = "#ffffffff";
 
 mod cutout;
 mod dress;
+mod grouping;
 mod layer;
 mod master;
 mod other;
@@ -76,8 +74,7 @@ pub(super) fn edit(op: &Op) -> CallToolRequestParams {
         Op::Unfade { track, at } => setting::unfade(track, *at),
         Op::Marker { at } => setting::marker(*at),
         Op::Scrap { clips, gap } => setting::scrap(clips, *gap),
-        Op::Link { clips } => setting::link(clips),
-        Op::Unlink { clip } => setting::unlink(clip),
+        Op::Link { .. } | Op::Unlink { .. } | Op::Nest(_) | Op::Unnest(_) => grouping::grouping(op),
         Op::Speed { .. } | Op::Sound { .. } | Op::Transform { .. } => setting::clipped(op),
         Op::Color { .. } | Op::Motion { .. } => setting::looked(op),
         Op::Picture { .. } | Op::Key { .. } | Op::Mask { .. } | Op::Added(..) => cutout::looked(op),

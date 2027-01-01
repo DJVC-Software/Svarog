@@ -729,6 +729,39 @@ chaque membre absent garde sa valeur :
   `deshake`, mesuré pire que le clip non stabilisé sur la mire d'épreuve,
   n'est pas un repli.
 
+## Faire de plusieurs clips un seul bloc (SV-525)
+
+`nest` fait des clips nommés, sur une ou plusieurs pistes, un seul bloc :
+
+```json
+{"name": "timeline_edit", "arguments": {"op": "nest", "clip_ids": ["4", "9", "12"]}}
+```
+
+- Le bloc est un clip comme un autre, posé sur la plus basse des pistes
+  vidéo choisies, au début du premier clip : il se déplace, se coupe, se
+  rogne et se règle (opacité, transformation, mode de fusion, fondus)
+  par les opérations ordinaires. Son identifiant revient dans
+  `created_clip_ids` ; un seul pas d'historique (`undone: ["nest"]`).
+- Refusé : une sélection vide (`nest_empty`), sans clip vidéo
+  (`nest_no_picture`), qui coupe un groupe de liens (`nest_splits_link`),
+  un clip dont une coupe porte un fondu (`nest_transition`), une piste de
+  calques (`nest_wrong_kind`), un clip resté sur la place du bloc
+  (`overlap`). Un groupe de liens entièrement choisi se dissout.
+- Son contenu est un média du projet : `media_list` le montre sous son
+  nom (`file_name: "Bloc 1"`) avec `"nested": {"name": "Bloc 1", "state":
+  "rendering", "progress": 0.4}`, l'état étant `waiting`, `rendering`,
+  `ready` ou `failed` (avec `reason`). Il est pré-rendu sans perte, en
+  arrière-plan, par la file des rendus (`render_list` le montre), dans
+  `<projet>.svarog.d/nested/`, sous une clé qui hache le contenu, les
+  réglages de la timeline et l'empreinte de chaque média cité.
+  `render_start` refuse par `nest_pending` (`details.media_ids`) tant
+  qu'il n'est pas prêt.
+- `unnest` rend aux pistes d'origine ce que le bloc montre, coupé à ses
+  bornes, sous des identifiants neufs : `{"op": "unnest", "clip_id":
+  "31"}`. Les réglages du bloc lui-même sont perdus ; un bloc accéléré,
+  ralenti, inversé ou figé est refusé (`nest_retimed`).
+- Ni l'un ni l'autre ne se joue dans un lot (`nest_in_batch`).
+
 ## Ce qu'il ne faut plus faire
 
 - Rendre une piste muette avant l'export, puis la remettre : `mute` le

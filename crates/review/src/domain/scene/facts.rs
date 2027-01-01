@@ -44,6 +44,9 @@ pub struct Medium {
     /// Ses analyses de stabilisation, une par force que ses clips
     /// demandent (SV-522) ; vide sans clip stabilisé.
     pub steadying: Vec<super::Analysis>,
+    /// L'état du pré-rendu d'un bloc imbriqué (SV-525) : `ready`,
+    /// `rendering`, `waiting` ou `failed` ; `None` pour un autre média.
+    pub nested: Option<String>,
 }
 
 /// Ce que l'historique du projet peut défaire et refaire : le nom de

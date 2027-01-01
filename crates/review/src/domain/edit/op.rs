@@ -16,9 +16,8 @@ use crate::domain::subtitles::Rewrite;
 /// `text_layer_edit`, ou de `subtitles_set`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Op {
-    /// `move` : le clip commence en `at` sur la piste `track`, la sienne ou
-    /// une autre ; le serveur décale ses membres du même écart, chacun sur
-    /// sa piste.
+    /// `move` : le clip commence en `at` sur `track`, la sienne ou une
+    /// autre ; ses membres, chacun sur sa piste, bougent du même écart.
     Move {
         /// Le clip déplacé.
         clip: ItemId,
@@ -27,9 +26,8 @@ pub enum Op {
         /// Son début après le déplacement : un instant absolu.
         at: Timecode,
     },
-    /// `trim` en mode `plain` : la borne `edge` du clip, et la même borne
-    /// de chacun de ses membres, se déplace de `delta`, si le clip et son
-    /// groupe sont tels que la scène les a lus (`seen`).
+    /// `trim` en mode `plain` : la borne `edge` du clip et de ses membres
+    /// bouge de `delta`, s'ils sont tels que la scène les a lus (`seen`).
     Trim {
         /// Le clip rogné.
         clip: ItemId,
@@ -245,8 +243,8 @@ pub enum Op {
         /// Sous quelle piste, et de combien ; `None` le retire.
         duck: Option<Ducking>,
     },
-    /// `media_analyze` op `loudness` sur la source du clip, puis `set_clip`
-    /// du volume qui l'amène à `target` (SV-414) : un seul pas d'écriture.
+    /// `media_analyze` `loudness`, puis le volume qui amène le clip à
+    /// `target` (SV-414) : un seul pas d'écriture.
     Normalize {
         /// Le clip réglé.
         clip: ItemId,
@@ -271,9 +269,8 @@ pub enum Op {
         /// Le préréglage.
         ramp: SpeedRamp,
     },
-    /// `insert { freeze }` : la trame du média `media` qui commence en
-    /// `start`, figée `hold` en `at` sur la piste `track`, ce qui suit
-    /// reculant sur toutes les pistes (SV-428).
+    /// `insert { freeze }` : la trame `start` du média `media` tenue `hold`
+    /// en `at` sur `track`, ce qui suit reculant partout (SV-428).
     Freeze {
         /// La piste qui la reçoit.
         track: TrackId,
@@ -291,10 +288,13 @@ pub enum Op {
         /// L'intervalle retiré, sur des trames.
         range: TimeRange,
     },
-    /// `batch` : des opérations de `timeline_edit` jouées dans l'ordre, tout
-    /// ou rien, en un seul pas d'historique (SV-403) — le geste fait sur
-    /// une sélection de plusieurs clips (SV-404).
+    /// `batch` : des opérations jouées en un pas, tout ou rien (SV-403) —
+    /// le geste fait sur une sélection de plusieurs clips (SV-404).
     Batch(Vec<Op>),
+    /// `nest` : des clips faits un seul bloc (SV-525).
+    Nest(Vec<ItemId>),
+    /// `unnest` : un bloc rendu aux clips qu'il montre (SV-525).
+    Unnest(ItemId),
     /// `media_import {recipe}` : une recette posée, réglée ou arrêtée (SV-513).
     Recipe(super::recipe::Tune),
 }

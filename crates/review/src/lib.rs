@@ -65,6 +65,8 @@ pub use domain::{
     Shelf, Shot, Shuttle, Sound, Spanned, Spot, Stage, Start, TimeField, Times, TrackId,
     Unimported, Unsolicited, Viewport, Watch, ZoomStep,
 };
+#[cfg(any(test, feature = "fixtures"))]
+pub use extension::Served as ServedPackages;
 pub use extension::{
     Action, Bench, CAPABILITIES, Catalog, Chart, Drawn, Found, Here, MANIFEST, Manifest,
     ManifestError, Outcome, Outlets, Place, RENDER, Request, Session, Shape, Socket, Standing,
@@ -72,10 +74,12 @@ pub use extension::{
 };
 pub use extension::{Block as PanelBlock, Pane as ExtensionPane};
 pub use extension::{
-    Demand as GenerationDemand, EXAMPLES as EXTENSION_EXAMPLES, Example as ExtensionExample, Fetch,
-    Git, Host as GeneratorHost, HostError as GeneratorHostError, InstallError, Installed,
-    Installer, Offered as OfferedGenerator, Origin as ExtensionOrigin, RunError as GenerationError,
-    Source as ExtensionSource, generate as run_generation,
+    Category as PackageCategory, DEFAULT_INDEX as DEFAULT_PACKAGE_INDEX,
+    Demand as GenerationDemand, Fetch, Git, Host as GeneratorHost, HostError as GeneratorHostError,
+    Index as PackageIndex, InstallError, Installed, Installer, Offered as OfferedGenerator,
+    Origin as ExtensionOrigin, PackError, Package, PackageError, Packages, Packed,
+    RunError as GenerationError, SVAROG, Source as ExtensionSource, generate as run_generation,
+    pack as pack_packages,
 };
 pub use font::{FontError, SystemFont};
 pub use insight::{Curves, Lessons, Places};

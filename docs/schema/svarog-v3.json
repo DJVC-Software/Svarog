@@ -1355,6 +1355,16 @@
             }
           },
           "type": "object"
+        },
+        "nested": {
+          "additionalProperties": false,
+          "description": "Les blocs imbriqués (SV-525, ADR 0023) : le contenu de chacun, sous\nson identifiant, qu'il ait déjà un fichier rendu ou pas encore.\n\nTu quand il est vide, comme `generated` : un projet sans bloc\ns'écrit comme avant, et un projet d'avant se relit sans migration.",
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/Nested"
+            }
+          },
+          "type": "object"
         }
       },
       "required": [
@@ -1430,6 +1440,54 @@
           "type": "array"
         }
       },
+      "type": "object"
+    },
+    "Nest": {
+      "additionalProperties": false,
+      "description": "Le contenu d'un bloc : ses pistes, du fond vers le haut.",
+      "properties": {
+        "tracks": {
+          "description": "Les pistes du contenu, du fond vers le haut, chacune sous\nl'identifiant de la piste d'où ses clips viennent.",
+          "items": {
+            "$ref": "#/$defs/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "Nested": {
+      "additionalProperties": false,
+      "description": "Un bloc imbriqué, tel que l'index le garde.",
+      "properties": {
+        "frame_rate": {
+          "$ref": "#/$defs/FrameRate",
+          "description": "La cadence de la timeline où il a été fait : celle de son image."
+        },
+        "name": {
+          "description": "Le nom que la fenêtre et `media_list` montrent : « Bloc 1 ».",
+          "type": "string"
+        },
+        "nest": {
+          "$ref": "#/$defs/Nest",
+          "description": "Le contenu, gardé une fois pour tous les clips qui le citent."
+        },
+        "served": {
+          "description": "La clé du fichier que l'entrée du bloc sert ; `None` tant qu'aucun\nrendu n'a abouti.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "frame_rate",
+        "name",
+        "nest"
+      ],
       "type": "object"
     },
     "Outline": {

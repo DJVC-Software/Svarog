@@ -27,10 +27,10 @@ impl MediaIndex {
     pub fn media_ref(&self, id: MediaId) -> Option<MediaRef> {
         match self.entries.get(&id) {
             Some(entry) => Some(reference::media_ref(id, &entry.info)),
-            None => self
-                .generated
-                .get(&id)
-                .map(|generated| generated_entry::promised(id, generated)),
+            None => match self.generated.get(&id) {
+                Some(generated) => Some(generated_entry::promised(id, generated)),
+                None => self.nested.get(&id).map(|nested| nested.promised(id)),
+            },
         }
     }
 
@@ -52,6 +52,13 @@ impl MediaIndex {
         for (id, generated) in &self.generated {
             if !self.entries.contains_key(id) {
                 catalog.insert(generated_entry::promised(*id, generated));
+            }
+        }
+        // Un bloc pas encore rendu se monte de même, à la forme de son
+        // contenu (SV-525).
+        for (id, nested) in &self.nested {
+            if !self.entries.contains_key(id) {
+                catalog.insert(nested.promised(*id));
             }
         }
         catalog

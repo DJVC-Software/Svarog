@@ -106,6 +106,14 @@ impl SvarogServer {
                 .or_insert_with(|| report::promised(id, recipe.duration));
             row["generated"] = said;
         }
+        // Les blocs imbriqués, sous leur nom (SV-525).
+        for said in self.nests_said(service) {
+            let row = rows
+                .entry(said.media)
+                .or_insert_with(|| report::promised(said.media, said.duration));
+            row["file_name"] = Value::String(said.name);
+            row["nested"] = said.line;
+        }
         // Où en sont les analyses des clips stabilisés (SV-522).
         for (id, analyses) in self.analyses(service) {
             if let Some(row) = rows.get_mut(&id) {

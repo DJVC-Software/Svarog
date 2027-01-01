@@ -60,8 +60,16 @@ avant de l'activer.
 { "kind": "git", "source": "https://exemple.org/miniatures.git" }
 ```
 
-`kind` vaut `folder`, `archive`, `git` ou `example`, et `source` le chemin
-absolu, l'adresse ou le nom de l'exemple. **Ce n'est pas un champ du
+`kind` vaut `folder`, `archive` ou `git`, et `source` le chemin absolu ou
+l'adresse. Un paquet du catalogue (SV-529) porte `package`, et `source`
+son nom, sa version et l'index d'où il vient :
+
+```json
+{ "kind": "package", "source": { "name": "retro", "version": "0.1.0", "index": "https://…/index.json" } }
+```
+
+`example` reste lu : c'est un exemple que Svarog embarquait avant SV-529,
+qui se met à jour depuis le paquet du même nom. **Ce n'est pas un champ du
 manifeste** : l'auteur n'a rien à écrire, et l'empreinte qui retient
 l'activation ne porte que sur `extension.toml`. Un fichier de ce nom livré
 par l'auteur est remplacé à l'installation. Sans lui, l'extension a été

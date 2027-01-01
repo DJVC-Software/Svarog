@@ -57,6 +57,7 @@ mod layers;
 mod look;
 mod master;
 mod mix;
+mod nest;
 mod playback;
 #[cfg(test)]
 mod property;

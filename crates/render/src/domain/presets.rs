@@ -127,6 +127,7 @@ impl VideoCodec {
                 vec!["-profile:v".into(), "0".into()],
                 "yuv422p10le",
             ),
+            Self::Ffv1 => ("ffv1", Vec::new(), "bgra"),
         };
         let mut args = vec!["-c:v".to_owned(), encoder.to_owned()];
         args.extend(quality);
@@ -269,6 +270,22 @@ mod tests {
             Container::Mkv,
         )?;
         assert_eq!(OutputPreset::Custom(custom).encoding(), custom);
+        Ok(())
+    }
+
+    #[test]
+    fn ffv1_keeps_the_alpha_in_matroska_only() -> TestResult {
+        let lossless = Encoding::new(VideoCodec::Ffv1, AudioCodec::Pcm16, Container::Mkv)?;
+        assert_eq!(
+            line(&OutputPreset::Custom(lossless)),
+            "-c:v ffv1 -pix_fmt bgra -c:a pcm_s16le -f matroska"
+        );
+        assert!(VideoCodec::Ffv1.keeps_alpha());
+        assert!(!VideoCodec::ProResProxy.keeps_alpha());
+        for container in [Container::Mp4, Container::Mov] {
+            let refused = Encoding::new(VideoCodec::Ffv1, AudioCodec::Pcm16, container);
+            assert!(refused.is_err(), "FFV1 en {container:?}");
+        }
         Ok(())
     }
 }

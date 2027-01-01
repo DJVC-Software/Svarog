@@ -1,5 +1,6 @@
 //! Le menu Montage (SV-466) : ce qui ne se faisait qu'au clavier ou au
-//! clic droit, la coupe, le marqueur, le fondu, les liens, l'image figée,
+//! clic droit, la coupe, le marqueur, le fondu, les liens, les blocs
+//! imbriqués (SV-525), l'image figée,
 //! les points d'entrée et de sortie, l'extraction, le raccourci jusqu'à la
 //! tête de lecture et le décalage d'une trame ; puis choisir sous la tête,
 //! rouler, glisser et faire coulisser (SV-468) ; la boucle entre les
@@ -40,6 +41,8 @@ const GROUPS: [&[(&str, &str, Command)]; 5] = [
     &[
         ("Lier la sélection", "", Command::Link),
         ("Délier le clip", "", Command::Unlink),
+        ("Imbriquer la sélection", "Ctrl+G", Command::Nest),
+        ("Désimbriquer le bloc", "Ctrl+Maj+G", Command::Unnest),
         ("Figer l'image", "", Command::Freeze),
     ],
     &[
@@ -130,6 +133,8 @@ fn possible(offer: &Offer, command: &Command) -> Result<(), &'static str> {
         Command::Fade
         | Command::Link
         | Command::Unlink
+        | Command::Nest
+        | Command::Unnest
         | Command::Freeze
         | Command::NudgeLeft
         | Command::NudgeRight

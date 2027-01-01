@@ -187,7 +187,7 @@ impl SvarogServer {
         // L'aperçu d'un clip stabilisé l'est dès que son analyse est là
         // (SV-522).
         if let Sight::Timeline { media, .. } = &mut sight {
-            *media = self.steadied(&service, false);
+            **media = self.steadied(&service, false);
         }
         Ok(sight)
     }

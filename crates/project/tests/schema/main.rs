@@ -69,7 +69,7 @@ fn le_fichier_publie_porte_la_version_courante() {
 
 /// T2 — le schéma valide chaque projet que le dépôt sait écrire.
 ///
-/// Onze fichiers, tous produits par `Project::to_json`. C'est l'épreuve que T1
+/// Douze fichiers, tous produits par `Project::to_json`. C'est l'épreuve que T1
 /// ne remplace pas : elle seule voit une dérive entre ce que `Timeline` écrit
 /// et ce que son `Stored` relit.
 #[test]

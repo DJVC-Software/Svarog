@@ -19,8 +19,8 @@ type TestResult = Result<(), Error>;
 /// Les variantes d'[`Error`], sous-enums compris : 30 propres, 3 de
 /// [`GridError`], 2 de [`LayerError`], 7 de [`LinkError`], 3 de
 /// [`ParseError`], 2 de [`HistoryError`], 2 de [`TextError`], 2 de
-/// [`NameError`].
-const VARIANTS: usize = 52;
+/// [`NameError`], 7 de [`NestError`].
+const VARIANTS: usize = 59;
 
 /// Les identifiants que la variante porte, et que son message montre.
 fn identifiers(error: &Error) -> Vec<AnyId> {
@@ -60,8 +60,9 @@ fn identifiers(error: &Error) -> Vec<AnyId> {
         Error::SourceExhausted { .. } | Error::UnknownMedia { .. } | Error::WrongMedia { .. } => {
             media_identifiers(error)
         }
-        Error::Link(ref link) => link_identifiers(link),
-        Error::Parse(_) | Error::Text(_) | Error::Name(_) => wrapped_identifiers(error),
+        Error::Parse(_) | Error::Text(_) | Error::Name(_) | Error::Nest(_) | Error::Link(_) => {
+            wrapped_identifiers(error)
+        }
     }
 }
 
@@ -72,7 +73,9 @@ fn wrapped_identifiers(error: &Error) -> Vec<AnyId> {
         Error::Parse(parse) => parse_identifiers(parse),
         Error::Text(text) => text_identifiers(text),
         Error::Name(name) => name_identifiers(name),
-        // `identifiers` ne route ici que ces trois sous-enums, et le test
+        Error::Nest(nest) => nest_identifiers(nest),
+        Error::Link(link) => link_identifiers(link),
+        // `identifiers` ne route ici que ces cinq sous-enums, et le test
         // sur un exemplaire de chaque variante passe par chacun.
         _ => unreachable!("règle hors des trois sous-enums : {error:?}"),
     }
@@ -86,6 +89,17 @@ fn name_identifiers(name: &NameError) -> Vec<AnyId> {
         NameError::AmbiguousTrackName { tracks, .. } => {
             tracks.iter().map(|track| (*track).into()).collect()
         }
+    }
+}
+
+/// Les règles d'un bloc imbriqué (SV-525). Sans joker, comme le `match`
+/// qui route ici.
+fn nest_identifiers(nest: &NestError) -> Vec<AnyId> {
+    match *nest {
+        NestError::Empty | NestError::NoPicture | NestError::Stale => vec![],
+        NestError::WrongKind { track } => vec![track.into()],
+        NestError::Transition { clip } | NestError::Retimed { clip } => vec![clip.into()],
+        NestError::SplitsLink { clip, group } => vec![clip.into(), group.into()],
     }
 }
 

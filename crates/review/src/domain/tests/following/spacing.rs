@@ -108,3 +108,39 @@ fn a_generating_medium_is_reread_every_second_until_ready() -> TestResult {
     assert_eq!(review.follow(at(5_000), PACE, false), None);
     Ok(())
 }
+
+/// La lecture d'un projet dont le média 1 est un bloc qui se pré-rend
+/// (SV-525).
+fn prerendering() -> Result<Delivery, Box<dyn std::error::Error>> {
+    let page = serde_json::from_str(include_str!("../../scene/tests/test-100.json"))?;
+    let mut media: serde_json::Value =
+        serde_json::from_str(include_str!("../../scene/tests/test-media.json"))?;
+    media["media"][1]["nested"] = serde_json::json!({
+        "name": "Bloc 1", "state": "rendering", "progress": 0.4,
+    });
+    let media = serde_json::from_value(media)?;
+    Ok(Delivery::Read {
+        name: None,
+        scene: Scene::assemble(vec![page], vec![media])?,
+    })
+}
+
+/// Tant qu'un bloc imbriqué se pré-rend, la fenêtre relit le projet une
+/// seconde après chaque réponse, comme pour une génération : prêt, son
+/// pavé perd son voile sans attendre un geste.
+///
+/// La mutation qu'elle tue, dans `domain/follow.rs` : le pré-rendu en
+/// cours ignoré, et le bloc voilé jusqu'au geste suivant.
+#[test]
+fn a_nested_block_being_rendered_is_reread_every_second() -> TestResult {
+    let mut review = reading()?;
+    review.deliver(prerendering()?)?;
+    assert_eq!(review.follow(at(0), PACE, false), Some(Call::Reread));
+    review.deliver(prerendering()?)?;
+    assert_eq!(review.follow(at(500), PACE, false), None);
+    assert_eq!(review.due(PACE), Some(at(1_500)));
+    assert_eq!(review.follow(at(1_500), PACE, false), Some(Call::Reread));
+    review.deliver(read(None)?)?;
+    assert_eq!(review.follow(at(5_000), PACE, false), None);
+    Ok(())
+}

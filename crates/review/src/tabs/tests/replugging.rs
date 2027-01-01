@@ -75,8 +75,7 @@ fn toggle_and_reload(harness: &mut Harness<'_, Tabs>, outlets: &mut Outlets) -> 
     harness.get_by_label("Réglages").click();
     harness.run();
     // La carte des extensions est au bas de la page, sous le pli. La
-    // galerie montre aussi « Carnet 0.1.0 » : la case se prend par son
-    // rôle. Cocher ouvre la question d'activation (SV-511) ; décocher non.
+    // case se prend par son rôle. Cocher ouvre la question d'activation (SV-511) ; décocher non.
     harness
         .get_by_role_and_label(Role::CheckBox, BOX)
         .scroll_to_me();

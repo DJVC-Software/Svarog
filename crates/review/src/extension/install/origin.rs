@@ -11,6 +11,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use super::super::packages::Packages;
 use super::error::InstallError;
 use super::source::Source;
 
@@ -30,7 +31,17 @@ pub enum Origin {
     Archive(String),
     /// Clonée d'un dépôt Git.
     Git(String),
-    /// Un exemple livré avec Svarog.
+    /// Un paquet du catalogue (SV-529).
+    Package {
+        /// Son nom dans le catalogue.
+        name: String,
+        /// Sa version installée.
+        version: String,
+        /// L'adresse de l'index d'où il vient, relu pour le mettre à jour.
+        index: String,
+    },
+    /// Un exemple que Svarog embarquait avant SV-529 : il se met à jour
+    /// depuis le paquet du même nom.
     Example(String),
 }
 
@@ -53,24 +64,18 @@ impl Origin {
         fs::write(&path, bytes).map_err(InstallError::io(path))
     }
 
-    /// La provenance de ce que `source` installe.
-    pub(crate) fn of(source: &Source) -> Self {
+    /// La provenance de ce que `source` installe, un paquet venant du
+    /// catalogue `packages`.
+    pub(crate) fn of(source: &Source, packages: &Packages) -> Self {
         match source {
             Source::Folder(path) => Self::Folder(path.display().to_string()),
             Source::Archive(path) => Self::Archive(path.display().to_string()),
             Source::Git(address) => Self::Git(address.clone()),
-            Source::Example(name) => Self::Example(name.clone()),
-        }
-    }
-
-    /// La source d'où la réinstaller.
-    #[must_use]
-    pub fn source(&self) -> Source {
-        match self {
-            Self::Folder(path) => Source::Folder(path.into()),
-            Self::Archive(path) => Source::Archive(path.into()),
-            Self::Git(address) => Source::Git(address.clone()),
-            Self::Example(name) => Source::Example(name.clone()),
+            Source::Package(package) => Self::Package {
+                name: package.name.clone(),
+                version: package.version.clone(),
+                index: packages.address().to_owned(),
+            },
         }
     }
 
@@ -82,7 +87,10 @@ impl Origin {
             Self::Folder(path) => format!("dossier {path}"),
             Self::Archive(path) => format!("archive {path}"),
             Self::Git(address) => format!("dépôt Git {address}"),
-            Self::Example(name) => format!("exemple « {name} » livré avec Svarog"),
+            Self::Package { name, version, .. } => {
+                format!("paquet « {name} » {version} du catalogue")
+            }
+            Self::Example(name) => format!("exemple « {name} » d'une version précédente"),
         }
     }
 }

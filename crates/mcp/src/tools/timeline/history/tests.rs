@@ -142,7 +142,7 @@ fn the_published_schema_names_one_step_as_its_default() -> TestResult {
 /// pousse dans l'historique, une ligne par forme. Les sept autres
 /// nomment des opérations d'un autre outil ou qu'aucun outil n'atteint
 /// encore.
-const FORMS: [&[EditKind]; 24] = [
+const FORMS: [&[EditKind]; 26] = [
     &[EditKind::Insert],
     &[EditKind::Overwrite],
     &[EditKind::Split],
@@ -185,6 +185,8 @@ const FORMS: [&[EditKind]; 24] = [
     &[EditKind::RippleDeleteClips],
     &[EditKind::LiftClips],
     &[EditKind::Batch],
+    &[EditKind::Nest],
+    &[EditKind::Unnest],
 ];
 
 /// Les vingt-trois opérations que `timeline_edit` expose sont nommées, dans

@@ -76,6 +76,7 @@ use crate::subtitles::SubtitleTrack;
 mod edit;
 mod generated;
 mod media;
+mod nest;
 mod opening;
 mod persist;
 mod playback;

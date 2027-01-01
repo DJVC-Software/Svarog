@@ -218,7 +218,8 @@ impl Review {
 
     /// Le délai d'une relecture que rien d'autre ne retient : celui de
     /// `pace` si une notification l'attend, [`GENERATING`] au moins tant
-    /// qu'un média de la scène se génère (SV-513) ; `None` sinon.
+    /// qu'un média de la scène se génère (SV-513), s'analyse (SV-522) ou
+    /// se pré-rend (SV-525) ; `None` sinon.
     fn spacing(&self, pace: Pace) -> Option<Duration> {
         if self.follow.changed {
             return Some(pace.spacing);
@@ -236,7 +237,14 @@ impl Review {
             .iter()
             .flat_map(|medium| &medium.steadying)
             .any(|analysis| analysis.state.pending());
-        (generating || analyzing).then_some(GENERATING.max(pace.spacing))
+        // Et le pré-rendu d'un bloc imbriqué (SV-525).
+        let nesting = media.iter().any(|medium| {
+            medium
+                .nested
+                .as_deref()
+                .is_some_and(|state| matches!(state, "rendering" | "waiting"))
+        });
+        (generating || analyzing || nesting).then_some(GENERATING.max(pace.spacing))
     }
 
     /// Vrai tant qu'un appel attend sa réponse, de l'attache ou du bureau.

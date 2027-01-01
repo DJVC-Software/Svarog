@@ -1,6 +1,8 @@
-//! `svarog-mcp extension install|list|update|remove` (SV-511) : le
-//! gestionnaire de Réglages › Extensions, en ligne de commande, par le
-//! même service (`svarog_review::Installer`).
+//! `svarog-mcp extension install|list|update|remove` (SV-511) et
+//! `catalogue` (SV-529) : le gestionnaire de Réglages › Extensions, en
+//! ligne de commande, par le même service (`svarog_review::Installer`).
+//! `install <nom>` prend le paquet du catalogue quand le mot n'est ni un
+//! chemin ni une adresse.
 //!
 //! **Installer n'active pas** : la confiance donnée à une extension
 //! qu'on remplace est oubliée, et l'activation reste le geste de
@@ -18,7 +20,7 @@ use std::fs;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 
-use svarog_review::{ExtensionSource, Found, InstallError, Installer, Trust, scan};
+use svarog_review::{Found, InstallError, Installer, PackageError, Trust, scan};
 
 /// Ce que la ligne `extension …` demande, hors `new`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,6 +29,8 @@ pub(crate) enum Manage {
     Install { source: String, replace: bool },
     /// Liste les extensions installées.
     List,
+    /// Liste les paquets du catalogue.
+    Catalogue,
     /// Met à jour l'extension nommée.
     Update(String),
     /// Retire l'extension nommée ; `yes` sans demander.
@@ -53,8 +57,8 @@ pub(crate) enum Error {
     Io { path: PathBuf, source: io::Error },
 }
 
-const USAGE: &str = "install <dossier|archive|adresse> [--replace] | list | update <nom> \
-                     | remove <nom> [--yes] | new <nom>";
+const USAGE: &str = "install <dossier|archive|adresse|paquet> [--replace] | list | catalogue \
+                     | update <nom> | remove <nom> [--yes] | new <nom>";
 
 impl Error {
     /// Vrai si l'erreur se corrige sur la ligne de commande : code 2,
@@ -64,7 +68,10 @@ impl Error {
             self,
             Self::Usage(_)
                 | Self::Install(
-                    InstallError::Address(_) | InstallError::Source(_) | InstallError::Unknown(_)
+                    InstallError::Address(_)
+                        | InstallError::Source(_)
+                        | InstallError::Unknown(_)
+                        | InstallError::Package(PackageError::Unknown(_))
                 )
         )
     }
@@ -102,6 +109,7 @@ impl Manage {
                 replace: flag("--replace"),
             }),
             Some("list") if named.is_empty() => Ok(Self::List),
+            Some("catalogue") if named.is_empty() => Ok(Self::Catalogue),
             Some("update") => Ok(Self::Update(one()?)),
             Some("remove") => Ok(Self::Remove {
                 name: one()?,
@@ -137,6 +145,14 @@ impl Manage {
         let said = match self {
             Self::Install { source, replace } => install(place, source, *replace)?,
             Self::List => report::list(&scan(&place.root), &read_trust(&place.trust), &place.root),
+            Self::Catalogue => {
+                let index = place
+                    .installer
+                    .packages()
+                    .read()
+                    .map_err(InstallError::from)?;
+                report::catalogue(&index, &scan(&place.root))
+            }
             Self::Update(name) => {
                 let updated = place.installer.update(name)?;
                 report::updated(&updated, &read_trust(&place.trust))
@@ -157,10 +173,10 @@ impl Manage {
     }
 }
 
-/// Installe `source`, puis oublie la confiance du nom : l'extension arrive
+/// Installe ce que nomme `source`, un paquet du catalogue compris, puis oublie la confiance du nom : l'extension arrive
 /// désactivée.
 fn install(shelf: &Shelf, source: &str, replace: bool) -> Result<String, Error> {
-    let parsed = ExtensionSource::parse(source)?;
+    let parsed = shelf.installer.resolve(source)?;
     let installed = shelf
         .installer
         .install(&parsed, replace)

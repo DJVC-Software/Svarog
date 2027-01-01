@@ -55,7 +55,7 @@ pub(super) enum Sight {
         /// Ce qui se relira en `Timeline`, hors du verrou.
         written: Value,
         /// Où sont ses médias.
-        media: MediaIndex,
+        media: Box<MediaIndex>,
         /// L'instant demandé : le moteur le cale sur la trame qui le
         /// contient.
         at: Timecode,
@@ -103,7 +103,7 @@ impl Sight {
             Source::Timeline => Ok(Self::Timeline {
                 written: serde_json::to_value(editor.timeline())
                     .map_err(|error| unreadable(&error))?,
-                media: service.media().index().clone(),
+                media: Box::new(service.media().index().clone()),
                 at: wanted.at,
                 // Les sous-titres de l'export, par le même chemin que
                 // `render_start` : la trame ne peut pas en montrer d'autres.

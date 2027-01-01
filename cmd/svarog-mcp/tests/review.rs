@@ -138,6 +138,8 @@ mod capture_master;
 mod capture_mix;
 #[path = "review/capture_motion.rs"]
 mod capture_motion;
+#[path = "review/capture_nest.rs"]
+mod capture_nest;
 #[path = "review/capture_networks.rs"]
 mod capture_networks;
 #[path = "review/capture_outlet.rs"]

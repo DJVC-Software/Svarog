@@ -1,6 +1,6 @@
 //! Les projets que le dépôt sait écrire, écrits par son vrai écrivain.
 //!
-//! Onze fichiers, tous produits par [`Project::to_json`] — jamais posés à la
+//! Douze fichiers, tous produits par [`Project::to_json`] — jamais posés à la
 //! main. Les timelines viennent de `svarog_timeline::fixtures` ; `project`
 //! n'en a pas, ses propres fixtures ne montent qu'un exemplaire de chaque
 //! `Error`. Le garni (`rich`) est le seul dont les annotations sont posées en
@@ -150,6 +150,26 @@ fn probed_frames() -> Value {
 /// des médias que rien n'indexe.
 fn media_index() -> Value {
     json!({"entries": {"2": probed_video(), "7": probed_audio(), "8": probed_frames()}})
+}
+
+/// Un projet d'un bloc imbriqué (SV-525) : le seul qui atteint `Nested`
+/// et `Nest`. À part du garni, dont les textes mutés visent la première
+/// piste écrite — celle du contenu du bloc, qui passe avant la timeline.
+fn nesting() -> R<String> {
+    let mut project = serde_json::to_value(Project::new(meta("Bloc"), fixtures::simple_cut()?))?;
+    project["media"] = json!({"entries": {"2": probed_video()}, "nested": {"9": nested()}});
+    Ok(Project::from_json(&project.to_string())?.to_json()?)
+}
+
+/// Un bloc imbriqué (SV-525) pas encore rendu : deux secondes du plan,
+/// sur une piste vidéo qui garde l'identifiant de sa piste d'origine.
+fn nested() -> Value {
+    let clip = json!({"enabled": true, "id": 30, "media": 2, "position": "0/1",
+                      "source": {"duration": "2/1", "start": "0/1"}, "speed": "1/1"});
+    let track = json!({"id": 0, "kind": "Video", "layers": [], "locked": false,
+                       "muted": false, "name": "V1", "transitions": {}, "clips": [clip]});
+    json!({"name": "Bloc 1", "nest": {"tracks": [track]}, "frame_rate": "25/1",
+           "served": null})
 }
 
 /// Un membre de chaque jeu de bornes, l'échelle animée (SV-422), et un
@@ -320,7 +340,7 @@ fn styled() -> R<String> {
     Ok(Project::from_json(&text)?.to_json()?)
 }
 
-/// Les onze fichiers, chacun sous son nom.
+/// Les douze fichiers, chacun sous son nom.
 ///
 /// # Errors
 ///
@@ -344,6 +364,7 @@ pub fn files() -> R<Vec<(&'static str, String)>> {
         ("glossed", glossed()?),
         ("rich", rich()?),
         ("styled", styled()?),
+        ("nesting", nesting()?),
         ("reference", Project::from_json(REFERENCE)?.to_json()?),
     ])
 }

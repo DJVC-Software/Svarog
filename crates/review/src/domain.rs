@@ -109,7 +109,7 @@ pub use draft::{Cadence, Draft, Format};
 pub use edit::{
     ADDABLE, Cast, Copied, Dress, Edit, FREEZE_HOLD, Followed, Gap, Glide, LayerChange, LayerOp,
     Looks, MOST_CUTS, Op, Placed, Plate, Preview, PunchIn, Seen, Stroke, Styling, TARGETS,
-    TimeField, Times, Toward, TrackSetting, Tracking, Tune, Watch, kind_name, loud_volume,
+    TimeField, Times, Toward, TrackSetting, Tracking, Tune, Watch, kind_name, loud_volume, nested,
     read_seconds, shown_seconds, shown_speed,
 };
 pub use export::{

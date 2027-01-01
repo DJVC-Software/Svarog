@@ -19,6 +19,7 @@ mod deadline;
 mod edit;
 mod generate;
 mod mixdown;
+mod nest;
 mod preview;
 mod recipe;
 mod speech;
@@ -38,6 +39,7 @@ pub(crate) use self::generate::{
     EXAMPLE_UNSUPPORTED, GENERATION_FAILED, NO_GENERATOR, PROVIDER_UNCONFIRMED, PROVIDER_UNPLUGGED,
 };
 pub(crate) use self::mixdown::{INVALID_VARIANT, UNKNOWN_MUTE_TRACK, UNKNOWN_TITLE_PRESET};
+pub(crate) use self::nest::{NEST_IN_BATCH, NEST_PENDING};
 pub(crate) use self::preview::{IMAGE_UNWRITABLE, INSTANT_OUTSIDE_MEDIA, THUMBNAIL_UNREADABLE};
 pub(crate) use self::recipe::{GENERATOR_UNAVAILABLE, NOT_GENERATED};
 pub(crate) use self::speech::{NO_SYNTHESIZER, NO_TRANSCRIBER, OFFLINE};

@@ -175,6 +175,21 @@ impl IdGen {
         self.next = raw.checked_add(1).ok_or(Error::IdsExhausted)?;
         Ok(T::from_raw(raw))
     }
+
+    /// Un générateur qui ne sert aucun de `taken` : la timeline de travail
+    /// qu'un bloc imbriqué monte pour se rendre (SV-525, `nest.rs`), dont
+    /// les clips gardent leurs identifiants.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::IdsExhausted`] si l'un d'eux est le dernier possible.
+    pub(crate) fn beyond(taken: impl IntoIterator<Item = AnyId>) -> Result<Self, Error> {
+        let next = taken.into_iter().map(AnyId::raw).max();
+        let next = next.map_or(Some(0), |last| last.checked_add(1));
+        Ok(Self {
+            next: next.ok_or(Error::IdsExhausted)?,
+        })
+    }
 }
 
 #[cfg(test)]

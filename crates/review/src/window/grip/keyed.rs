@@ -27,6 +27,9 @@
 //! la coupe la plus proche jusqu'à la tête, **D choisit** le clip sous
 //! elle (SV-468), comme dans Premiere.
 //!
+//! **COMMAND+G imbrique** la sélection, **COMMAND+MAJ+G désimbrique** le
+//! bloc du dernier clic (SV-525), comme Premiere et Final Cut.
+//!
 //! **COMMAND+MAJ d'abord.** egui tient COMMAND+B pour pressé sous MAJ
 //! aussi (`Modifiers::matches_logically`) : lu en premier, COMMAND+B
 //! prendrait COMMAND+MAJ+B, et COMMAND+Z prendrait COMMAND+MAJ+Z.
@@ -80,6 +83,10 @@ fn pressed(input: &mut InputState) -> Option<Action> {
     let mut key = |modifiers, key| input.consume_key(modifiers, key);
     let action = if key(ALL, Key::B) {
         Action::SplitAll
+    } else if key(ALL, Key::G) {
+        Action::Unnest
+    } else if key(Modifiers::COMMAND, Key::G) {
+        Action::Nest
     } else if key(Modifiers::COMMAND, Key::B) || key(Modifiers::NONE, Key::S) {
         Action::Split
     } else if key(ALL, Key::Z) || key(Modifiers::COMMAND, Key::Y) {

@@ -57,7 +57,7 @@ pub(super) fn unlink(clip: &ItemId) -> JsonObject {
 }
 
 /// Les identifiants de `clips`, tels que le serveur les a écrits.
-fn ids(clips: &[ItemId]) -> Value {
+pub(super) fn ids(clips: &[ItemId]) -> Value {
     clips.iter().map(|clip| text(&clip.0)).collect()
 }
 

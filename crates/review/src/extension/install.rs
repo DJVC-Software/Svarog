@@ -1,6 +1,6 @@
 //! Installer, mettre à jour et retirer une extension (SV-511) : depuis un
-//! dossier, une archive, un dépôt Git ou un exemple livré, dans le dossier
-//! des extensions. Réglages et `svarog-mcp extension` passent tous deux
+//! dossier, une archive, un dépôt Git ou un paquet du catalogue (SV-529),
+//! dans le dossier des extensions. Réglages et `svarog-mcp extension` passent tous deux
 //! par ici.
 //!
 //! **Tout se prépare à côté, puis entre d'un coup** : la source est copiée,
@@ -16,7 +16,6 @@
 mod archive;
 mod budget;
 mod error;
-mod examples;
 mod git;
 mod origin;
 mod source;
@@ -30,15 +29,13 @@ use serde::Deserialize;
 
 pub use budget::{LIMITS, Limits};
 pub use error::InstallError;
-pub use examples::{EXAMPLES, Example, example};
 pub use git::{Fetch, Git};
-#[cfg(test)]
-pub(crate) use origin::ORIGIN;
 pub use origin::Origin;
 pub use source::Source;
 
 use super::catalog::{self, MANIFEST};
 use super::manifest::{Manifest, ManifestError};
+use super::packages::Packages;
 use budget::Budget;
 use tree::Scratch;
 
@@ -47,6 +44,7 @@ use tree::Scratch;
 pub struct Installer {
     root: PathBuf,
     fetch: Arc<dyn Fetch>,
+    packages: Packages,
     pub(crate) limits: Limits,
 }
 
@@ -54,6 +52,7 @@ impl std::fmt::Debug for Installer {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Installer")
             .field("root", &self.root)
+            .field("packages", &self.packages)
             .finish_non_exhaustive()
     }
 }
@@ -70,15 +69,28 @@ pub struct Installed {
 }
 
 impl Installer {
-    /// Ce qui installe dans `root`, qu'il crée s'il manque, et clone par
-    /// `fetch`.
+    /// Ce qui installe dans `root`, qu'il crée s'il manque, clone par
+    /// `fetch`, et lit le catalogue du dépôt public.
     #[must_use]
     pub fn new(root: PathBuf, fetch: Arc<dyn Fetch>) -> Self {
         Self {
             root,
             fetch,
+            packages: Packages::default(),
             limits: LIMITS,
         }
+    }
+
+    /// Le même, qui lit le catalogue `packages`.
+    #[must_use]
+    pub fn with_packages(self, packages: Packages) -> Self {
+        Self { packages, ..self }
+    }
+
+    /// Le catalogue qu'il lit.
+    #[must_use]
+    pub const fn packages(&self) -> &Packages {
+        &self.packages
     }
 
     /// Installe ce que `source` porte ; `replace` permet de remplacer une
@@ -99,7 +111,7 @@ impl Installer {
         if dest.exists() && !replace {
             return Err(self.exists(&manifest.name));
         }
-        Origin::of(source).write(&top)?;
+        Origin::of(source, &self.packages).write(&top)?;
         let replaced = swap(&top, &dest, &scratch.0)?;
         Ok(Installed {
             manifest,
@@ -119,8 +131,15 @@ impl Installer {
     pub fn update(&self, name: &str) -> Result<Installed, InstallError> {
         let dir = self.folder(name)?;
         let origin = Origin::read(&dir).ok_or_else(|| InstallError::NoOrigin(name.to_owned()))?;
-        if !matches!(origin, Origin::Git(_)) {
-            return self.install(&origin.source(), true);
+        let source = match origin {
+            Origin::Git(_) => None,
+            Origin::Folder(path) => Some(Source::Folder(path.into())),
+            Origin::Archive(path) => Some(Source::Archive(path.into())),
+            Origin::Package { name, index, .. } => Some(shipped(&Packages::new(index), &name)?),
+            Origin::Example(name) => Some(shipped(&self.packages, &name)?),
+        };
+        if let Some(source) = source {
+            return self.install(&source, true);
         }
         self.fetch.pull(&dir)?;
         Ok(Installed {
@@ -146,9 +165,8 @@ impl Installer {
     /// Le dossier de l'extension `name`, si le nom en est un et qu'il
     /// existe : un nom tapé ne remonte jamais hors du dossier.
     fn folder(&self, name: &str) -> Result<PathBuf, InstallError> {
-        let allowed = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
         let dir = self.root.join(name);
-        if name.is_empty() || !name.chars().all(allowed) || !dir.is_dir() {
+        if !named(name) || !dir.is_dir() {
             return Err(InstallError::Unknown(name.to_owned()));
         }
         Ok(dir)
@@ -176,15 +194,43 @@ impl Installer {
                 self.fetch.clone_repository(address, tree)?;
                 tree::measure(tree, &mut budget)
             }
-            Source::Example(name) => {
-                let example = example(name).ok_or_else(|| InstallError::Unknown(name.clone()))?;
-                for (path, bytes) in example.files {
-                    budget.write(&mut &bytes[..], &tree.join(path))?;
-                }
-                Ok(())
+            Source::Package(package) => {
+                let bytes = Packages::fetch(package)?;
+                let archive = tree.with_extension("tar.gz");
+                fs::write(&archive, bytes).map_err(InstallError::io(&archive))?;
+                archive::unpack(&archive, false, tree, &mut budget)
             }
         }
     }
+
+    /// Ce que `text` nomme : ce que [`Source::parse`] y lit, sinon, pour un
+    /// nom de paquet, le paquet du catalogue. Le catalogue n'est lu que
+    /// pour un mot qui n'est ni un chemin, ni une adresse.
+    ///
+    /// # Errors
+    ///
+    /// L'erreur de [`Source::parse`] pour ce qui n'est pas un nom, celle
+    /// du catalogue sinon.
+    pub fn resolve(&self, text: &str) -> Result<Source, InstallError> {
+        match Source::parse(text) {
+            Err(InstallError::Source(_)) if named(text.trim()) => {
+                shipped(&self.packages, text.trim())
+            }
+            other => other,
+        }
+    }
+}
+
+/// Vrai si `text` a la forme d'un nom d'extension.
+fn named(text: &str) -> bool {
+    let allowed = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+    !text.is_empty() && text.chars().all(allowed)
+}
+
+/// Le paquet `name` du catalogue `packages`, à installer.
+fn shipped(packages: &Packages, name: &str) -> Result<Source, InstallError> {
+    let index = packages.read()?;
+    Ok(Source::Package(index.find(name)?.clone()))
 }
 
 /// Le dossier qui porte le manifeste : `tree` lui-même, ou son seul

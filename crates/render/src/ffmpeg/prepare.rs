@@ -117,6 +117,7 @@ fn compiled(job: &RenderJob, shelf: Shelf<'_>, dir: &Path, id: RenderId) -> Resu
         burn_in: burn_in.as_deref(),
         mixing: Mixing::Without(&job.mixdown.silenced),
         audition: job.mixdown.audition,
+        clear: job.output.preset.encoding().video().keeps_alpha(),
     };
     let graph = compile_shot(&job.timeline, assets, shot)?;
     // Les bandes après le graphe entier : calques et sous-titres sont

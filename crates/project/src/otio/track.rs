@@ -29,7 +29,7 @@ use super::item::{Clip, Gap, Item, LinearTimeWarp, MediaReference, Transition};
 use super::marker::Marker;
 use super::time::{RationalTime, TimeRange};
 use super::track_meta::TrackMeta;
-use super::{Context, metadata, text, url};
+use super::{Context, metadata, nest, text, url};
 use crate::error::Error;
 
 /// `Track.1`.
@@ -132,6 +132,9 @@ fn items(
 /// donc plus celle de la timeline. Le `LinearTimeWarp` la porte pour qui
 /// la lit, et `metadata.svarog.speed` garde la fraction exacte.
 fn media_clip(clip: &svarog_timeline::Clip, ctx: &Context<'_>) -> Result<Item, Error> {
+    if let Some(nested) = ctx.media.nested(clip.media) {
+        return Ok(Item::Stack(Box::new(nest::stack(clip, nested, ctx)?)));
+    }
     let time = |source| Error::OtioTime { source };
     let (name, media_reference) = reference(clip.media, ctx)?;
     let effects = if clip.speed == Ratio::default() {

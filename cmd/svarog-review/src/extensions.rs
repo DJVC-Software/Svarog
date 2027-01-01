@@ -15,7 +15,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use eframe::egui;
-use svarog_review::{Bench, Catalog, Found, Outlets, Session, TRUST, Trust, Wake};
+use svarog_review::{
+    Bench, Catalog, DEFAULT_PACKAGE_INDEX, Found, Outlets, Packages, Session, TRUST, Trust, Wake,
+};
 use tokio::runtime::Handle;
 
 use crate::private::PrivateFile;
@@ -46,7 +48,13 @@ impl Shelf {
         let root = data.join(DIR);
         fs::create_dir_all(&root)?;
         let trust = PrivateFile::new(data.join(TRUST));
-        let catalog = Catalog::new(root, Trust::read(&trust.read()));
+        // L'index du catalogue (SV-529) : le dépôt public, sauf si
+        // `SVAROG_PACKAGES_INDEX` en nomme un autre. Il n'est lu qu'à
+        // l'ouverture de l'onglet.
+        let index = std::env::var("SVAROG_PACKAGES_INDEX")
+            .unwrap_or_else(|_| DEFAULT_PACKAGE_INDEX.to_owned());
+        let catalog =
+            Catalog::new(root, Trust::read(&trust.read())).with_packages(Packages::new(index));
         Ok(Self {
             catalog,
             trust,

@@ -121,6 +121,10 @@ reqwest = { workspace = true, features = ["blocking"] }
 rustls = { workspace = true, features = ["ring", "std"] }
 # Le test d'intégration parle JSON-RPC au binaire et lit ses réponses.
 serde_json.workspace = true
+# Le serveur local qui sert le catalogue des paquets aux épreuves de
+# `extension catalogue` et `install <nom>`, et à la capture de l'onglet
+# (SV-529) : aucune épreuve ne touche le réseau.
+svarog-review = { workspace = true, features = ["fixtures"] }
 # Le marqueur posé dans le projet de test de la vue timeline, qu'aucun
 # outil publié ne pose, et `fixtures::large(1_000)` qu'elle fait défiler
 # (SV-242, `tests/review/montage.rs`, `tests/review/scroll.rs`).

@@ -60,6 +60,7 @@ impl Bench<'_> {
             burn_in: None,
             mixing: Mixing::Only(stem.track),
             audition: false,
+            clear: false,
         };
         let graph = compile_shot(&self.job.timeline, assets, shot)?.keeping(GraphOutput::Audio);
         let mut args = start();

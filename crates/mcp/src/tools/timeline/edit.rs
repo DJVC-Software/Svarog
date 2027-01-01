@@ -1,4 +1,4 @@
-//! `timeline_edit` : les vingt-quatre opérations par lesquelles l'agent change
+//! `timeline_edit` : les vingt-six opérations par lesquelles l'agent change
 //! la timeline, et le lot qui en joue plusieurs en un pas (SV-403,
 //! `batch.rs`).
 //!
@@ -32,11 +32,8 @@
 //! l'agent vient d'écrire.
 //!
 //! **Il pose et retire un fondu, mais n'en garantit pas le rendu**
-//! (SV-264, `fade.rs`). Deux états que le domaine accepte, le compilateur
-//! les refuse : une transition plus courte qu'une trame de la cadence de
-//! sortie, et un clip sans le matériau de source que sa moitié d'emprise
-//! réclame. La frontière ne juge ni l'un ni l'autre, et aucun des deux ne
-//! remonte ici : ils remontent en rendu échoué, lu par `render_status`.
+//! (SV-264, `fade.rs`) : une transition sous une trame, ou sans matériau
+//! de source, remonte en rendu échoué, lu par `render_status`.
 
 use rmcp::handler::server::router::tool::ToolRoute;
 use rmcp::handler::server::wrapper::Parameters;
@@ -67,6 +64,7 @@ mod import;
 mod link;
 mod lut;
 mod marker;
+mod nest;
 mod params;
 mod place;
 mod report;
@@ -92,7 +90,7 @@ pub(super) const EDIT_DESCRIPTION: &str = "Change la timeline du projet ouvert :
      règle une piste (set_track : nom, muette, verrouillée, volume, solo, pan, duck, synthetic, guide, plusieurs \
      champs en un pas) ou un clip (set_clip : actif, vitesse…, un seul champ par appel), lie ou délie des clips (link, unlink), pose ou retire \
      un marqueur (set_marker, remove_marker), pose un bruitage de la \
-     bibliothèque par son nom (add_sfx). \
+     bibliothèque par son nom (add_sfx), fait de clips un seul bloc ou le défait (nest, unnest, jamais dans un lot). \
      set_track guide: true fait d'une piste audio une piste guide, un son tendance posé plus tard \
      dans l'application : entendu en lecture, jamais rendu (ni export, ni variante, ni stem, ni \
      master) ; timeline_inspect en donne guide_passage, le passage à y choisir. \
@@ -202,12 +200,11 @@ impl SvarogServer {
         // `add_sfx` choisit son fichier, puis se lit comme un `overwrite`,
         // seul ou dans un lot (`sfx.rs`).
         params = self.sfx_rewritten(params)?;
-        let mut held = None;
-        if params.has_paths() {
-            let mut service = self.project()?;
-            import::paths(&mut params, &mut service, self.roots())?;
-            held = Some(service);
+        // `nest` et `unnest` écrivent aussi la médiathèque (`nest.rs`).
+        if let Some(answer) = self.nesting(&params)? {
+            return Ok(answer);
         }
+        let held = self.with_paths_imported(&mut params)?;
         let edit = params.edit()?;
         if let Some(answer) = self.steady_cancelled(&edit)? {
             return Ok(answer);

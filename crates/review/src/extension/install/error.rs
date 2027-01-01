@@ -5,6 +5,7 @@ use std::io;
 use std::path::PathBuf;
 
 use super::super::manifest::ManifestError;
+use super::super::packages::PackageError;
 
 /// Ce qui empêche d'installer, de mettre à jour ou de retirer.
 #[derive(Debug, thiserror::Error)]
@@ -50,6 +51,9 @@ pub enum InstallError {
     /// Aucune provenance enregistrée : elle a été posée à la main.
     #[error("« {0} » n'a pas de provenance enregistrée : réinstalle-la depuis sa source")]
     NoOrigin(String),
+    /// Le catalogue ne se lit pas, ou son paquet est refusé (SV-529).
+    #[error("{0}")]
+    Package(#[from] PackageError),
     /// Un fichier ou un dossier ne se lit ou ne s'écrit pas.
     #[error("{} : {source}", path.display())]
     Io {

@@ -72,6 +72,9 @@ pub(crate) enum Command {
     Fade,
     Link,
     Unlink,
+    /// Imbriquer la sélection, désimbriquer le bloc (SV-525).
+    Nest,
+    Unnest,
     Freeze,
     SetIn,
     SetOut,

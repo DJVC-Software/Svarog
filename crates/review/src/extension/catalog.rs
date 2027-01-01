@@ -92,7 +92,7 @@ fn judge(bytes: &[u8], folder: &str) -> Result<Manifest, ManifestError> {
 }
 
 /// L'empreinte SHA-256 de `bytes`, en hexadécimal minuscule.
-fn digest(bytes: &[u8]) -> String {
+pub(crate) fn digest(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .fold(String::with_capacity(64), |mut hex, byte| {

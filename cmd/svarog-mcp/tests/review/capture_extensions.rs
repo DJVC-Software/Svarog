@@ -68,12 +68,8 @@ fn extensions(site: &Site) -> Result<(PathBuf, Trust), Box<dyn StdError>> {
     Ok((root, trust))
 }
 
-/// Les onglets, leur catalogue d'extensions sur `root` et `trust`.
-pub(super) fn tabs(
-    runtime: &Bounded,
-    root: PathBuf,
-    trust: Trust,
-) -> Result<Tabs, Box<dyn StdError>> {
+/// Les onglets, avec la section des extensions `extensions`.
+pub(super) fn tabs(runtime: &Bounded, extensions: Catalog) -> Result<Tabs, Box<dyn StdError>> {
     let handle = runtime.runtime()?.handle().clone();
     let relay = Relay::new(
         handle,
@@ -92,7 +88,7 @@ pub(super) fn tabs(
             Runner::new("/nonexistent/yt-dlp".into(), std::env::temp_dir()),
             Arc::new(Nowhere),
         ),
-        extensions: Catalog::new(root, trust),
+        extensions,
         stash: Box::new(super::capture_tabs::Forgets),
         places: svarog_review::Places::default(),
     };
@@ -112,7 +108,7 @@ fn the_extensions_settings_are_written_as_a_picture() -> Result<(), Box<dyn StdE
     let mut harness = Harness::builder()
         .with_size(vec2(SCREEN[0], SCREEN[1]))
         .renderer(painter.clone())
-        .build_ui_state(show, tabs(&runtime, root, trust)?);
+        .build_ui_state(show, tabs(&runtime, Catalog::new(root, trust))?);
     svarog_review::apply(&harness.ctx, SystemFont::detect()?);
     harness.step();
     harness.get_by_label("Réglages").click();

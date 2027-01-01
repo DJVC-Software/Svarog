@@ -18,6 +18,8 @@ use svarog_timeline::{
 
 use super::{ToolError, text};
 
+mod nest;
+
 impl From<Error> for ToolError {
     fn from(error: Error) -> Self {
         Self {
@@ -67,6 +69,7 @@ fn code(error: &Error) -> &'static str {
         Error::History(history) => history_code(*history),
         Error::Text(text) => text_code(text),
         Error::Name(name) => name_code(name),
+        Error::Nest(nest) => nest::code(*nest),
     }
 }
 
@@ -173,6 +176,7 @@ fn details(error: &Error) -> Option<Value> {
         }
         Error::Link(ref link) => link_details(link),
         Error::Name(ref name) => Some(name_details(name)),
+        Error::Nest(nest) => nest::details(nest),
     }
 }
 
@@ -241,11 +245,11 @@ fn link_details(link: &LinkError) -> Option<Value> {
     }
 }
 
-fn one(key: &str, id: impl Serialize) -> Value {
+pub(super) fn one(key: &str, id: impl Serialize) -> Value {
     named([(key, text(id))])
 }
 
-fn pair(first: (&str, impl Serialize), second: (&str, impl Serialize)) -> Value {
+pub(super) fn pair(first: (&str, impl Serialize), second: (&str, impl Serialize)) -> Value {
     named([(first.0, text(first.1)), (second.0, text(second.1))])
 }
 

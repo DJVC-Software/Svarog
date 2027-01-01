@@ -1,7 +1,6 @@
 //! Le gestionnaire de Réglages › Extensions mené au clic (SV-511) :
 //! l'activation qui montre d'abord ce qu'elle approuve, l'installation
-//! depuis un dossier tapé, la collision confirmée, la galerie, la mise à
-//! jour.
+//! depuis un dossier tapé, la collision confirmée, la mise à jour.
 
 use std::error::Error as StdError;
 use std::time::{Duration, Instant};
@@ -119,25 +118,6 @@ fn a_typed_folder_installs_and_a_taken_name_is_confirmed() -> TestResult {
     Ok(())
 }
 
-/// LE CRITÈRE : un exemple de la galerie s'installe en un clic, puis se
-/// dit installé.
-#[test]
-fn an_example_of_the_gallery_installs_in_one_click() -> TestResult {
-    let site = Dir::new("galerie")?;
-    let mut harness = harness(site.join("extensions"), Trust::default());
-    assert_eq!(harness.query_all_by_label("Installer l'exemple").count(), 7);
-    harness
-        .get_all_by_label("Installer l'exemple")
-        .nth(2)
-        .ok_or("pas de troisième exemple")?
-        .click();
-    until_shown(&mut harness, "« Marqueur » 0.1.0 installée")?;
-    assert_eq!(harness.query_all_by_label("Installé").count(), 1);
-    assert!(site.join("extensions/marqueur/main.py").is_file());
-    assert!(harness.state().actives().is_empty());
-    Ok(())
-}
-
 /// LE CRITÈRE : Mettre à jour relit la source enregistrée ; une
 /// extension posée à la main n'a pas de quoi l'être.
 #[test]
@@ -184,11 +164,6 @@ fn a_generator_row_says_the_server_launches_it_for_a_recipe() -> TestResult {
     let root = site.join("extensions");
     std::fs::create_dir_all(&root)?;
     let said = "que le serveur de Svarog lance à la demande d'une recette";
-    // La galerie le dit déjà de ses exemples de générateurs : la ligne
-    // de l'extension posée s'y ajoute.
-    let gallery = harness(root.clone(), Trust::default())
-        .query_all_by_label_contains(said)
-        .count();
     let folder = root.join("graphes");
     std::fs::create_dir_all(&folder)?;
     let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -196,9 +171,6 @@ fn a_generator_row_says_the_server_launches_it_for_a_recipe() -> TestResult {
     std::fs::copy(example, folder.join("extension.toml"))?;
     let harness = harness(root, Trust::default());
     assert!(harness.query_by_label_contains("Activer « ").is_none());
-    assert_eq!(
-        harness.query_all_by_label_contains(said).count(),
-        gallery + 1
-    );
+    assert_eq!(harness.query_all_by_label_contains(said).count(), 1);
     Ok(())
 }

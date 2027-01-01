@@ -1,4 +1,4 @@
-//! L'installation depuis un dossier et un exemple livré, la collision de
+//! L'installation depuis un dossier, la collision de
 //! noms, la mise à jour depuis la source enregistrée, et le retrait
 //! (SV-511).
 
@@ -7,9 +7,8 @@ use std::fs;
 use std::sync::Arc;
 
 use super::scratch::{Dir, listed, write};
-use crate::extension::install::ORIGIN;
 use crate::extension::{
-    EXAMPLES, Git, InstallError, Installer, MANIFEST, ManifestError, Origin, Source, scan,
+    Git, InstallError, Installer, MANIFEST, ManifestError, Origin, Source, scan,
 };
 
 type TestResult = Result<(), Box<dyn StdError>>;
@@ -133,50 +132,5 @@ fn remove_erases_the_folder_and_refuses_a_path() -> TestResult {
     installer.remove("essai")?;
     assert!(listed(&site.join("extensions"))?.is_empty());
     assert!(site.join("voisin").is_dir());
-    Ok(())
-}
-
-/// LE CRITÈRE : chaque exemple livré s'installe depuis le binaire, et
-/// Réglages le lit valide.
-#[test]
-fn every_shipped_example_installs_from_the_binary() -> TestResult {
-    let site = Dir::new("exemples")?;
-    let shelf = installer(&site);
-    for example in &EXAMPLES {
-        let installed = shelf.install(&Source::Example(example.name.into()), false)?;
-        assert_eq!(installed.manifest.name, example.name);
-        assert!(installed.dir.join(ORIGIN).is_file());
-    }
-    let found = scan(&site.join("extensions"));
-    assert_eq!(found.len(), EXAMPLES.len());
-    assert!(found.iter().all(|found| found.manifest.is_ok()));
-    Ok(())
-}
-
-/// La mutation qu'elle tue : un exemple ajouté au dépôt, ou un fichier
-/// ajouté à un exemple, que le binaire n'embarquerait pas.
-#[test]
-fn the_embedded_examples_are_the_examples_folder() -> TestResult {
-    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/extensions");
-    let mut on_disk = Vec::new();
-    for entry in fs::read_dir(&folder)? {
-        let entry = entry?;
-        for file in fs::read_dir(entry.path())? {
-            let name = file?.file_name().to_string_lossy().into_owned();
-            on_disk.push(format!("{}/{name}", entry.file_name().to_string_lossy()));
-        }
-    }
-    let mut embedded: Vec<String> = EXAMPLES
-        .iter()
-        .flat_map(|example| {
-            example
-                .files
-                .iter()
-                .map(|(path, _)| format!("{}/{path}", example.name))
-        })
-        .collect();
-    on_disk.sort();
-    embedded.sort();
-    assert_eq!(embedded, on_disk);
     Ok(())
 }

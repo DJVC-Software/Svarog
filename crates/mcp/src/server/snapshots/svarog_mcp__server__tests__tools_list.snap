@@ -687,7 +687,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
     "name": "media_info"
   },
   {
-    "description": "Liste les médias du projet ouvert, par identifiant croissant, une page à la fois. Ne lance aucun processus. Un média généré, même jamais généré, porte generated : sa recette et son état, comme media_info. Refusé si aucun projet n'est ouvert. Avec library: \"sfx\", liste plutôt les bruitages que timeline_edit add_sfx pose par leur nom, chacun avec ses variantes, sans projet ouvert.",
+    "description": "Liste les médias du projet ouvert, par identifiant croissant, une page à la fois. Ne lance aucun processus. Un média généré, même jamais généré, porte generated : sa recette et son état, comme media_info. Un bloc imbriqué (timeline_edit nest) porte nested : son nom, aussi en file_name, et l'état de son pré-rendu, ready, rendering (progress), waiting ou failed (reason). Refusé si aucun projet n'est ouvert. Avec library: \"sfx\", liste plutôt les bruitages que timeline_edit add_sfx pose par leur nom, chacun avec ses variantes, sans projet ouvert.",
     "inputSchema": {
       "$defs": {
         "Library": {
@@ -2667,7 +2667,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
     "name": "text_layer_edit"
   },
   {
-    "description": "Change la timeline du projet ouvert : une opération par appel, que le champ op nomme. Pose un clip (insert, overwrite), coupe une piste ou toutes (split, à un instant ou à une liste d'instants en un pas, split_all), rogne une borne (trim), déplace (move, slip, slide), retire (ripple_delete, lift, extract) ou une sélection de clips en un pas (ripple_delete_clips, lift_clips), ajoute ou retire une piste (add_track, remove_track), pose ou retire un fondu sur une coupe (set_transition, remove_transition), règle une piste (set_track : nom, muette, verrouillée, volume, solo, pan, duck, synthetic, guide, plusieurs champs en un pas) ou un clip (set_clip : actif, vitesse…, un seul champ par appel), lie ou délie des clips (link, unlink), pose ou retire un marqueur (set_marker, remove_marker), pose un bruitage de la bibliothèque par son nom (add_sfx). set_track guide: true fait d'une piste audio une piste guide, un son tendance posé plus tard dans l'application : entendu en lecture, jamais rendu (ni export, ni variante, ni stem, ni master) ; timeline_inspect en donne guide_passage, le passage à y choisir. batch joue ops, plusieurs opérations écrites comme des appels seuls, dans l'ordre, tout ou rien, en un seul pas d'historique : un refus au rang k n'écrit rien (batch_failed). Pour écrire moins : une piste se désigne par track_id ou par son nom exact, track (« Voix »), résolu quand l'opération se joue — une piste ajoutée plus tôt dans le lot se nomme ; source.path pose un fichier sans media_import (importé au passage, une fois par chemin), ou une suite d'images par son motif …/frames/%05d.png ou son dossier, à la cadence de la timeline ; source sans duration joue tout le média depuis start (zéro par défaut), arrondi à la trame d'en dessous ; insert et overwrite prennent volume, fade_in et fade_out, comme set_clip, pour régler le son du clip à la pose ; un temps s'écrit « num/den », « HH:MM:SS.mmm » ou en secondes décimales en chaîne (« 1.48 »). snap (beat, bar ou drop) pose le at d'insert, overwrite, split ou move sur le temps, la mesure ou le drop le plus proche de la musique (la piste guide s'il y en a une, sinon les pistes Musique, ou music_clip_id), à une demi-période au plus ; la réponse le dit dans snapped (at, moved, missed si rien n'a bougé). snap frame arrondit à la trame la plus proche chaque temps hors trame d'insert, overwrite (at, source.start, source.duration, freeze), split, move et set_marker, au lieu du refus off_frame ; snapped dit l'écart le plus grand appliqué (max_offset), par rang. Rend les identifiants créés, la durée après l'opération et le rang de l'historique. Toute position, borne, durée ou écart de clip est un multiple de la durée d'une trame, que la cadence du projet donne : une telle borne entre deux trames est refusée (code off_frame), et le refus porte la trame qui la contient. La durée d'un fondu (set_transition) fait exception : elle est acceptée hors trame. trim, slip et slide prennent seen, la position, la duration et la source (start, duration) que l'appelant a lues du clip dans timeline_inspect, en num/den, et dans links celles des autres clips de son groupe de liens : si le clip ou son groupe a changé depuis, l'appel est refusé par stale_clip sans rien écrire, et details.found et details.links les portent tels qu'ils sont. Une écriture ferme ce qui pouvait se refaire : après elle, timeline_redo n'a plus rien. Un refus n'écrit rien. Refusé si aucun projet n'est ouvert.",
+    "description": "Change la timeline du projet ouvert : une opération par appel, que le champ op nomme. Pose un clip (insert, overwrite), coupe une piste ou toutes (split, à un instant ou à une liste d'instants en un pas, split_all), rogne une borne (trim), déplace (move, slip, slide), retire (ripple_delete, lift, extract) ou une sélection de clips en un pas (ripple_delete_clips, lift_clips), ajoute ou retire une piste (add_track, remove_track), pose ou retire un fondu sur une coupe (set_transition, remove_transition), règle une piste (set_track : nom, muette, verrouillée, volume, solo, pan, duck, synthetic, guide, plusieurs champs en un pas) ou un clip (set_clip : actif, vitesse…, un seul champ par appel), lie ou délie des clips (link, unlink), pose ou retire un marqueur (set_marker, remove_marker), pose un bruitage de la bibliothèque par son nom (add_sfx), fait de clips un seul bloc ou le défait (nest, unnest, jamais dans un lot). set_track guide: true fait d'une piste audio une piste guide, un son tendance posé plus tard dans l'application : entendu en lecture, jamais rendu (ni export, ni variante, ni stem, ni master) ; timeline_inspect en donne guide_passage, le passage à y choisir. batch joue ops, plusieurs opérations écrites comme des appels seuls, dans l'ordre, tout ou rien, en un seul pas d'historique : un refus au rang k n'écrit rien (batch_failed). Pour écrire moins : une piste se désigne par track_id ou par son nom exact, track (« Voix »), résolu quand l'opération se joue — une piste ajoutée plus tôt dans le lot se nomme ; source.path pose un fichier sans media_import (importé au passage, une fois par chemin), ou une suite d'images par son motif …/frames/%05d.png ou son dossier, à la cadence de la timeline ; source sans duration joue tout le média depuis start (zéro par défaut), arrondi à la trame d'en dessous ; insert et overwrite prennent volume, fade_in et fade_out, comme set_clip, pour régler le son du clip à la pose ; un temps s'écrit « num/den », « HH:MM:SS.mmm » ou en secondes décimales en chaîne (« 1.48 »). snap (beat, bar ou drop) pose le at d'insert, overwrite, split ou move sur le temps, la mesure ou le drop le plus proche de la musique (la piste guide s'il y en a une, sinon les pistes Musique, ou music_clip_id), à une demi-période au plus ; la réponse le dit dans snapped (at, moved, missed si rien n'a bougé). snap frame arrondit à la trame la plus proche chaque temps hors trame d'insert, overwrite (at, source.start, source.duration, freeze), split, move et set_marker, au lieu du refus off_frame ; snapped dit l'écart le plus grand appliqué (max_offset), par rang. Rend les identifiants créés, la durée après l'opération et le rang de l'historique. Toute position, borne, durée ou écart de clip est un multiple de la durée d'une trame, que la cadence du projet donne : une telle borne entre deux trames est refusée (code off_frame), et le refus porte la trame qui la contient. La durée d'un fondu (set_transition) fait exception : elle est acceptée hors trame. trim, slip et slide prennent seen, la position, la duration et la source (start, duration) que l'appelant a lues du clip dans timeline_inspect, en num/den, et dans links celles des autres clips de son groupe de liens : si le clip ou son groupe a changé depuis, l'appel est refusé par stale_clip sans rien écrire, et details.found et details.links les portent tels qu'ils sont. Une écriture ferme ce qui pouvait se refaire : après elle, timeline_redo n'a plus rien. Un refus n'écrit rien. Refusé si aucun projet n'est ouvert.",
     "inputSchema": {
       "$defs": {
         "AddedParams": {
@@ -5456,6 +5456,47 @@ expression: "serde_json::to_string_pretty(&tools)?"
             "op",
             "name",
             "at"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Fait des clips un seul bloc, un clip comme un autre (SV-525), sur la\nplus basse piste vidéo choisie, au premier clip ; son contenu, un\nmédia pré-rendu en arrière-plan (`nest_pending` à l'export). Rend\nle bloc ; un pas ; jamais dans un lot (`nest_in_batch`).",
+          "properties": {
+            "clip_ids": {
+              "description": "Clips à imbriquer, formes décimales de leurs identifiants : sur une\nou plusieurs pistes, un clip vidéo au moins, chaque groupe de liens\nentier.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "op": {
+              "const": "nest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "clip_ids"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Rend à leurs pistes les clips qu'un bloc montre, coupés à ses bornes,\nsous des identifiants neufs ; ses propres réglages sont perdus, un\nbloc retimé refusé (`nest_retimed`). Un pas.",
+          "properties": {
+            "clip_id": {
+              "description": "Le bloc à désimbriquer, forme décimale de son identifiant.",
+              "type": "string"
+            },
+            "op": {
+              "const": "unnest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "clip_id"
           ],
           "type": "object"
         },

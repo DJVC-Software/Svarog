@@ -114,10 +114,12 @@ impl SvarogServer {
         let lock = cell
             .take()
             .ok_or_else(|| ToolFailure::from(timed_out(OPEN, limit)))?;
-        let opened = self
-            .project()?
+        let mut service = self.project()?;
+        let opened = service
             .install(&path, lock, report)
             .map_err(ToolError::from)?;
+        // Les blocs imbriqués sans pré-rendu reprennent (SV-525).
+        self.nest_again(&mut service);
         Ok(CallToolResult::structured(open_report(&opened)))
     }
 }

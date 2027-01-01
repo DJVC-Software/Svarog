@@ -32,6 +32,7 @@ mod language;
 // Le son du projet (SV-475) : le master, sa cible de sonie et son plafond.
 mod audio;
 mod media;
+mod nesting;
 // Le jugement d'un chemin contre les racines autorisées (SV-164) : la seule
 // porte par laquelle un chemin écrit par l'agent atteint un service.
 mod paths;

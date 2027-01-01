@@ -2,7 +2,7 @@
 //!
 //! Pas par lecture du schéma — un `$ref` présent ne dit pas qu'un fichier
 //! l'emprunte — mais en éteignant un `$def` à la fois : remplacé par `false`,
-//! il refuse tout ce qui passe par lui. Si les onze fichiers valident encore,
+//! il refuse tout ce qui passe par lui. Si les douze fichiers valident encore,
 //! aucun ne l'emprunte, et le corpus ne prouve rien de ce type.
 //!
 //! Ce que cette épreuve ne garde pas : une variante de chaîne que personne
@@ -56,6 +56,6 @@ fn chaque_def_du_schema_est_atteint_par_un_projet_du_corpus() -> R<()> {
         unreached.len(),
         unreached.join(", ")
     );
-    assert_eq!(names.len(), 90, "le nombre de $defs publiés a changé");
+    assert_eq!(names.len(), 92, "le nombre de $defs publiés a changé");
     Ok(())
 }

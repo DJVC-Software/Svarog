@@ -36,6 +36,7 @@ fn compiled(
         burn_in: None,
         mixing,
         audition: false,
+        clear: false,
     };
     let graph = compile_shot(&timeline, files.assets(), shot)?;
     graph.validate()?;

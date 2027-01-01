@@ -37,6 +37,7 @@ mod install;
 mod manifest;
 mod offers;
 pub(crate) mod outlet;
+mod packages;
 mod pane;
 mod runner;
 mod session;
@@ -60,12 +61,16 @@ pub use catalog::{Found, MANIFEST, scan};
 pub use generator::{Demand, Host, HostError, Offered, RunError, generate};
 #[cfg(test)]
 pub(crate) use install::Limits;
-pub use install::{
-    EXAMPLES, Example, Fetch, Git, InstallError, Installed, Installer, Origin, Source,
-};
+pub use install::{Fetch, Git, InstallError, Installed, Installer, Origin, Source};
 pub use manifest::{Manifest, ManifestError};
 pub use offers::{Maker, Offer, Offers};
 pub use outlet::Outlets;
+#[cfg(any(test, feature = "fixtures"))]
+pub use packages::Served;
+pub use packages::{
+    Category, DEFAULT_INDEX, Index, PackError, Package, PackageError, Packages, Packed, SVAROG,
+    pack,
+};
 pub use pane::{Pane, Place};
 pub(crate) use session::KEY;
 pub use session::{Here, Request, Session};

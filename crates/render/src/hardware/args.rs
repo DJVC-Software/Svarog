@@ -52,7 +52,7 @@ impl HardwareEncoders {
 const fn rate_of(video: VideoCodec) -> Option<RateControl> {
     match video {
         VideoCodec::H264(rate) | VideoCodec::H265(rate) => Some(rate),
-        VideoCodec::ProResProxy => None,
+        VideoCodec::ProResProxy | VideoCodec::Ffv1 => None,
     }
 }
 

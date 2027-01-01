@@ -64,6 +64,7 @@ mod tests {
             duration: Timecode::new(seconds, 1)?,
             generated: None,
             steadying: Vec::new(),
+            nested: None,
         })
     }
 

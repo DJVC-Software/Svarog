@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "name": "carnet",
+      "title": "Carnet",
+      "description": "Relie Diffusion à un service Carnet : comptes, publication, chiffres des posts.",
+      "category": "diffusion",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 3288,
+      "sha256": "028ed1682b62ff1791d51a64a707c63741fde54bc48ed719197596421736361c",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-carnet-0.1.0/carnet-0.1.0.tar.gz",
+      "provides": [
+        "connector"
+      ]
+    },
+    {
+      "name": "graphes",
+      "title": "Graphes animés",
+      "description": "Une courbe qui se trace, des barres qui montent, une carte de liens d'enquête.",
+      "category": "generation",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 6472,
+      "sha256": "2b876dd78f021752a22ab9254f2dffa2e514e333d171c956a1ac4d43525ca95a",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-graphes-0.1.0/graphes-0.1.0.tar.gz",
+      "provides": [
+        "generator"
+      ]
+    },
+    {
+      "name": "marqueur",
+      "title": "Marqueur",
+      "description": "Pose un marqueur à la tête de lecture, par le serveur de Svarog.",
+      "category": "montage",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 1418,
+      "sha256": "f4dec7ac2ca4a4203b0f61f7302b620d53c2eeeb7cae22158d39f87afc44c544",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-marqueur-0.1.0/marqueur-0.1.0.tar.gz",
+      "provides": [
+        "tools"
+      ]
+    },
+    {
+      "name": "plans",
+      "title": "Plans",
+      "description": "Montre la durée de chaque plan et marque les plans trop longs.",
+      "category": "montage",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 3434,
+      "sha256": "0b412b60082a5e0e58ef12e6da1c0137676154c910f1cfa43f91123b33bc9195",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-plans-0.1.0/plans-0.1.0.tar.gz",
+      "provides": [
+        "panel"
+      ]
+    },
+    {
+      "name": "retro",
+      "title": "Rétro",
+      "description": "Grain, vignette, voile coloré et écho, réglables clip par clip.",
+      "category": "image",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 1499,
+      "sha256": "d039273edfbbef5799e616638c48161c14d6c97ed36e2e35576fde9f87bdeefa",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-retro-0.1.0/retro-0.1.0.tar.gz",
+      "provides": [
+        "effect"
+      ]
+    },
+    {
+      "name": "scene-blender",
+      "title": "Scène Blender",
+      "description": "Une scène 3D rendue par Blender : un fichier .blend, un script de scène, ou un titre 3D de démonstration.",
+      "category": "generation",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 10204,
+      "sha256": "3c210680b096f88f0ce402d676d20e2098f6b2786a49f5cd232f8609a15ebbcc",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-scene-blender-0.1.0/scene-blender-0.1.0.tar.gz",
+      "provides": [
+        "generator"
+      ]
+    },
+    {
+      "name": "scene-three",
+      "title": "Scène three.js",
+      "description": "Une page web three.js rendue image par image : votre page, ou un objet 3D qui tourne au-dessus d'un texte en relief.",
+      "category": "generation",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 205594,
+      "sha256": "6020f77d8f12983cdea821703f3363f47a2969b4dc1025d7f42b6a783b33fed2",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-scene-three-0.1.0/scene-three-0.1.0.tar.gz",
+      "provides": [
+        "generator"
+      ]
+    }
+  ]
+}

@@ -112,7 +112,7 @@ main, dans **Réglages › Extensions** ou en ligne de commande (SV-511).
 | un dossier | le champ, ou `Parcourir…` | `svarog-mcp extension install ~/src/miniatures` |
 | une archive `.zip`, `.tar.gz` ou `.tgz` | le champ, ou `Archive…` | `svarog-mcp extension install miniatures.zip` |
 | un dépôt Git | l'adresse dans le champ | `svarog-mcp extension install https://exemple.org/miniatures.git` |
-| un exemple livré | la galerie « Exemples », un clic | — |
+| un paquet du catalogue | l'onglet « Catalogue », un clic, ou son nom dans le champ | `svarog-mcp extension install retro` |
 
 - Seules les adresses `https://` et `git@` sont admises ; `file://`,
   `ext::` et les autres sont refusées. Le dépôt est cloné par
@@ -133,7 +133,7 @@ main, dans **Réglages › Extensions** ou en ligne de commande (SV-511).
   elle ne s'active que par **Activer**.
 - **Mettre à jour** avance une extension clonée par `git pull --ff-only`,
   et réinstalle les autres depuis leur source enregistrée (le dossier,
-  l'archive ou l'exemple). Si son manifeste a changé, elle redevient
+  l'archive, ou le paquet, relu dans son catalogue). Si son manifeste a changé, elle redevient
   inactive jusqu'à ce que vous la cochiez de nouveau ; sinon, Recharger
   relance son nouveau code. Une extension posée à la main n'a pas de source
   enregistrée : réinstallez-la.
@@ -147,7 +147,8 @@ svarog-mcp extension remove miniatures        # demande ; --yes pour ne pas dema
 ```
 
 La ligne de commande rend 0 quand c'est fait, 2 pour une ligne à corriger
-(adresse refusée, source introuvable, nom inconnu, argument manquant), et 1
+(adresse refusée, source introuvable, nom ou paquet inconnu, argument
+manquant), et 1
 pour le reste (manifeste refusé, nom pris sans `--replace`, git en échec,
 retrait refusé). Elle ne lance ni n'arrête aucune extension : une fenêtre
 qui tient une extension retirée en ligne de commande l'arrête à
@@ -155,6 +156,44 @@ Recharger, ou en fermant son projet.
 
 La provenance est gardée dans `.svarog-origin.json`, à côté du manifeste
 (voir [`manifeste.md`](manifeste.md)).
+
+### Le catalogue des paquets (SV-529)
+
+Chaque fonction en plus de Svarog se télécharge comme un paquet, à la
+demande : le cœur reste léger. Les exemples d'`examples/extensions/` ne
+sont plus compilés dans le binaire ; ce sont les premiers paquets.
+
+- **L'index** est `packages/index.json`, versionné dans le dépôt : pour
+  chaque paquet, son nom, son titre, sa description, son rayon (montage,
+  son, image, titres, génération, diffusion), sa version, la version de
+  Svarog qu'il demande au moins, la taille et l'empreinte SHA-256 de son
+  archive, son adresse, et ce qu'il apporte (`provides`).
+- **Les archives** sont des `.tar.gz` jointes aux versions
+  `paquet-<nom>-<version>` du dépôt public.
+- **Rien ne se lit au démarrage** : l'index se télécharge quand on ouvre
+  l'onglet « Catalogue », ou qu'on installe ou met à jour un paquet. Il se
+  lit à `https://raw.githubusercontent.com/DJVC-Software/Svarog/main/packages/index.json`,
+  ou à l'adresse que donne `SVAROG_PACKAGES_INDEX`. Seul https est lu, sauf
+  `http://` vers le poste lui-même.
+- **Une archive dont la taille ou l'empreinte diffère est refusée**, et rien
+  ne reste. Un paquet qui demande un Svarog plus récent est refusé avant
+  d'être téléchargé ; sans réseau, le message le dit et renvoie à
+  l'installation depuis un dossier ou une archive, toujours possible hors
+  ligne.
+- **Un paquet passe par le même gestionnaire** qu'une archive : il arrive
+  désactivé, et la case montre ce qu'il apporte avant de l'activer.
+
+```sh
+svarog-mcp extension catalogue                # nom, version, rayon, taille, état
+svarog-mcp extension install retro            # le paquet « retro » du catalogue
+```
+
+`just paquets` fabrique les archives dans `target/paquets/` et réécrit
+`packages/index.json` depuis `examples/extensions/` et
+`packages/sources.toml` (rayon et version minimale de chaque paquet). Une
+archive se refait à l'octet près ; une épreuve vérifie que l'index commité
+est celui que les exemples donnent. Rien n'est publié : les archives se
+joignent ensuite aux versions du dépôt public.
 
 ## 6. Monter sur le projet
 
@@ -175,7 +214,8 @@ pip install --user "mcp>=2"
 cp -r examples/extensions/marqueur ~/.local/share/svarog/extensions/
 ```
 
-(ou, sans le dépôt : la galerie « Exemples » de Réglages › Extensions.)
+(ou, sans le dépôt : `svarog-mcp extension install marqueur`, ou l'onglet
+« Catalogue » de Réglages › Extensions.)
 
 L'essentiel du code :
 

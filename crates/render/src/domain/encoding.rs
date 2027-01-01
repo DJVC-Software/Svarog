@@ -43,7 +43,9 @@ impl Encoding {
     ///
     /// # Errors
     ///
-    /// [`Error::IncompatibleContainer`] pour `ProRes` en MP4.
+    /// [`Error::IncompatibleContainer`] pour `ProRes` en MP4, et pour FFV1
+    /// hors de Matroska, le seul conteneur où le pré-rendu d'un bloc
+    /// s'écrit.
     pub const fn new(
         video: VideoCodec,
         audio: AudioCodec,
@@ -52,6 +54,7 @@ impl Encoding {
         if matches!(
             (video, container),
             (VideoCodec::ProResProxy, Container::Mp4)
+                | (VideoCodec::Ffv1, Container::Mp4 | Container::Mov)
         ) {
             return Err(Error::IncompatibleContainer {
                 codec: video,
@@ -95,6 +98,18 @@ pub enum VideoCodec {
     /// Apple `ProRes` proxy par `prores_ks`, 4:2:2 10 bits. La qualité est
     /// celle du profil : ni CRF ni débit.
     ProResProxy,
+    /// FFV1 en BGRA, sans perte et avec l'alpha : le pré-rendu d'un bloc
+    /// imbriqué (SV-525), que le montage relit comme une source.
+    Ffv1,
+}
+
+impl VideoCodec {
+    /// Vrai pour le codec qui garde l'alpha : son rendu laisse
+    /// transparent ce que la piste du fond ne couvre pas.
+    #[must_use]
+    pub const fn keeps_alpha(self) -> bool {
+        matches!(self, Self::Ffv1)
+    }
 }
 
 /// Comment `libx264` et `libx265` règlent leur qualité.

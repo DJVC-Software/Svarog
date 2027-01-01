@@ -8,6 +8,9 @@
 //! presse-papiers porte du texte : sans lui, coller au clavier après une
 //! copie du menu ne ferait rien (`keyed.rs`).
 //!
+//! **Imbriquer** fait un bloc de la sélection ; sur un bloc, l'entrée le
+//! désimbrique (SV-525).
+//!
 //! **Les fondus enchaînés** (SV-400) : une entrée par bord du clip qu'une
 //! coupe joint à son voisin, sur sa piste, qui pose le fondu par défaut ou
 //! retire celui que la coupe porte. Un bord sans voisin n'en a pas.
@@ -31,12 +34,13 @@ pub(super) const CLIPBOARD: &str = "clip Svarog";
 
 /// Les entrées du menu, leur raccourci, et ce qu'elles demandent ; la
 /// liaison se dit selon le clip.
-const ENTRIES: [(&str, &str, Action); 7] = [
+const ENTRIES: [(&str, &str, Action); 8] = [
     ("Couper à la tête de lecture", "S", Action::Split),
     ("Copier", "Ctrl+C", Action::Copy),
     ("Coller à la tête de lecture", "Ctrl+V", Action::Paste),
     ("Dupliquer", "Ctrl+D", Action::Duplicate),
     ("Lier la sélection", "", Action::Link),
+    ("Imbriquer la sélection", "Ctrl+G", Action::Nest),
     ("Supprimer", "Suppr", Action::Delete(Gap::Close)),
     (
         "Supprimer en laissant le trou",
@@ -58,11 +62,16 @@ const FADES: [[&str; 2]; 2] = [
 ];
 
 /// Le menu du clic droit sur le clip `block` de la piste `lane`, que
-/// `response` a dessiné ; l'action d'une entrée qu'on vient de cliquer.
-pub(super) fn show(response: &Response, lane: &Lane, block: &Block) -> Option<Action> {
+/// `response` a dessiné, vrai s'il est un bloc imbriqué ; l'action d'une
+/// entrée qu'on vient de cliquer.
+pub(super) fn show(
+    response: &Response,
+    lane: &Lane,
+    (block, nested): (&Block, bool),
+) -> Option<Action> {
     let mut chosen = None;
     response.context_menu(|ui| {
-        chosen = entries(ui, block)
+        chosen = entries(ui, block, nested)
             .or_else(|| fades(ui, lane, block))
             .or_else(|| timing(ui, lane, block));
     });
@@ -133,13 +142,15 @@ fn timing(ui: &mut Ui, lane: &Lane, block: &Block) -> Option<Action> {
 }
 
 /// Les entrées, « Délier » à la place de « Lier la sélection » sur un clip
-/// lié ; le menu se referme sur celle qu'on clique.
-fn entries(ui: &mut Ui, block: &Block) -> Option<Action> {
+/// lié, « Désimbriquer » à la place d'« Imbriquer » sur un bloc (SV-525) ;
+/// le menu se referme sur celle qu'on clique.
+fn entries(ui: &mut Ui, block: &Block, nested: bool) -> Option<Action> {
     let mut chosen = None;
     for (label, keys, action) in ENTRIES {
-        let (label, action) = match action {
-            Action::Link if block.link.is_some() => ("Délier", Action::Unlink),
-            _ => (label, action),
+        let (label, keys, action) = match action {
+            Action::Link if block.link.is_some() => ("Délier", keys, Action::Unlink),
+            Action::Nest if nested => ("Désimbriquer le bloc", "Ctrl+Maj+G", Action::Unnest),
+            _ => (label, keys, action),
         };
         let button = Button::new(label);
         let button = if keys.is_empty() {

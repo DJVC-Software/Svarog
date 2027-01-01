@@ -128,7 +128,7 @@ async fn main() -> ExitCode {
 async fn run() -> Result<(), Error> {
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     // `extension new` (SV-498) écrit un squelette, `extension install`,
-    // `list`, `update` et `remove` (SV-511) gèrent le dossier des
+    // `list`, `update`, `remove` (SV-511) et `catalogue` (SV-529) gèrent le dossier des
     // extensions, et rendent la main : aucun serveur ne se lance.
     if let Some((first, rest)) = raw.split_first()
         && first == "extension"
@@ -168,11 +168,15 @@ fn extension(rest: &[std::ffi::OsString]) -> Result<(), Error> {
     let manage = kit::manage::Manage::parse(rest)?;
     let data = data_dir()?;
     let root = data.join("extensions");
+    // L'index du catalogue (SV-529), sauf si `SVAROG_PACKAGES_INDEX` en nomme un autre.
+    let index = std::env::var("SVAROG_PACKAGES_INDEX")
+        .unwrap_or_else(|_| svarog_review::DEFAULT_PACKAGE_INDEX.to_owned());
     let shelf = kit::manage::Shelf {
         installer: svarog_review::Installer::new(
             root.clone(),
             Arc::new(svarog_review::Git::system()),
-        ),
+        )
+        .with_packages(svarog_review::Packages::new(index)),
         root,
         trust: data.join(svarog_review::TRUST),
     };

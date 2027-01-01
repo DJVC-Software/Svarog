@@ -9,7 +9,9 @@
 //! écrase à la tête de lecture, leurs écarts et leurs pistes gardés, et que
 //! **Dupliquer** insère chacun après lui, en un seul appel
 //! (`domain/edit/copy.rs`, SV-404). **Lier** lie toute la sélection, **Délier**
-//! sort le clip du dernier clic de son groupe. **Supprimer** retire toute
+//! sort le clip du dernier clic de son groupe ; **Imbriquer** fait de la
+//! sélection un bloc, **Désimbriquer** rend le bloc du dernier clic à ses
+//! clips (SV-525). **Supprimer** retire toute
 //! la sélection d'un appel, ou le titre choisi. **Fondre** pose ou retire
 //! le fondu enchaîné d'une coupe du clip du dernier clic
 //! (`domain/edit/fades.rs`, SV-400).
@@ -66,6 +68,10 @@ pub(in crate::window) enum Action {
     Link,
     /// Délier le clip du dernier clic.
     Unlink,
+    /// Faire de la sélection un seul bloc (SV-525).
+    Nest,
+    /// Rendre à ses clips le bloc du dernier clic (SV-525).
+    Unnest,
     /// Retirer la sélection, son trou refermé ou laissé.
     Delete(Gap),
     /// Poser ou retirer le fondu enchaîné de la coupe à cet instant, sur la
@@ -140,6 +146,8 @@ impl Hand {
             Action::Nudge(frames) => Edit::nudge(scene, &self.chosen(), frames),
             Action::Link => Edit::link(scene, &self.chosen()),
             Action::Unlink => Edit::unlink(scene, last.as_ref()?),
+            Action::Nest => Edit::nest(scene, &self.chosen()),
+            Action::Unnest => Edit::unnest(scene, last.as_ref()?),
             Action::Delete(gap) => Edit::scrap(scene, &self.chosen(), gap)
                 .or_else(|| Edit::remove(scene, last.as_ref()?)),
             Action::Fade(at) => {

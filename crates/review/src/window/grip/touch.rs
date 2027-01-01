@@ -40,8 +40,13 @@ pub(in crate::window) struct Touch {
 
 impl Touch {
     /// Ce que `response` dit du clip `block` de la piste `lane`, tel que
-    /// la rangée l'a dessiné.
-    pub(in crate::window) fn of(response: &Response, lane: &Lane, block: &Block) -> Self {
+    /// la rangée l'a dessiné ; `nested` s'il est un bloc imbriqué (SV-525).
+    pub(in crate::window) fn of(
+        response: &Response,
+        lane: &Lane,
+        block: &Block,
+        nested: bool,
+    ) -> Self {
         let started = response.drag_started_by(PointerButton::Primary);
         let press = started.then(|| press(response, lane, block));
         let press = press.flatten();
@@ -58,7 +63,7 @@ impl Touch {
             press,
             click: response.clicked().then(|| (block.id.clone(), adding)),
             pointed: response.secondary_clicked().then(|| block.id.clone()),
-            menu: menu::show(response, lane, block),
+            menu: menu::show(response, lane, (block, nested)),
             cut: None,
         }
     }

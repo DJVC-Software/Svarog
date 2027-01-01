@@ -34,6 +34,10 @@ const GENERATED_DIR: &str = "generated";
 /// stabilisation (SV-522) : `<projet>.svarog.d/stabilize/`.
 const STABILIZE_DIR: &str = "stabilize";
 
+/// Le dossier, sous le répertoire frère, des rendus des blocs imbriqués
+/// (SV-525).
+const NESTED_DIR: &str = "nested";
+
 /// Ce qui suit le nom d'une langue : `sr-Latn.srt`.
 const SRT_EXTENSION: &str = "srt";
 
@@ -79,6 +83,13 @@ pub(crate) fn stabilize_dir(project: &Path) -> PathBuf {
     project
         .with_added_extension(SIBLING_EXTENSION)
         .join(STABILIZE_DIR)
+}
+
+/// Le cache des rendus des blocs imbriqués du projet écrit en `project`.
+pub(crate) fn nested_dir(project: &Path) -> PathBuf {
+    project
+        .with_added_extension(SIBLING_EXTENSION)
+        .join(NESTED_DIR)
 }
 
 #[cfg(test)]

@@ -24,7 +24,7 @@ use egui::{Color32, Pos2, Rect, Stroke, Ui, pos2};
 use svarog_timeline::{Timecode, TrackKind};
 
 use super::preview::Strip;
-use super::{beats, moves};
+use super::{beats, moves, stacked};
 use std::sync::Arc;
 
 use crate::album::Album;
@@ -47,6 +47,7 @@ pub(super) fn show(ui: &Ui, strip: &Strip<'_>, block: &Block, rect: Rect) {
         TrackKind::Video => {
             show_film(ui, strip, block, rect);
             moves::show(ui, strip, block, rect);
+            stacked::show(ui, strip, block, rect);
         }
         TrackKind::Audio => show_wave(ui, strip, block, rect),
         TrackKind::Text | TrackKind::Subtitle => {}

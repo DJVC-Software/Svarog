@@ -155,7 +155,8 @@ fn show_block(ui: &Ui, strip: &Strip<'_>, block: &Block, paving: Paving) -> Touc
     let response = ui.interact(rect, id, Sense::click_and_drag());
     response.widget_info(|| WidgetInfo::selected(WidgetType::Label, true, chosen, &block.label));
     grip::hint(&response, strip.look.scene, strip.lane, block);
-    Touch::of(&response, strip.lane, block)
+    let nested = crate::domain::nested(strip.look.scene, block);
+    Touch::of(&response, strip.lane, block, nested)
 }
 
 /// Le fond d'un pavé sur `span`, posé selon `paving` : rend son rectangle.

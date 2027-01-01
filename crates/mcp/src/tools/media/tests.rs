@@ -31,6 +31,7 @@ mod generating;
 mod hushing;
 mod importing;
 mod listing;
+mod nesting;
 mod placing;
 mod recipes;
 mod sequencing;

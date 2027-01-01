@@ -1,8 +1,8 @@
 //! Les images du gestionnaire d'extensions de Réglages (SV-511) : la carte
-//! avec ses extensions installées, leur provenance et la galerie des
-//! exemples, puis la question d'activation, celle d'un nom pris, et celle
-//! de la désinstallation, en 1280 × 720. Ce que `just capture` écrit dans
-//! `target/captures/`.
+//! avec ses extensions installées et leur provenance, puis la question
+//! d'activation, celle d'un nom pris, et celle de la désinstallation, en
+//! 1280 × 720 ; et l'onglet « Catalogue » des paquets (SV-529), servi par
+//! un serveur local. Ce que `just capture` écrit dans `target/captures/`.
 
 use std::error::Error as StdError;
 use std::fs;
@@ -14,7 +14,10 @@ use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
-use svarog_review::{ExtensionSource, Git, Installer, MANIFEST, SystemFont, Tabs, Trust, scan};
+use svarog_review::{
+    Catalog, ExtensionSource, Git, Installer, MANIFEST, Packages, ServedPackages, SystemFont, Tabs,
+    Trust, pack_packages, scan,
+};
 
 use super::capture_extensions::tabs;
 use super::paint::Painter;
@@ -25,16 +28,28 @@ const SMALL: &str = "../../target/captures/extensions-gestionnaire-1280.png";
 const ACTIVATE: &str = "../../target/captures/extensions-activer.png";
 const REPLACE: &str = "../../target/captures/extensions-remplacer.png";
 const REMOVE: &str = "../../target/captures/extensions-desinstaller.png";
+const SHOP: &str = "../../target/captures/extensions-catalogue.png";
+const SHOP_BELOW: &str = "../../target/captures/extensions-catalogue-bas.png";
+
+/// L'exemple `name` du dépôt, à installer depuis son dossier : les
+/// exemples ne sont plus dans le binaire (SV-529).
+fn example(name: &str) -> ExtensionSource {
+    ExtensionSource::Folder(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/extensions")
+            .join(name),
+    )
+}
 
 /// Le dossier d'extensions de `site` : Graphes, Marqueur et Plans
-/// installés depuis la galerie, Marqueur activé, et un brouillon posé à
+/// installés depuis leur dossier, Marqueur activé, et un brouillon posé à
 /// la main, refusé. Graphes montre ce que la ligne d'un générateur dit de
 /// qui le lance (SV-518).
 fn installed(site: &Site) -> Result<(std::path::PathBuf, Trust), Box<dyn StdError>> {
     let root = site.dir.join("extensions");
     let installer = Installer::new(root.clone(), Arc::new(Git::system()));
     for name in ["graphes", "marqueur", "plans"] {
-        installer.install(&ExtensionSource::Example(name.into()), false)?;
+        installer.install(&example(name), false)?;
     }
     fs::create_dir_all(root.join("brouillon"))?;
     fs::write(
@@ -107,8 +122,7 @@ fn replacement(
     site: &Site,
 ) -> Result<(), Box<dyn StdError>> {
     let copy = site.dir.join("copie-marqueur");
-    Installer::new(copy.clone(), Arc::new(Git::system()))
-        .install(&ExtensionSource::Example("marqueur".into()), false)?;
+    Installer::new(copy.clone(), Arc::new(Git::system())).install(&example("marqueur"), false)?;
     harness.get_by_role(Role::TextInput).scroll_to_me();
     harness.run_steps(32);
     harness.get_by_role(Role::TextInput).focus();
@@ -156,7 +170,7 @@ fn the_extension_manager_is_written_as_pictures() -> Result<(), Box<dyn StdError
     let mut harness = Harness::builder()
         .with_size(vec2(1200.0, 1500.0))
         .renderer(painter.clone())
-        .build_ui_state(show, tabs(&runtime, root, trust)?);
+        .build_ui_state(show, tabs(&runtime, Catalog::new(root, trust))?);
     svarog_review::apply(&harness.ctx, SystemFont::detect()?);
     harness.step();
     harness.get_by_label("Réglages").click();
@@ -169,4 +183,55 @@ fn the_extension_manager_is_written_as_pictures() -> Result<(), Box<dyn StdError
     activation(&mut harness, &painter)?;
     replacement(&mut harness, &painter, &site)?;
     removal(&mut harness, &painter)
+}
+
+/// Les exemples emballés comme `just paquets` le fait, et servis en local.
+fn catalogue(site: &Site) -> Result<(ServedPackages, String), Box<dyn StdError>> {
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let packed = pack_packages(
+        &repository.join("examples/extensions"),
+        &repository.join("packages/sources.toml"),
+        &site.dir.join("paquets"),
+    )?;
+    let served = ServedPackages::new()?;
+    let index = served.publish(&packed)?;
+    Ok((served, index))
+}
+
+/// L'onglet « Catalogue », Marqueur et Plans installés, celui-ci dans une
+/// version plus ancienne que celle du catalogue : le haut, puis le bas,
+/// en 1280 × 720.
+#[test]
+#[ignore = "un outil, lancé par `just capture` : l'image se regarde, elle ne se juge pas (SV-248)"]
+fn the_package_catalogue_is_written_as_pictures() -> Result<(), Box<dyn StdError>> {
+    let site = Site::new("capture-catalogue")?;
+    let (_served, index) = catalogue(&site)?;
+    let root = site.dir.join("extensions");
+    let installer = Installer::new(root.clone(), Arc::new(Git::system()));
+    installer.install(&example("marqueur"), false)?;
+    installer.install(&example("plans"), false)?;
+    let manifest = root.join("plans").join(MANIFEST);
+    fs::write(
+        &manifest,
+        fs::read_to_string(&manifest)?.replace("0.1.0", "0.0.9"),
+    )?;
+    let extensions = Catalog::new(root, Trust::default()).with_packages(Packages::new(index));
+    let runtime = Bounded::new()?;
+    let painter = Painter::default();
+    let show = |ui: &mut egui::Ui, tabs: &mut Tabs| tabs.show(ui, |_| None);
+    let mut harness = Harness::builder()
+        .with_size(vec2(1280.0, 720.0))
+        .renderer(painter.clone())
+        .build_ui_state(show, tabs(&runtime, extensions)?);
+    svarog_review::apply(&harness.ctx, SystemFont::detect()?);
+    harness.step();
+    harness.get_by_label("Réglages").click();
+    harness.run_steps(4);
+    shown_at(&mut harness, "Catalogue");
+    harness.get_by_label("Catalogue").click();
+    until_shown(&mut harness, "Marqueur 0.1.0")?;
+    shown_at(&mut harness, "Relire le catalogue");
+    save(&painter, &harness, SHOP)?;
+    shown_at(&mut harness, "Carnet 0.1.0");
+    save(&painter, &harness, SHOP_BELOW)
 }

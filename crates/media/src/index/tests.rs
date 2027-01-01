@@ -17,7 +17,7 @@ const EMPTY: &str = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41
 
 /// Un index d'un média : `clip.mp4`, 10 s, vidéo 25 i/s sans son, sous
 /// l'identifiant 0.
-pub(super) fn one_entry() -> Result<(MediaIndex, MediaId), Box<dyn StdError>> {
+pub(in crate::index) fn one_entry() -> Result<(MediaIndex, MediaId), Box<dyn StdError>> {
     let mut ids = IdGen::new();
     let id = ids.fresh()?;
     let duration = Timecode::new(10, 1)?;

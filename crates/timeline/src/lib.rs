@@ -160,6 +160,7 @@ mod master;
 mod media_ref;
 mod mix_check;
 mod moments;
+mod nest;
 mod opening;
 mod overlap;
 mod pan;
@@ -202,8 +203,8 @@ pub use duck::{Depth, Duck};
 pub use editor::kind::EditKind;
 pub use editor::{BatchRefusal, Editor, SpeedRamp};
 pub use error::{
-    Error, GridError, HistoryError, LayerError, LinkError, NameError, Operation, ParseError,
-    TextError,
+    Error, GridError, HistoryError, LayerError, LinkError, NameError, NestError, Operation,
+    ParseError, TextError,
 };
 pub use frame_rate::FrameRate;
 pub use guide::Passage;
@@ -218,6 +219,7 @@ pub use mix_check::{
     Alert, Defect, MixLevels, MixThresholds, PEAK_FRAME, Role, check_mix, level_alerts,
 };
 pub use moments::{Gestures, Moment, MomentKind, is_music_track};
+pub use nest::Nest;
 pub use opening::{Cues, Glimpse, Haystack, Opening, guess_by_cues, is_voice_track};
 pub use pan::Pan;
 pub use publish_check::{
@@ -237,7 +239,8 @@ pub use text_style::{
 };
 pub use timecode::Timecode;
 pub use timeline::{
-    Insertion, LinkGroup, Move, Segment, Timeline, TimelineSettings, Trim, TrimMode, Unvalidated,
+    Insertion, LinkGroup, Move, Nesting, Segment, Timeline, TimelineSettings, Trim, TrimMode,
+    Unvalidated,
 };
 pub use track::{Track, TrackKind};
 pub use transition::{Transition, TransitionKind};

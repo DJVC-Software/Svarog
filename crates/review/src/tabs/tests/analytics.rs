@@ -173,6 +173,15 @@ fn refresh_asks_buffer_again() -> TestResult {
         "revenir sur l'onglet ne relève pas"
     );
     harness.get_by_label("Actualiser").click();
+    // Le premier pas peut passer avant que la relève ne parte : attendre
+    // qu'elle ait tout redemandé, puis qu'elle soit finie (SV-533).
+    for _ in 0..500 {
+        if calls.load(Ordering::SeqCst) >= 2 * once {
+            break;
+        }
+        harness.run();
+        thread::sleep(Duration::from_millis(10));
+    }
     settle(&mut harness);
     assert_eq!(calls.load(Ordering::SeqCst), 2 * once);
     Ok(())

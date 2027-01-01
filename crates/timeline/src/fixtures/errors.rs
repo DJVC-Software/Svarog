@@ -8,8 +8,8 @@
 use std::num::NonZeroU32;
 
 use crate::error::{
-    Error, GridError, HistoryError, LayerError, LinkError, NameError, Operation, ParseError,
-    TextError,
+    Error, GridError, HistoryError, LayerError, LinkError, NameError, NestError, Operation,
+    ParseError, TextError,
 };
 use crate::frame_rate::FrameRate;
 use crate::ids::{ClipId, IdGen, LayerId, LinkGroupId, MarkerId, MediaId, RegionId, TrackId};
@@ -249,6 +249,22 @@ fn name_samples(ids: &Ids) -> Vec<Error> {
     ]
 }
 
+fn nest_samples(ids: &Ids) -> Vec<Error> {
+    vec![
+        NestError::Empty.into(),
+        NestError::NoPicture.into(),
+        NestError::WrongKind { track: ids.track }.into(),
+        NestError::Transition { clip: ids.clip }.into(),
+        NestError::SplitsLink {
+            clip: ids.clip,
+            group: ids.group,
+        }
+        .into(),
+        NestError::Stale.into(),
+        NestError::Retimed { clip: ids.clip }.into(),
+    ]
+}
+
 /// Un exemplaire de chaque variante d'[`Error`], sous-enums compris, une
 /// variante par exemplaire et chaque identifiant sous dix.
 ///
@@ -265,5 +281,6 @@ pub fn errors() -> Result<Vec<Error>, Error> {
     all.extend(clip_samples(&ids)?);
     all.extend(wrapped_samples(&ids));
     all.extend(name_samples(&ids));
+    all.extend(nest_samples(&ids));
     Ok(all)
 }

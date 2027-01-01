@@ -132,4 +132,8 @@ pub enum EditKind {
     /// hors de la timeline, que l'appelant décrit et rejoue lui-même — la
     /// recette d'un média généré (SV-513).
     Annex,
+    /// [`Editor::nest`](super::Editor::nest) (SV-525).
+    Nest,
+    /// [`Editor::unnest`](super::Editor::unnest) (SV-525).
+    Unnest,
 }

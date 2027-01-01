@@ -58,6 +58,12 @@ pub(super) enum Ground {
 }
 
 impl Ground {
+    /// Ce qui est sous la piste du fond : le transparent d'un rendu à
+    /// alpha, le noir sinon.
+    pub(super) const fn under(clear: bool) -> Self {
+        if clear { Self::Clear } else { Self::Opaque }
+    }
+
     /// La couleur de ce qui n'est pas l'image, telle que `color` et
     /// `pad` la lisent.
     pub(super) const fn black(self) -> &'static str {
@@ -106,6 +112,7 @@ impl Builder<'_> {
             .filter(|track| track::shows(track, &plan.pieces))
             .collect();
         let mut remaining = shown.len() + overlays.passes();
+        self.ground = self.base;
         let (mut image, sources) = self.montage(bottom, plan, remaining)?;
         let mut opened = vec![(bottom.id(), sources)];
         self.ground = Ground::Clear;
@@ -124,16 +131,24 @@ impl Builder<'_> {
             image = out;
             opened.push((track.id(), sources));
         }
-        self.ground = Ground::Opaque;
+        self.ground = self.base;
         self.overlaid(image, overlays)?;
         Ok(Opened(opened))
     }
 
     /// Écrit `out` : `layer` posé sur `below`, au coin du cadre.
+    ///
+    /// Dans un rendu à alpha, en `format=rgb` : le `yuv420` par défaut
+    /// d'`overlay` jetterait l'alpha du fond, et le bloc imbriqué qu'il
+    /// pré-rend cacherait tout ce qui est sous lui (SV-525).
     fn laid(&mut self, below: VideoLabel, layer: VideoLabel, out: VideoLabel) {
+        let mut args = vec![("eof_action", "pass")];
+        if self.base == Ground::Clear {
+            args.push(("format", "rgb"));
+        }
         self.graph.nodes.push(FilterNode::new(
             "overlay",
-            [("eof_action", "pass")],
+            args,
             [below.into(), layer.into()],
             [out.into()],
         ));

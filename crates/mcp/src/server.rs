@@ -44,7 +44,7 @@ use tokio::sync::Semaphore;
 
 use crate::generate::Generator;
 use crate::notify::Slot;
-use crate::recipes::Recipes;
+use crate::recipes::{Jobs, Recipes};
 use crate::render::RenderEngine;
 use crate::roots::Roots;
 use crate::schema::SchemaError;
@@ -73,6 +73,7 @@ mod handler;
 // La prise du projet, qui réveille les abonnés des autres sessions quand
 // un appel a écrit (SV-276).
 mod held;
+pub(crate) use self::held::Held;
 #[cfg(test)]
 mod tests;
 // La frontière de chaque outil : une panique y devient une réponse
@@ -124,6 +125,8 @@ pub struct SvarogServer {
     recipes: Recipes,
     /// Les analyses de stabilisation en cours (SV-522).
     steady: Steady,
+    /// Les pré-rendus des blocs imbriqués en cours (SV-525).
+    nests: Arc<Jobs>,
     /// Les effets des extensions actives, contre lesquels `set_clip
     /// { extension_effects }` se juge (SV-510) ; aucun par défaut.
     effects: Arc<EffectBook>,
@@ -175,6 +178,7 @@ impl SvarogServer {
             generator: None,
             recipes: Recipes::default(),
             steady: Steady::default(),
+            nests: Arc::default(),
             effects: Arc::new(EffectBook::new()),
             deadlines: Deadlines::default(),
             tool_router: tools::router()?,
@@ -227,6 +231,11 @@ impl SvarogServer {
     /// Les analyses de stabilisation du serveur.
     pub(crate) const fn steady(&self) -> &Steady {
         &self.steady
+    }
+
+    /// Les pré-rendus des blocs imbriqués du serveur.
+    pub(crate) fn nests(&self) -> &Jobs {
+        &self.nests
     }
 
     /// La bibliothèque de bruitages, si le binaire en a câblé une.

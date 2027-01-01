@@ -48,6 +48,7 @@ use self::fade::{RemoveTransitionParams, SetTransitionParams};
 use self::gesture::{ClipsParams, SplitAllParams};
 use self::link::{LinkParams, UnlinkParams};
 use self::marker::{RemoveMarkerParams, SetMarkerParams};
+pub(super) use self::nest::{NestParams, UnnestParams};
 use self::place::{InsertParams, OverwriteParams, SplitParams};
 use self::scrap::{
     AddTrackParams, ExtractParams, LiftParams, RemoveTrackParams, RippleDeleteParams,
@@ -88,6 +89,7 @@ mod keyed;
 mod link;
 mod marker;
 mod motion;
+mod nest;
 mod op;
 mod picture;
 mod place;
@@ -228,6 +230,15 @@ pub(super) enum EditParams {
     /// Dans un lot, la piste « Bruitages » doit exister avant lui.
     /// `unknown_sfx` d'un nom inconnu, avec ceux qui existent.
     AddSfx(SfxParams),
+    /// Fait des clips un seul bloc, un clip comme un autre (SV-525), sur la
+    /// plus basse piste vidéo choisie, au premier clip ; son contenu, un
+    /// média pré-rendu en arrière-plan (`nest_pending` à l'export). Rend
+    /// le bloc ; un pas ; jamais dans un lot (`nest_in_batch`).
+    Nest(NestParams),
+    /// Rend à leurs pistes les clips qu'un bloc montre, coupés à ses bornes,
+    /// sous des identifiants neufs ; ses propres réglages sont perdus, un
+    /// bloc retimé refusé (`nest_retimed`). Un pas.
+    Unnest(UnnestParams),
     /// Joue `ops` dans l'ordre, tout ou rien, en un seul pas d'historique
     /// (`batch` dans `undone`).
     Batch(BatchParams),
@@ -270,6 +281,7 @@ impl EditParams {
             Self::RippleDeleteClips(params) => params.ripple_delete(),
             Self::LiftClips(params) => params.lift(),
             Self::AddSfx(_) => Err(sfx::unresolved()),
+            Self::Nest(_) | Self::Unnest(_) => Err(nest::in_batch()),
             Self::Batch(_) => Err(batch::nested()),
         }
     }

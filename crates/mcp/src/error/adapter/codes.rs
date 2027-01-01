@@ -12,7 +12,7 @@ use super::*;
 /// Le garde-fou est son seul lecteur : les outils nomment la constante
 /// qu'ils refusent, pas la liste.
 #[cfg(test)]
-pub(crate) const CODES: [&str; 54] = [
+pub(crate) const CODES: [&str; 56] = [
     INVALID_PARAMS,
     INVALID_ID,
     INVALID_FRAME_RATE,
@@ -67,4 +67,6 @@ pub(crate) const CODES: [&str; 54] = [
     NOT_GENERATED,
     STABILIZATION_PENDING,
     STABILIZATION_UNAVAILABLE,
+    NEST_PENDING,
+    NEST_IN_BATCH,
 ];
