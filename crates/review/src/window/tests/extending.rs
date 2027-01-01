@@ -88,9 +88,17 @@ fn gone(method: &str, params: &Value) -> Reply {
 pub(super) fn chosen(
     script: Script,
     offers: Offers,
+    spot: (&str, f32),
+) -> Result<Shown, Box<dyn StdError>> {
+    chosen_in(Shown::wide(script)?, offers, spot)
+}
+
+/// [`chosen`], dans la fenêtre `shown` déjà faite.
+pub(super) fn chosen_in(
+    mut shown: Shown,
+    offers: Offers,
     (lane, x): (&str, f32),
 ) -> Result<Shown, Box<dyn StdError>> {
-    let mut shown = Shown::wide(script)?;
     if let Some(window) = shown.harness.state_mut() {
         window.offers = offers;
     }

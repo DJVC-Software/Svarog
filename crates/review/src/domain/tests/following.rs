@@ -17,6 +17,8 @@ use super::*;
 
 // Le délai d'une relecture et le retour d'un long silence.
 mod spacing;
+// Le geste fait pendant une relecture de suivi (SV-531).
+mod yielding;
 
 /// Un quart de seconde entre deux relectures, une minute avant le repli.
 const PACE: Pace = Pace {
@@ -32,7 +34,7 @@ const fn at(ms: u64) -> Duration {
 /// La lecture de suivi en vol, ou la scène qu'elle n'a pas encore rendue.
 fn following(review: &Review) -> Result<bool, String> {
     let desk = desk(review)?;
-    Ok(desk.busy() && !desk.writing())
+    Ok(desk.flying() && !desk.writing())
 }
 
 /// Les mutations qu'il tue, dans `domain.rs` : la notification prise pour

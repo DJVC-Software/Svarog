@@ -65,12 +65,12 @@ fn inactive(shown: &Shown) -> Result<bool, String> {
         .is_disabled())
 }
 
-/// Vrai tant qu'un appel de la fenêtre attend sa réponse, lecture ou
-/// écriture.
+/// Vrai tant qu'un appel de la fenêtre attend sa réponse, lecture,
+/// écriture ou relecture de suivi.
 pub(super) fn busy(shown: &Shown) -> bool {
     let window = shown.harness.state().as_ref();
     let phase = window.map(|window| window.review.phase());
-    matches!(phase, Some(Phase::Attached(desk)) if desk.busy())
+    matches!(phase, Some(Phase::Attached(desk)) if desk.flying())
 }
 
 /// Une image à chaque réponse, jusqu'à ce qu'aucun appel ne soit en vol.

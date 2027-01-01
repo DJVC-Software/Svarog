@@ -251,7 +251,7 @@ impl Review {
     fn waiting(&self) -> bool {
         match &self.phase {
             Phase::Attaching(_) => true,
-            Phase::Attached(desk) => desk.busy(),
+            Phase::Attached(desk) => desk.flying(),
             _ => false,
         }
     }

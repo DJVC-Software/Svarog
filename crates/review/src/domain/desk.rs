@@ -8,6 +8,9 @@
 //! ([`Review::reread`](super::Review::reread)). Un geste qui suivrait dans
 //! la file serait calculé sur une scène que l'appel en vol va remplacer.
 //!
+//! **Sauf derrière une relecture de suivi, qui cède la place** au geste
+//! (SV-531, `desk/yielded.rs`).
+//!
 //! **La scène est celle du serveur.** Une écriture répond par la scène
 //! relue dans la même session (`client/write.rs`, `client/shared.rs`),
 //! qu'elle ait abouti ou non, et une relecture par la scène lue ; l'une
@@ -55,6 +58,8 @@ use super::monitor::Monitor;
 use super::still::Note;
 use super::{Delivery, Described, Followed, Hushed, Said, Scene, Subtitles};
 
+mod yielded;
+
 /// La scène d'un projet lu, et l'appel qui la concerne.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Desk {
@@ -65,6 +70,9 @@ pub struct Desk {
     /// Ce qui a empêché la relecture de la dernière écriture.
     unread: Option<Said>,
     flight: Option<Flight>,
+    /// Vrai si une relecture de suivi a cédé la place à `flight` : sa
+    /// réponse arrive la première (SV-531).
+    yielded: bool,
     /// Ce qui se lit à côté de la scène ; en boîte, pour que la phase qui
     /// tient le bureau ne pèse ni une description ni des sous-titres dans
     /// chacune de ses autres formes. Les deux dans une seule boîte : une
@@ -130,6 +138,7 @@ impl Desk {
             gestured: false,
             unread: None,
             flight: None,
+            yielded: false,
             aside: Box::default(),
             monitor: Box::default(),
             generation: 0,
@@ -163,19 +172,32 @@ impl Desk {
         matches!(self.flight, Some(Flight::Writing))
     }
 
-    /// Vrai tant qu'un appel attend sa réponse, lecture ou écriture.
+    /// Vrai tant qu'un appel du propriétaire attend sa réponse, lecture ou
+    /// écriture : un geste n'a pas à partir. Une relecture de suivi n'en
+    /// est pas un ; elle cède la place au geste (SV-531).
     #[must_use]
     pub const fn busy(&self) -> bool {
+        matches!(self.flight, Some(flight) if !matches!(flight, Flight::Following))
+    }
+
+    /// Vrai tant qu'un appel attend sa réponse, relecture de suivi
+    /// comprise.
+    #[must_use]
+    pub(crate) const fn flying(&self) -> bool {
         self.flight.is_some()
     }
 
     /// `flight` part : ce qui était dit concernait l'appel d'avant, sauf
     /// pour une relecture de suivi, qui n'en tait rien avant d'avoir lu.
+    /// Un appel du propriétaire part derrière une relecture de suivi en
+    /// vol, qui lui cède la place.
     ///
-    /// `false` si un appel est déjà en vol, et rien ne change.
+    /// `false` si un autre appel est en vol, et rien ne change.
     pub(super) fn start(&mut self, flight: Flight) -> bool {
-        if self.flight.is_some() {
-            return false;
+        match self.flight {
+            None => {}
+            Some(Flight::Following) if flight != Flight::Following => self.yielded = true,
+            Some(_) => return false,
         }
         self.flight = Some(flight);
         if flight != Flight::Following {
@@ -199,6 +221,9 @@ impl Desk {
         let Some(flight) = self.flight else {
             return Err(Box::new(delivery));
         };
+        if self.yielded {
+            return self.answer_yielded(delivery);
+        }
         let followed = flight == Flight::Following && matches!(delivery, Delivery::Read { .. });
         let named = self.take(flight, delivery)?;
         self.flight = None;
@@ -211,6 +236,13 @@ impl Desk {
             self.gestured = flight == Flight::Writing;
         }
         Ok(named)
+    }
+
+    /// La scène qu'une lecture a rendue, à la place de la dernière.
+    fn read(&mut self, scene: Scene) {
+        self.aside.hushed = None;
+        self.scene = scene;
+        self.generation += 1;
     }
 
     /// Ce que `delivery` remplace au bureau, en réponse à `flight`, et le
@@ -238,9 +270,7 @@ impl Desk {
                 self.unread = Some(reread);
             }
             (Flight::Reading | Flight::Following, Delivery::Read { name, scene }) => {
-                self.aside.hushed = None;
-                self.scene = scene;
-                self.generation += 1;
+                self.read(scene);
                 return Ok(name);
             }
             (Flight::Describing, Delivery::Described(described)) => {

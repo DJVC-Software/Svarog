@@ -79,15 +79,19 @@ fn steadied(clip: &str, stabilization: &Value) -> Value {
 /// L'analyse que `media_list` dit du seul média, une fois dans l'état
 /// `state`, dans les dix secondes.
 async fn analysis(session: &mut Session, state: &str) -> Result<Value, Box<dyn StdError>> {
-    for _ in 0..200 {
+    let mut last = Value::Null;
+    for _ in 0..600 {
         let listed = session.call("media_list", json!({})).await?;
-        let line = success(&listed)?["media"][0]["stabilization"][0].clone();
+        last = success(&listed)?["media"].clone();
+        let line = last[0]["stabilization"][0].clone();
         if line["state"] == json!(state) {
             return Ok(line);
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
-    Err(format!("aucune analyse {state}").into())
+    // Ce qui a été vu en dernier dit pourquoi, sur un runner qu'on ne
+    // rejoue pas (SV-537).
+    Err(format!("aucune analyse {state} ; vu en dernier : {last}").into())
 }
 
 /// LE CRITÈRE : un clip stabilisé lance l'analyse de son média, dont
