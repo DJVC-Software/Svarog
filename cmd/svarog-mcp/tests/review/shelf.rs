@@ -14,6 +14,7 @@ use std::error::Error as StdError;
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Stdio};
+use std::time::Duration;
 
 use egui::{Rect, pos2, vec2};
 use egui_kittest::Harness;
@@ -182,17 +183,31 @@ fn the_library_is_written_as_a_picture() -> TestResult {
 /// Où `just capture` dépose l'image de la catégorie Bruitages (SV-476).
 const EFFECTS_PICTURE: &str = "../../target/captures/bibliotheque-bruitages.png";
 
-/// La catégorie Bruitages montrée, sa génération finie : « boing 1 », la
-/// première variante du premier nom, paraît.
+/// Ce qu'on attend au plus la génération de la bibliothèque : quinze noms
+/// de quatre variantes, synthétisés en Rust non optimisé, pendant que le
+/// harnais dessine chaque image. Elle prend trois à quatre secondes sur
+/// un poste de travail chargé, et peut passer les dix secondes du harnais
+/// sur un runner chargé : c'est ce que dit la durée de l'échec macOS
+/// (SV-528).
+const GENERATION: Duration = Duration::from_secs(60);
+
+/// La catégorie Bruitages montrée, sa génération finie : « whoosh 4 »,
+/// la dernière variante du dernier nom, paraît.
+///
+/// Piège (SV-528) : « boing 1 », la première écrite, paraît dès la
+/// relecture qui suit son écriture, quand la génération ne fait que
+/// commencer. Une épreuve qui rangeait un dossier là laissait le
+/// rangement refaire la génération en même temps que la fenêtre (le
+/// rangement la complète d'abord, `sfx::shelve`), sous l'attente de dix
+/// secondes de la ligne qui dit le rangement.
 pub(super) fn effects_shown(shown: &mut Shown) -> TestResult {
     shown.harness.get_by_label("Bruitages").click();
     shown.harness.step();
     // La génération finit sur son fil, qui ne réveille que la fenêtre :
     // `until_shown` n'attend que les réponses du serveur, et la dernière
-    // est souvent déjà passée. Sur un runner lent, la génération dépasse
-    // ce moment et rien ne refaisait d'image ; l'attente se fait donc
-    // image par image (SV-509).
-    shown.until(|shown| shown.shows("boing 1"))?;
+    // est souvent déjà passée. L'attente se fait donc image par image
+    // (SV-509).
+    shown.until_within(GENERATION, |shown| shown.shows("whoosh 4"))?;
     Ok(())
 }
 

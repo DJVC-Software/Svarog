@@ -235,7 +235,10 @@ impl Picture {
         let length =
             usize::try_from(u64::from(width) * u64::from(height) * 4).map_err(|_| Closed)?;
         let mut rgba = vec![0; length];
-        Ok(decoder.out().read_exact(&mut rgba).is_ok().then_some(rgba))
+        let read = decoder
+            .out()
+            .is_some_and(|out| out.read_exact(&mut rgba).is_ok());
+        Ok(read.then_some(rgba))
     }
 
     /// La `shown`-ième trame montrée de `batch`, faite de `rgba`, datée

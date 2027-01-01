@@ -199,6 +199,48 @@ fn a_stopped_backward_reading_leaves_no_piece_open() -> TestResult {
     Ok(())
 }
 
+/// Une lecture arrêtée ne laisse rien de ce que son haut-parleur a lancé
+/// (SV-528). Le haut-parleur est un lanceur, comme le `ffmpeg.exe` de
+/// Chocolatey : un shell, en test seulement, dont un `sleep` de trente
+/// secondes tient un fichier du dossier. Tué seul, le lanceur laissait ce
+/// fichier tenu ; sous Windows, le `remove_dir_all` qui suit tombait sur
+/// l'erreur 32 (`backward_frames_come_down_one_by_one_across_a_joint`).
+///
+/// Le fichier est l'entrée du `sleep` : un processus qui meurt ferme ses
+/// descripteurs dans l'ordre, et celui-ci se ferme avant la sortie dont
+/// l'arrêt attend la fin. Un morceau lu après le tube, lui, s'attend de
+/// lui-même (`decoder.rs`).
+///
+/// La mutation qu'elle tue : un haut-parleur tué sans son arbre
+/// (`player/speaker.rs`).
+#[cfg(target_os = "linux")]
+#[test]
+fn a_stopped_reading_leaves_nothing_its_speaker_launched() -> TestResult {
+    let dir = dir("lanceur")?;
+    let Some((reel, scene)) = montage(&dir, |_| true)? else {
+        return Ok(());
+    };
+    let kept = dir.join("tenu");
+    fs::write(&kept, b"")?;
+    let script = "sleep 30 <\"$0\" & cat >/dev/null; :";
+    let args = ["-c".into(), script.into(), kept.clone().into_os_string()];
+    let speaker = super::Speaker::new(PathBuf::from("sh"), args.into());
+    let player = super::FfmpegPlayer::new(PathBuf::from("ffmpeg"), speaker);
+    let feed = player.play(&reel, Timecode::ZERO, course(Shuttle::FORWARD, None)?)?;
+    feed.tape.mix(&scene);
+    assert_eq!(walked(&feed, 1)?.len(), 1, "aucune image");
+    let mut waited = 0;
+    while !held(&dir)?.contains(&kept) && waited < 500 {
+        std::thread::sleep(Duration::from_millis(10));
+        waited += 1;
+    }
+    assert!(held(&dir)?.contains(&kept), "le lancé ne tient rien");
+    drop(feed);
+    assert_eq!(held(&dir)?, Vec::<PathBuf>::new(), "fichier encore tenu");
+    fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
 /// Accéléré à ×4, une trame sur quatre se décode et se montre, au rang
 /// qu'elle a sur le chemin.
 ///

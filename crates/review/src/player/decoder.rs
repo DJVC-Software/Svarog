@@ -5,22 +5,26 @@
 //! `ffmpeg` du `PATH` peut n'être qu'un lanceur, celui de Chocolatey sous
 //! Windows : tué seul, il laissait le vrai ffmpeg lire son morceau, qui
 //! ne s'effaçait plus (erreur 32). Le décodeur naît donc dans un arbre
-//! ([`Tree`]) arrêté d'un bloc ; et comme l'arrêt n'attend que l'enfant,
-//! sa sortie se lit ensuite jusqu'au bout : elle ne se ferme qu'au départ
-//! du dernier processus qui en a hérité, et donc qui tenait le morceau.
+//! ([`Tree`]) arrêté d'un bloc, dont l'arrêt lit la sortie jusqu'à sa fin.
+//!
+//! **Puis le morceau lui-même le dit** (SV-528) : un processus ferme son
+//! tube et ses fichiers l'un après l'autre en mourant, et la fin du tube
+//! peut précéder de peu celle du morceau. L'arrêt attend donc que le
+//! morceau ne soit plus tenu ([`wait_released`]) : sous Windows, qu'il
+//! s'ouvre sans partage.
 
 use std::ffi::OsStr;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{ChildStdout, Command, Stdio};
 
-use svarog_platform::process::Tree;
+use svarog_platform::process::{Tree, wait_released};
 use svarog_timeline::Timecode;
 
-/// Un décodeur lancé, et sa sortie.
+/// Un décodeur lancé, et le morceau qu'il lit.
 pub(super) struct Decoder {
     tree: Tree,
-    out: ChildStdout,
+    file: PathBuf,
 }
 
 impl Decoder {
@@ -50,29 +54,31 @@ impl Decoder {
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
         let mut tree = Tree::spawn(command)?;
-        let Some(out) = tree.take_stdout() else {
+        if tree.stdout().is_none() {
             // Sans tube, il n'y a rien à lire : il ne tourne pas pour rien.
             let _ = tree.kill();
             return Err(io::Error::other("sortie du décodeur absente"));
-        };
-        Ok(Self { tree, out })
+        }
+        Ok(Self {
+            tree,
+            file: PathBuf::from(file),
+        })
     }
 
-    /// Sa sortie.
-    pub(super) const fn out(&mut self) -> &mut ChildStdout {
-        &mut self.out
+    /// Sa sortie, vérifiée au lancement.
+    pub(super) fn out(&mut self) -> Option<&mut ChildStdout> {
+        self.tree.stdout()
     }
 }
 
 impl Drop for Decoder {
     fn drop(&mut self) {
-        // Une attente en échec n'a rien à rattraper : la lecture de la
-        // sortie qui suit attend de toute façon le dernier processus.
+        // Une attente en échec n'a rien à rattraper : la sortie est lue
+        // jusqu'au bout quand même, et le morceau attendu ensuite.
         let _ = self.tree.kill();
-        // Tout l'arbre est tué : ce qui reste dans le tube se lit d'un
-        // trait, et sa fin dit que plus rien ne tient le morceau. Une
-        // lecture en échec veut dire la même chose.
-        let _ = io::copy(&mut self.out, &mut io::sink());
+        // Tenu encore à la borne, ou illisible, le morceau n'a rien de
+        // plus à attendre : qui l'efface dira l'erreur.
+        let _ = wait_released(&self.file);
     }
 }
 

@@ -148,6 +148,7 @@ pub use self::trim::{Trim, TrimMode};
 ///         reverse: false,
 ///         freeze: false,
 ///         extension_effects: Vec::new(),
+///         stabilization: svarog_timeline::Stabilization::OFF,
 ///     };
 ///     clips.push(clip.id);
 ///     timeline.add_clip(track, clip)?;

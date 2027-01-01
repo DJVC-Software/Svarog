@@ -121,6 +121,7 @@ pub enum TrackKind {
 ///         reverse: false,
 ///         freeze: false,
 ///         extension_effects: Vec::new(),
+///         stabilization: svarog_timeline::Stabilization::OFF,
 ///     };
 ///     timeline.add_clip(video, clip)?;
 /// }

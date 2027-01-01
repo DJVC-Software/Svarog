@@ -18,7 +18,7 @@ use std::time::Duration;
 use tokio::process::Child;
 
 pub use self::followed::Followed;
-pub use self::released::remove_released;
+pub use self::released::{remove_released, wait_released};
 use self::streams::collect;
 pub use self::tree::Tree;
 

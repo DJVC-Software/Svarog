@@ -79,6 +79,7 @@ pub use kind::TransitionKind;
 ///         reverse: false,
 ///         freeze: false,
 ///         extension_effects: Vec::new(),
+///         stabilization: svarog_timeline::Stabilization::OFF,
 ///     };
 ///     clips.push(clip.id);
 ///     timeline.add_clip(video, clip)?;

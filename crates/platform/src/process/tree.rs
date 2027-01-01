@@ -2,20 +2,21 @@
 //! ensemble.
 //!
 //! C'est [`Followed`](super::Followed) pour un fil qui n'a pas
-//! d'exécuteur, comme le décodeur de la lecture. Même raison (SV-517) :
-//! le `ffmpeg.exe` de Chocolatey n'est qu'un lanceur, et le tuer seul
-//! laisse le vrai ffmpeg lire ou écrire ses fichiers. Sous Windows,
-//! l'enfant naît dans un objet de tâche, terminé d'un bloc ; sous Unix,
-//! il fonde un groupe de processus, que `SIGKILL` atteint en entier.
+//! d'exécuteur, comme le décodeur et le haut-parleur de la lecture. Même
+//! raison (SV-517) : le `ffmpeg.exe` de Chocolatey n'est qu'un lanceur, et
+//! le tuer seul laisse le vrai ffmpeg lire ou écrire ses fichiers. Sous
+//! Windows, l'enfant naît dans un objet de tâche, terminé d'un bloc ; sous
+//! Unix, il fonde un groupe de processus, que `SIGKILL` atteint en entier.
 //!
-//! **L'arrêt n'attend que l'enfant** : l'attente de l'objet de tâche de
-//! `process-wrap` 10 rend la main au premier message de son port, sans
-//! attendre qu'il soit vide (`released.rs`). Qui doit savoir que plus rien
-//! ne tient un fichier lit la sortie de l'arbre jusqu'au bout : elle ne se
-//! ferme qu'au départ du dernier processus qui en a hérité.
+//! **L'arrêt rend la main quand plus rien ne tient la sortie.** L'attente
+//! de l'objet de tâche de `process-wrap` 10 rend la main au premier
+//! message de son port, sans attendre qu'il soit vide (`released.rs`).
+//! La sortie standard, elle, ne se ferme qu'au départ du dernier processus
+//! qui en a hérité : l'arbre la garde, et son arrêt la lit jusqu'au bout.
+//! Qui ne la lit pas la demande quand même en tube, pour ce seul signe.
 
 use std::io;
-use std::process::{ChildStdout, Command};
+use std::process::{ChildStderr, ChildStdin, ChildStdout, Command};
 
 use process_wrap::std::{ChildWrapper, CommandWrap};
 
@@ -35,17 +36,30 @@ impl Tree {
         wrapped.spawn().map(Self)
     }
 
-    /// La sortie standard, à qui la lit ; `None` une fois prise.
-    pub fn take_stdout(&mut self) -> Option<ChildStdout> {
-        self.0.stdout().take()
+    /// La sortie standard, à lire ; elle reste à l'arbre, qui la lit
+    /// jusqu'au bout à l'arrêt. `None` sans tube.
+    pub fn stdout(&mut self) -> Option<&mut ChildStdout> {
+        self.0.stdout().as_mut()
     }
 
-    /// Arrête l'enfant et ses descendants, et attend l'enfant ; déjà
-    /// sorti, il est seulement attendu.
+    /// L'entrée standard, à qui l'écrit ; `None` une fois prise.
+    pub fn take_stdin(&mut self) -> Option<ChildStdin> {
+        self.0.stdin().take()
+    }
+
+    /// La sortie d'erreur, à qui la lit ; `None` une fois prise.
+    pub fn take_stderr(&mut self) -> Option<ChildStderr> {
+        self.0.stderr().take()
+    }
+
+    /// Arrête l'enfant et ses descendants, attend l'enfant, puis lit la
+    /// sortie standard jusqu'à sa fin : aucun processus de l'arbre qui en
+    /// a hérité ne vit plus quand l'arrêt rend la main.
     ///
     /// # Errors
     ///
-    /// Celle du système, si l'attente échoue.
+    /// Celle du système, si l'attente échoue ; la sortie est lue quand
+    /// même.
     pub fn kill(&mut self) -> io::Result<()> {
         if self.0.try_wait()?.is_none() {
             // Sorti entre les deux, l'enfant n'a plus rien à tuer : l'erreur
@@ -53,7 +67,13 @@ impl Tree {
             // il resterait zombie.
             let _ = self.0.start_kill();
         }
-        self.0.wait().map(drop)
+        let waited = self.0.wait().map(drop);
+        if let Some(out) = self.0.stdout().as_mut() {
+            // Tout l'arbre est tué : ce qui reste se lit d'un trait. Une
+            // lecture en échec dit la même fin que la fin du flux.
+            let _ = io::copy(out, &mut io::sink());
+        }
+        waited
     }
 }
 

@@ -20,12 +20,12 @@
 use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::Child;
 use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::Instant;
 
+use svarog_platform::process::Tree;
 use svarog_timeline::{FrameRate, Timecode};
 
 use super::gate::{Gate, OPEN};
@@ -40,7 +40,8 @@ use crate::window::Tape;
 /// Ce qui tient une lecture.
 pub(super) struct Running {
     pub(super) gate: Arc<Gate>,
-    pub(super) speaker: Child,
+    /// Le haut-parleur et ce qu'il a lancé, arrêtés ensemble à la fin.
+    pub(super) speaker: Tree,
     pub(super) slot: Arc<Slot>,
     pub(super) clock: Arc<Clock>,
     /// Les rangs du chemin par échantillon écrit : la vitesse (SV-481).
@@ -209,10 +210,9 @@ impl Tape for Running {
 impl Drop for Running {
     fn drop(&mut self) {
         self.gate.change(|state| state.closed = true);
-        // Déjà sorti, il n'y a rien à tuer : l'erreur le dit, et rien
-        // n'est à faire d'autre que de le relever.
+        // Déjà sorti, il n'y a rien à tuer : l'erreur le dit, et sa sortie
+        // est lue jusqu'au bout quand même (`speaker.rs`).
         let _ = self.speaker.kill();
-        let _ = self.speaker.wait();
         // Attendu, le fil a tué et attendu ses `ffmpeg` : sous Windows,
         // un morceau qu'un décodeur lit encore ne s'efface ni ne se
         // remplace (erreur 32). Il ne bloque pas : la file des images est
