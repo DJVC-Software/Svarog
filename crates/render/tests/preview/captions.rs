@@ -146,6 +146,11 @@ fn a_frame_with_burnt_in_subtitles_is_the_exported_frame_pixel_for_pixel() -> Te
         &ass,
         srt_to_ass_measured(SRT, &style()?, RESOLUTION, &face)?,
     )?;
+    // Et ses polices posées à côté de lui, comme l'export les pose
+    // (SV-520) : sans elles, libass dessine l'export de référence dans la
+    // police de repli du système (Arial sous Windows), et l'aperçu, qui
+    // les pose, dans Liberation Sans (SV-524).
+    fonts.stage(&style()?.font, &ass)?;
     let whole = exported(&lab, on, &fonts, &ass)?;
     let burnt = Subtitles {
         source,

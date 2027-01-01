@@ -44,6 +44,7 @@ mod proxy_view;
 mod recalled;
 mod reference;
 mod sequence_entry;
+mod steadied;
 #[cfg(test)]
 mod tests;
 
@@ -82,6 +83,14 @@ pub struct MediaIndex {
     /// schéma 3, que sa migration pose (`project/migrations/generated.rs`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     generated: BTreeMap<MediaId, Generated>,
+    /// Les analyses de stabilisation finies (SV-522), par média et force
+    /// d'analyse : le fichier de `vidstabdetect` que le rendu lit.
+    ///
+    /// Hors du fichier de projet, comme `presented` : l'analyse vit dans
+    /// le cache du projet, et qui rend la retrouve là, à chaque rendu
+    /// (`steadied.rs`). Un index relu n'en connaît aucune.
+    #[serde(skip)]
+    steadied: BTreeMap<(MediaId, i32), String>,
 }
 
 /// Ce que l'index sait d'un média.

@@ -134,8 +134,9 @@ pub use recent::{Recent, Start};
 pub use route::Route;
 pub use said::Said;
 pub use scene::{
-    Block, Ducking, Facts, Fade, Generation, ItemId, Knobs, Lane, LinkId, Making, MediaPage,
-    Medium, Page, Pin, Resolution, Row, Scene, SceneError, Spanned, Title, TrackId,
+    Analysis, Block, Ducking, Facts, Fade, Generation, ItemId, Knobs, Lane, LinkId, Making,
+    MediaPage, Medium, Page, Pin, Resolution, Row, Scene, SceneError, Spanned, Steadying, Title,
+    TrackId,
 };
 pub(crate) use scene::{Current, Paged, ShapeName};
 pub use shelf::{Shelf, Shelved};

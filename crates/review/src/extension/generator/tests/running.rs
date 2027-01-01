@@ -142,6 +142,14 @@ async fn a_generation_beyond_its_bound_is_stopped() -> TestResult {
     let dir = scratch("bound")?;
     let refused = generate(demand(&dir, SLEEPER, Duration::from_secs(2))?, |_| {}).await;
     assert_eq!(refused, Err(RunError::TimedOut(Duration::from_secs(2))));
+    // Sous Windows, un processus qui finit de mourir tient encore son
+    // dossier (SV-524) ; sous Linux, un processus pas encore attendu reste
+    // dans /proc : le retour vient après sa vraie fin, pas avant.
+    let pid = fs::read_to_string(dir.join("pid"))?;
+    assert!(
+        !cfg!(target_os = "linux") || !Path::new(&format!("/proc/{}", pid.trim())).exists(),
+        "le générateur n'est pas attendu quand la borne rend la main"
+    );
     assert!(gone(&dir).await?, "le processus est arrêté");
     fs::remove_dir_all(dir)?;
     Ok(())

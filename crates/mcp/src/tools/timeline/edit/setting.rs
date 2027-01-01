@@ -17,13 +17,13 @@
 //! pouvoir déverrouiller.
 
 use svarog_timeline::{
-    Clip, ClipEffects, ClipId, ClipSound, ColorGrade, Editor, Error, Motion, TrackId, Transform,
-    VideoEffects,
+    Clip, ClipEffects, ClipId, ClipSound, ColorGrade, Editor, Error, Motion, Stabilization,
+    TrackId, Transform, VideoEffects,
 };
 
 use crate::tools::tracks::TrackRef;
 
-use super::params::{ClipSetting, TrackSetting, TransformPatch};
+use super::params::{ClipSetting, SteadyPatch, TrackSetting, TransformPatch};
 use super::report::Created;
 
 /// Écrit `settings` sur la piste `track` : un pas `set_track` pour un
@@ -96,7 +96,7 @@ pub(super) fn set_clip(
         ClipSetting::Sound(sound) => editor.set_sound(clip, sound),
         // Un clip inconnu garde le neutre pour base : le domaine le refuse
         // ensuite en `unknown_clip`, comme tout autre réglage.
-        ClipSetting::Transform(patch) => transformed(editor, clip, patch),
+        ClipSetting::Transform(patch) => transformed(editor, clip, *patch),
         // `follow.rs` les résout toutes avant la commande ; un suivi qui
         // resterait ne poserait que les autres membres.
         ClipSetting::Follow(asked) => transformed(editor, clip, asked.0),
@@ -127,6 +127,7 @@ pub(super) fn set_clip(
         }
         ClipSetting::Reverse(reverse) => editor.set_reverse(clip, reverse),
         ClipSetting::Extensions(effects) => editor.set_extension_effects(clip, effects),
+        ClipSetting::Steady(patch) => steadied(editor, clip, patch),
         // Les morceaux de la rampe sont des clips neufs (SV-428).
         ClipSetting::Ramp(ramp) => {
             let pieces = editor.ramp(clip, ramp)?.into_iter().map(Created::clip);
@@ -144,6 +145,17 @@ fn pictured(editor: &Editor, clip: ClipId) -> VideoEffects {
 /// Le clip `clip` tel qu'il est posé, s'il l'est.
 fn placed(editor: &Editor, clip: ClipId) -> Option<&Clip> {
     editor.timeline().clip(clip).map(|(_, placed)| placed)
+}
+
+/// Écrit `patch` sur la stabilisation de `clip` (SV-522) ; sans lui,
+/// l'annulation d'une analyse, arrêtée avant la commande
+/// (`steadying.rs`), n'a rien à écrire.
+fn steadied(editor: &mut Editor, clip: ClipId, patch: Option<SteadyPatch>) -> Result<(), Error> {
+    let Some(patch) = patch else {
+        return Ok(());
+    };
+    let base = placed(editor, clip).map_or(Stabilization::OFF, |c| c.stabilization);
+    editor.set_stabilization(clip, patch.over(base))
 }
 
 /// Écrit `patch` sur la transformation de `clip`.

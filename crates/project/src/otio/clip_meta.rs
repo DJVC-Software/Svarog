@@ -11,8 +11,8 @@
 
 use serde::Serialize;
 use svarog_timeline::{
-    Clip, ClipEffects, ClipId, ColorGrade, ExtensionEffect, MediaId, Motion, Pan, Ratio, Timecode,
-    Transform, VideoEffects, Volume,
+    Clip, ClipEffects, ClipId, ColorGrade, ExtensionEffect, MediaId, Motion, Pan, Ratio,
+    Stabilization, Timecode, Transform, VideoEffects, Volume,
 };
 
 /// Le coin `svarog` de la métadonnée d'un clip.
@@ -47,6 +47,10 @@ pub(super) struct ClipMeta {
     /// quels même si l'extension manque.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     extension_effects: Vec<ExtensionEffect>,
+    /// La stabilisation (SV-522) ; l'analyse, elle, reste au cache du
+    /// projet qui l'a faite.
+    #[serde(skip_serializing_if = "Stabilization::is_off")]
+    stabilization: Stabilization,
 }
 
 impl ClipMeta {
@@ -68,6 +72,7 @@ impl ClipMeta {
             reverse: clip.reverse,
             freeze: clip.freeze,
             extension_effects: clip.extension_effects.clone(),
+            stabilization: clip.stabilization,
         }
     }
 }

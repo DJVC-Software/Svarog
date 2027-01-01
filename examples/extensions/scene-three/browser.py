@@ -11,9 +11,16 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 
 # Le chemin du navigateur, quand il n'est pas dans le PATH.
 VARIABLE = "SVAROG_CHROMIUM"
+# Posée à 1, le navigateur part sans son bac à sable : seulement quand le
+# système ne le laisse pas démarrer, et en connaissance de cause (README).
+NO_SANDBOX = "SVAROG_CHROMIUM_NO_SANDBOX"
+# Ce que Chromium écrit avant de s'arrêter quand il ne peut pas monter son
+# bac à sable (espaces de noms refusés, AppArmor d'Ubuntu 23.10 et après).
+SANDBOX_FAILED = "No usable sandbox"
 # Les noms sous lesquels un Chromium s'installe dans le PATH.
 NAMES = ["chrome-headless-shell", "chromium", "chromium-browser", "google-chrome", "chrome"]
 # Là où Playwright et les installateurs officiels les posent hors du PATH.
@@ -64,7 +71,12 @@ def find(environ, platform=sys.platform):
     )
 
 
-def arguments(browser, profile, size):
+def sandboxed(environ):
+    """Faux seulement si `NO_SANDBOX` vaut 1 : le bac à sable est la règle."""
+    return environ.get(NO_SANDBOX) != "1"
+
+
+def arguments(browser, profile, size, sandbox=True):
     """La ligne de commande du navigateur, argument par argument.
 
     Le profil est un dossier jetable : rien ne survit d'une génération à
@@ -75,6 +87,7 @@ def arguments(browser, profile, size):
     width, height = size
     return [
         browser,
+        *([] if sandbox else ["--no-sandbox"]),
         "--headless",
         "--remote-debugging-pipe",
         f"--user-data-dir={profile}",
@@ -99,8 +112,34 @@ def arguments(browser, profile, size):
     ]
 
 
+class Said:
+    """Ce que le navigateur écrit sur sa sortie d'erreur, relayé au journal.
+
+    Chromium dit là, et seulement là, pourquoi il s'arrête au démarrage :
+    la ligne est gardée, pour que l'échec le dise en clair plutôt que
+    « le navigateur s'est fermé ».
+    """
+
+    def __init__(self, stream):
+        self.refused = False
+        self._thread = threading.Thread(target=self._relay, args=(stream,), daemon=True)
+        self._thread.start()
+
+    def _relay(self, stream):
+        for raw in stream:
+            line = raw.decode("utf-8", "replace")
+            self.refused = self.refused or SANDBOX_FAILED in line
+            sys.stderr.write(line)
+            sys.stderr.flush()
+
+    def sandbox_refused(self):
+        """Vrai si le navigateur a dit ne pas pouvoir monter son bac à sable."""
+        self._thread.join(timeout=5)
+        return self.refused
+
+
 def start(line, isolate):
-    """Le navigateur lancé, et ses deux tubes DevTools.
+    """Le navigateur lancé, ses deux tubes DevTools, et ce qu'il dit.
 
     Chromium lit ses commandes sur le descripteur 3 et répond sur le 4 :
     aucun port ouvert qu'un autre programme du poste pourrait joindre. Il
@@ -126,13 +165,13 @@ def start(line, isolate):
         line,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
-        stderr=sys.stderr,
+        stderr=subprocess.PIPE,
         close_fds=False,
         preexec_fn=prepare,
     )
     os.close(to_browser)
     os.close(from_browser)
-    return process, commands, answers
+    return process, commands, answers, Said(process.stderr)
 
 
 def isolated(pid):

@@ -16,6 +16,7 @@ use super::subtitles;
 use crate::error::adapter::NOT_GENERATED;
 use crate::error::{ToolError, ToolFailure, text, tool_error};
 use crate::server::SvarogServer;
+use crate::tools::steady;
 
 impl SvarogServer {
     /// La tâche à soumettre : l'instantané de la timeline du projet
@@ -36,8 +37,12 @@ impl SvarogServer {
             .transpose()?;
         let editor = service.editor().map_err(ToolError::from)?;
         ungenerated(editor.timeline(), service.media().index())?;
+        // Les analyses de stabilisation finies, nommées pour le rendu ;
+        // une qui manque refuse l'export (SV-522).
+        let media = self.steadied(&service, false);
+        steady::unsteadied(self, editor.timeline(), &media)?;
         let timeline = snapshot(editor.timeline())?;
-        let media = Arc::new(service.media().index().clone());
+        let media = Arc::new(media);
         let output = RenderOutput {
             subtitles: attached,
             ..output

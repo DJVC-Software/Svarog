@@ -117,6 +117,7 @@ pub(super) fn seconds_at(ids: &mut impl Ids, at: i64, seconds: i64) -> Result<Cl
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: crate::Stabilization::OFF,
     })
 }
 

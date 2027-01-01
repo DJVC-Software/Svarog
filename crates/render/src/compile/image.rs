@@ -50,7 +50,7 @@
 //! sans durée s'arrête avec le calque (`shortest=1`), et l'épinglage qui
 //! suit (`pin.rs`) fixe le compte de trames.
 
-use svarog_timeline::{Clip, Pose, Timecode};
+use svarog_timeline::{Clip, Pose, Timecode, Transform};
 
 use crate::graph::{FilterNode, VideoLabel};
 
@@ -82,7 +82,7 @@ impl Builder<'_> {
         // Une image en partie transparente (SV-447) se pose sur le fond du
         // cadre, comme une image transformée : sur la piste du fond, son
         // dehors devient noir ; au-dessus, il laisse voir la piste du dessous.
-        if !clip.transform.is_identity() || clip.video_effects.cuts_out() {
+        if !posed_as_is(&clip.transform) || clip.video_effects.cuts_out() {
             let timed = self.video_node("fps", [("fps", cadence.as_str())], scaled);
             return match clip.transform.pose() {
                 Some(pose) => self.transformed(timed, pose),
@@ -230,6 +230,17 @@ impl Builder<'_> {
         }
         canvas
     }
+}
+
+/// Vrai pour une image ni déplacée, ni recadrée, ni translucide : son
+/// mode de fusion se joue à la composition des pistes (`blend.rs`), pas
+/// dans la branche du clip.
+fn posed_as_is(transform: &Transform) -> bool {
+    *transform
+        == Transform {
+            blend: transform.blend,
+            ..Transform::IDENTITY
+        }
 }
 
 /// Un bord de l'image.

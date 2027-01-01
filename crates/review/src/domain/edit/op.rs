@@ -1,10 +1,9 @@
-//! Les opérations qu'une écriture de la fenêtre porte, une par appel.
-//!
-//! Hors de `edit.rs` (300 lignes au plus) ; ses petites énumérations dans `kinds.rs`.
+//! Les opérations qu'une écriture de la fenêtre porte, une par appel ; hors
+//! de `edit.rs` (300 lignes au plus), ses petites énumérations dans `kinds.rs`.
 
 use svarog_timeline::{
-    ClipSound, ColorGrade, Edge, ExtensionEffect, Key, Mask, Motion, Ratio, SpeedRamp, TimeRange,
-    Timecode, TrackKind, Transform, TransitionKind, VideoEffects,
+    ClipSound, ColorGrade, Edge, ExtensionEffect, Key, Mask, Motion, Ratio, SpeedRamp,
+    Stabilization, TimeRange, Timecode, TrackKind, Transform, TransitionKind, VideoEffects,
 };
 
 use super::Seen;
@@ -196,6 +195,8 @@ pub enum Op {
     },
     /// `set_clip` : le clip, et la liste de ses effets d'extension (SV-510).
     Added(ItemId, Vec<ExtensionEffect>),
+    /// `set_clip` : la stabilisation d'un clip (SV-522) ; `None` arrête son analyse.
+    Steady(ItemId, Option<Stabilization>),
     /// `set_clip` : l'incrustation d'un clip (SV-447), ou son retrait.
     Key {
         /// Le clip réglé.
@@ -285,8 +286,7 @@ pub enum Op {
         /// Combien de temps il est tenu.
         hold: Timecode,
     },
-    /// `extract` : `range` retiré de chaque piste non verrouillée, le trou
-    /// refermé — une coupe de « Couper les silences » (SV-429).
+    /// `extract` : `range` ôté de chaque piste libre, le trou refermé (SV-429).
     Extract {
         /// L'intervalle retiré, sur des trames.
         range: TimeRange,

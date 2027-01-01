@@ -2710,6 +2710,51 @@ expression: "serde_json::to_string_pretty(&tools)?"
             }
           ]
         },
+        "BlendName": {
+          "description": "Un mode de fusion, dans les mots de l'appel.",
+          "oneOf": [
+            {
+              "const": "normal",
+              "description": "L'image couvre le dessous, à son opacité.",
+              "type": "string"
+            },
+            {
+              "const": "multiply",
+              "description": "Produit : assombrit, le blanc ne change rien.",
+              "type": "string"
+            },
+            {
+              "const": "overlay",
+              "description": "Superposition : contraste, selon le dessous.",
+              "type": "string"
+            },
+            {
+              "const": "screen",
+              "description": "Écran : éclaircit, le noir ne change rien.",
+              "type": "string"
+            },
+            {
+              "const": "lighten",
+              "description": "Éclaircir : le plus clair des deux.",
+              "type": "string"
+            },
+            {
+              "const": "darken",
+              "description": "Assombrir : le plus sombre des deux.",
+              "type": "string"
+            },
+            {
+              "const": "difference",
+              "description": "Différence : l'écart des deux.",
+              "type": "string"
+            },
+            {
+              "const": "soft_light",
+              "description": "Lumière douce : une superposition adoucie.",
+              "type": "string"
+            }
+          ]
+        },
         "ColorParams": {
           "additionalProperties": false,
           "description": "La correction de couleur de l'image d'un clip ; chaque membre absent\ngarde sa valeur.",
@@ -2812,6 +2857,21 @@ expression: "serde_json::to_string_pretty(&tools)?"
             {
               "const": "out",
               "description": "Le point de sortie : où il finit.",
+              "type": "string"
+            }
+          ]
+        },
+        "EdgesParams": {
+          "description": "Ce qui remplit les bords découverts par la stabilisation.",
+          "oneOf": [
+            {
+              "const": "black",
+              "description": "Du noir.",
+              "type": "string"
+            },
+            {
+              "const": "keep",
+              "description": "L'image précédente.",
               "type": "string"
             }
           ]
@@ -3815,6 +3875,67 @@ expression: "serde_json::to_string_pretty(&tools)?"
           },
           "type": "object"
         },
+        "SteadyParams": {
+          "additionalProperties": false,
+          "description": "La stabilisation d'un clip vidéo ; chaque membre absent garde sa\nvaleur. Régler relance l'analyse si elle a échoué ou a été annulée.",
+          "properties": {
+            "cancel": {
+              "default": false,
+              "description": "`true` seul : arrêter l'analyse en cours du média du clip.",
+              "type": "boolean"
+            },
+            "edges": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EdgesParams"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Les bords découverts : `black` ou `keep` (l'image précédente)."
+            },
+            "enabled": {
+              "default": null,
+              "description": "Stabiliser (`true`) ou non.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shakiness": {
+              "default": null,
+              "description": "Force de l'analyse, de `1` (tremblement léger) à `10` (caméra qui\nsecoue fort) ; la changer relance l'analyse.",
+              "format": "int32",
+              "maximum": 10,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "smoothing": {
+              "default": null,
+              "description": "Lissage, en trames de part et d'autre, de `1` à `60`.",
+              "format": "int32",
+              "maximum": 60,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "zoom": {
+              "default": null,
+              "description": "Zoomer juste assez pour cacher les bords découverts.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
         "TrackKindParams": {
           "description": "Ce qu'une piste porte.",
           "oneOf": [
@@ -3844,6 +3965,17 @@ expression: "serde_json::to_string_pretty(&tools)?"
           "additionalProperties": false,
           "description": "La transformation de l'image d'un clip ; chaque membre absent garde\nsa valeur. Chaque membre est un entier, fixe pendant tout le clip, ou\n`{\"keys\": [{\"at\", \"value\", \"ease\"}]}`, animé (`keyed.rs`).",
           "properties": {
+            "blend": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/BlendName"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mode de fusion (SV-521) : comment l'image se mêle aux pistes vidéo\ndu dessous, l'opacité dosant le mélange ; `normal` les couvre. Sans\neffet sur la piste du fond."
+            },
             "crop_bottom": {
               "anyOf": [
                 {
@@ -5029,6 +5161,17 @@ expression: "serde_json::to_string_pretty(&tools)?"
                 "string",
                 "null"
               ]
+            },
+            "stabilization": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SteadyParams"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "La stabilisation d'un clip filmé à la main (SV-522) : `enabled`,\n`shakiness` (1 à 10, la force de l'analyse, qui la relance),\n`smoothing` (1 à 60 trames), `edges` (`black` ou `keep`), `zoom` ;\nchaque membre absent garde sa valeur. `{\"cancel\": true}` seul\narrête l'analyse en cours. L'analyse tourne en arrière-plan :\n`media_list` dit où elle en est, sous `stabilization`."
             },
             "transform": {
               "anyOf": [

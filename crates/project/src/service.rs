@@ -80,6 +80,7 @@ mod opening;
 mod persist;
 mod playback;
 mod session;
+mod steady;
 mod subtitles;
 
 pub use self::session::{NewProject, OpenReport};

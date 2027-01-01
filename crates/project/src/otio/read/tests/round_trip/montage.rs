@@ -92,6 +92,7 @@ fn tile(
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     })
 }
 

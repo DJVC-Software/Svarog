@@ -133,6 +133,14 @@ impl Touching {
             let mut entry = serde_json::to_value(montage.media.entry(*id))?;
             if let Some(fields) = entry.as_object_mut() {
                 fields.remove("proxy");
+                // Une analyse finie change l'image d'un clip stabilisé
+                // (SV-522) : le morceau rendu avant elle ne sert plus.
+                let steadied: Vec<i32> = (1..=10)
+                    .filter(|shakiness| montage.media.steadied(*id, *shakiness).is_some())
+                    .collect();
+                if !steadied.is_empty() {
+                    fields.insert("steadied".to_owned(), serde_json::json!(steadied));
+                }
             }
             shown.push(serde_json::json!([id, entry]));
         }

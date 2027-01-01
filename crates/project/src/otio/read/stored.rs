@@ -43,8 +43,8 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::Value;
 use svarog_timeline::{
-    ClipEffects, ColorGrade, Duck, ExtensionEffect, MarkerColor, Motion, Pan, Ratio, TextLayer,
-    TimeRange, Timecode, Timeline, TimelineSettings, TrackKind, Transform, Transition,
+    ClipEffects, ColorGrade, Duck, ExtensionEffect, MarkerColor, Motion, Pan, Ratio, Stabilization,
+    TextLayer, TimeRange, Timecode, Timeline, TimelineSettings, TrackKind, Transform, Transition,
     VideoEffects, Volume,
 };
 
@@ -151,6 +151,10 @@ pub(super) struct StoredClip {
     /// absents, comme le clip les écrit.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(super) extension_effects: Vec<ExtensionEffect>,
+    /// Sa stabilisation (SV-522), que seule la métadonnée porte ;
+    /// absente, comme le clip l'écrit.
+    #[serde(skip_serializing_if = "Stabilization::is_off")]
+    pub(super) stabilization: Stabilization,
 }
 
 /// La forme écrite d'un marqueur.

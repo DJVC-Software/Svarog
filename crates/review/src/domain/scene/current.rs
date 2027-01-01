@@ -36,7 +36,9 @@ use std::collections::HashMap;
 use std::fmt::{self, Display, Write as _};
 
 use serde::{Deserialize, Serialize};
-use svarog_timeline::{Clip, Error, Marker, TextLayer, Timeline, Track, Unvalidated};
+use svarog_timeline::{
+    Clip, Error, Marker, Stabilization, TextLayer, Timeline, Track, Unvalidated,
+};
 
 use super::facts::{Facts, Resolution};
 use super::item::{Block, Ducking, Fade, ItemId, Lane, LinkId, Pin, Sound, TrackId};
@@ -152,6 +154,7 @@ fn layer_block(layer: &TextLayer) -> Block {
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: Stabilization::OFF,
         enabled: true,
     }
 }
@@ -188,6 +191,7 @@ fn block(
         reverse: clip.reverse,
         freeze: clip.freeze,
         extension_effects: clip.extension_effects.clone(),
+        stabilization: clip.stabilization,
         enabled: clip.enabled,
     })
 }

@@ -214,6 +214,21 @@ fn a_file_under_the_project_folder_is_written_relative_with_slashes() -> TestRes
     Ok(())
 }
 
+/// Le relatif écrit se rejoint nom par nom : ses séparateurs ne passent
+/// pas dans le chemin que le générateur reçoit (les `/` sous Windows).
+#[test]
+fn a_relative_file_resolves_to_the_native_path_of_its_names() -> TestResult {
+    let dir = std::env::temp_dir().join("projet");
+    let spec = spec()?;
+    let recipe = spec.recipe("graphes", &asked(json!({"data": "donnees//./prix.csv"})))?;
+    let native = dir.join("donnees").join("prix.csv");
+    assert_eq!(
+        recipe.resolved(&spec, &dir).values["data"],
+        json!(native.to_string_lossy())
+    );
+    Ok(())
+}
+
 #[test]
 fn a_file_outside_the_project_folder_stays_absolute() -> TestResult {
     let dir = std::env::temp_dir().join("projet");

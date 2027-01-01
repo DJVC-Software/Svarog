@@ -87,6 +87,7 @@ fn faded_at_rate(
             reverse: false,
             freeze: false,
             extension_effects: Vec::new(),
+            stabilization: svarog_timeline::Stabilization::OFF,
         };
         medias.push(clip.media);
         timeline.add_clip(video, clip)?;

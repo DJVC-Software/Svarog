@@ -62,11 +62,15 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
 - **Le panneau de droite** est l'inspecteur de ce qui est choisi. Ses cartes
   vont dans cet ordre : Clip, Audio, « Généré par <extension> » pour un
   média généré (SV-513), Transformation, Couleur, puis les effets,
-  ceux qu'apportent les extensions après ceux de Svarog (SV-510). Les
+  Mouvement, Stabilisation — l'état de son analyse et « Annuler » au pied,
+  en alerte tant que le clip se lit tel quel (SV-522) —, puis ceux
+  qu'apportent les extensions après ceux de Svarog (SV-510). Les
   réglages d'un paramètre d'extension, d'effet ou de générateur, sont les
   mêmes partout (`inspector/control.rs`) : curseur avec unité et champ,
   bascule, carré de couleur et `#rrggbb`, liste, champ, `Parcourir…` ; rien
   ne part pendant le geste.
+  La carte Transformation finit par le menu « Fusion » (SV-521), les huit
+  modes de fusion de l'image sur les pistes du dessous, « Normal » d'abord.
   Rien de choisi, il le dit et dit comment choisir, jamais une colonne vide.
   Il s'ouvre à 280 points comme les sources et **ne dépasse jamais
   400 points** (SV-492) : la place d'un curseur avec unité derrière la

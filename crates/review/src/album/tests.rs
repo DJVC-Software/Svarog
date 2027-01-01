@@ -21,6 +21,7 @@ fn medium() -> Result<Medium, Box<dyn StdError>> {
         name: Some("plan 1.mp4".to_owned()),
         duration: Timecode::new(10, 1)?,
         generated: None,
+        steadying: Vec::new(),
     })
 }
 

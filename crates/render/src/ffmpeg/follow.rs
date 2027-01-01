@@ -14,13 +14,12 @@
 //! la sortie partielle et le `.srt` qu'il avait livré ; le dossier
 //! provisoire part avec [`Prepared`], quand la tâche tombe.
 
-use std::fs;
 use std::io;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use svarog_platform::process::Followed;
+use svarog_platform::process::{Followed, remove_released};
 use svarog_timeline::Timecode;
 use tokio::io::AsyncReadExt;
 use tokio::sync::oneshot;
@@ -109,7 +108,7 @@ impl Render {
         // L'arrêt demandé pendant que ffmpeg finissait vaut l'arrêt : ce
         // que l'appelant ne veut plus ne reste pas sur le disque.
         if self.cancel.is_cancelled() {
-            return self.discarded(Error::Cancelled);
+            return self.discarded(Error::Cancelled).await;
         }
         if !status.success() {
             tracing::warn!(
@@ -118,7 +117,7 @@ impl Render {
                 stderr = %tail.last_lines(),
                 "rendu en échec"
             );
-            return self.discarded(Error::Ffmpeg { status });
+            return self.discarded(Error::Ffmpeg { status }).await;
         }
         Ok(RenderResult {
             path: self.job.output.path.clone(),
@@ -133,24 +132,25 @@ impl Render {
         // L'objet de tâche terminé sous Windows, `SIGKILL` au groupe
         // ailleurs, et l'attente de tout l'arbre : le `ffmpeg` du `PATH`
         // peut n'être qu'un lanceur (SV-517), et l'effacement qui suit
-        // ne tient que si plus rien n'a la sortie ouverte. Pas de
+        // ne tient que si plus rien n'a la sortie ouverte ; il attend le
+        // vrai ffmpeg, que cette attente-ci ne couvre pas (SV-524). Pas de
         // `SIGTERM` : ce que ffmpeg aurait clos proprement est effacé
         // juste après.
         if let Err(source) = self.child.kill().await {
             tracing::warn!(render = self.id.0, error = %source, "processus non arrêté");
         }
-        self.discarded(error)
+        self.discarded(error).await
     }
 
     /// Efface la sortie partielle, le `.srt` livré et les pistes séparées
     /// (SV-484), et rend `error`.
-    fn discarded(&self, error: Error) -> Result<RenderResult, Error> {
-        discard(&self.job.output.path);
+    async fn discarded(&self, error: Error) -> Result<RenderResult, Error> {
+        discard(&self.job.output.path).await;
         if let Some(sidecar) = self.prepared.sidecar() {
-            discard(sidecar);
+            discard(sidecar).await;
         }
         for stem in &self.job.mixdown.stems {
-            discard(&stem.path);
+            discard(&stem.path).await;
         }
         Err(error)
     }
@@ -164,10 +164,11 @@ impl Render {
     }
 }
 
-/// Efface `path` s'il est là ; un fichier qui résiste se signale, il ne
-/// remplace pas l'échec qui remonte.
-fn discard(path: &Path) {
-    match fs::remove_file(path) {
+/// Efface `path` s'il est là, une fois lâché par le processus arrêté qui
+/// l'écrivait (`remove_released`) ; un fichier qui résiste se signale, il
+/// ne remplace pas l'échec qui remonte.
+async fn discard(path: &Path) {
+    match remove_released(path).await {
         Ok(()) => tracing::debug!(path = %path.display(), "fichier du rendu effacé"),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
         Err(error) => {

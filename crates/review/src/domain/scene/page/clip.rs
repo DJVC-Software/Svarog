@@ -5,8 +5,8 @@
 use serde::{Deserialize, Deserializer, de};
 use serde_json::Value;
 use svarog_timeline::{
-    ColorGrade, Error, ExtensionEffect, Key, Mask, Motion, Ratio, TimeRange, Timecode, Transform,
-    VideoEffects,
+    ColorGrade, Error, ExtensionEffect, Key, Mask, Motion, Ratio, Stabilization, TimeRange,
+    Timecode, Transform, VideoEffects,
 };
 
 use super::Bounds;
@@ -41,6 +41,8 @@ pub(in crate::domain::scene) struct ClipEntry {
     pub(in crate::domain::scene) freeze: bool,
     /// Ses effets d'extension (SV-510).
     pub(in crate::domain::scene) extension_effects: Vec<ExtensionEffect>,
+    /// Sa stabilisation (SV-522).
+    pub(in crate::domain::scene) stabilization: Stabilization,
     /// Actif (SV-469).
     pub(in crate::domain::scene) enabled: bool,
 }
@@ -90,6 +92,9 @@ struct ClipWire {
     /// Absents sans effet d'extension, et d'un serveur d'avant SV-510.
     #[serde(default)]
     extension_effects: Vec<ExtensionEffect>,
+    /// Absente éteinte, et d'un serveur d'avant SV-522.
+    #[serde(default)]
+    stabilization: Stabilization,
     /// Absent d'un serveur qui ne l'écrivait pas : actif.
     #[serde(default = "active")]
     enabled: bool,
@@ -128,6 +133,7 @@ impl TryFrom<ClipWire> for ClipEntry {
             reverse: wire.reverse,
             freeze: wire.freeze,
             extension_effects: wire.extension_effects,
+            stabilization: wire.stabilization,
             enabled: wire.enabled,
         })
     }

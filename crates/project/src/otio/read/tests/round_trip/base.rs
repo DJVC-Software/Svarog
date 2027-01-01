@@ -46,6 +46,7 @@ fn rescaled() -> Result<Timeline, Box<dyn StdError>> {
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     };
     timeline.add_clip(video, tile)?;
     timeline.check_invariants()?;
@@ -204,6 +205,27 @@ fn a_clip_extension_effect_comes_back_by_its_name() -> TestResult {
     let mut clip = source.remove_clip(placed).ok_or("clip absent")?;
     let grain = json!({ "extension": "retro", "effect": "grain", "values": { "amount": 40 } });
     clip.extension_effects.push(serde_json::from_value(grain)?);
+    source.add_clip(track, clip)?;
+    let source = project(source);
+    let report = back(&exported(&source)?, &mut Resolutions::default())?;
+    assert_eq!(report.project.timeline.tracks(), source.timeline.tracks());
+    assert_eq!(report.dropped, Vec::new());
+    Ok(())
+}
+
+/// La stabilisation d'un clip (SV-522), qu'OTIO ne nomme pas, traverse
+/// par la métadonnée ; son analyse reste au cache du projet.
+///
+/// Tombe sur : le réglage oublié à l'export, ou relu éteint.
+#[test]
+fn a_clip_stabilization_comes_back_through_the_metadata() -> TestResult {
+    let mut source = rescaled()?;
+    let track = source.tracks().first().ok_or("aucune piste")?.id();
+    let first = source.tracks()[0].clips().values().next();
+    let placed = first.ok_or("aucun clip")?.id;
+    let mut clip = source.remove_clip(placed).ok_or("clip absent")?;
+    let steady = json!({ "enabled": true, "shakiness": 7, "edges": "keep" });
+    clip.stabilization = serde_json::from_value(steady)?;
     source.add_clip(track, clip)?;
     let source = project(source);
     let report = back(&exported(&source)?, &mut Resolutions::default())?;

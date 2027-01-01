@@ -48,6 +48,7 @@ use svarog_render::{FrameEncoder, FramePreview, RenderQueue};
 
 use crate::error::adapter::NO_FFMPEG;
 use crate::error::{ToolError, tool_error};
+use crate::steady::Steadier;
 
 /// La file de rendu du serveur, construite à la demande.
 pub trait RenderEngine: Send + Sync {
@@ -91,6 +92,9 @@ pub struct Preview {
     pub media: Arc<dyn FrameSource>,
     /// L'encodage d'une trame en image, sous un plafond.
     pub encoder: Arc<dyn FrameEncoder>,
+    /// L'analyse des médias à stabiliser (SV-522), par les mêmes
+    /// binaires.
+    pub steady: Arc<dyn Steadier>,
 }
 
 /// Ce qui empêche la file de naître.

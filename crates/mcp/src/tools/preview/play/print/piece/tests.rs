@@ -108,3 +108,26 @@ fn a_proxy_and_the_media_a_piece_does_not_show_leave_its_print() -> TestResult {
     assert_ne!(after[1], before[1]);
     Ok(())
 }
+
+/// Une analyse de stabilisation finie (SV-522) change l'image du clip
+/// qui la lit : les morceaux rendus avant elle ne servent plus.
+#[test]
+fn a_finished_analysis_changes_the_pieces_of_its_media() -> TestResult {
+    let mut timeline = fixtures::simple_cut()?;
+    retouched(&mut timeline, (0, 3), |clip| {
+        clip.stabilization.enabled = true;
+        Ok(())
+    })?;
+    let media = index(&timeline, &[])?;
+    let before = prints(&timeline, &media)?;
+    let clip = timeline.tracks()[0]
+        .clips()
+        .values()
+        .nth(1)
+        .ok_or("clip absent")?;
+    let media = media.with_steadied((clip.media, 5), "analyse.trf".to_owned());
+    let after = prints(&timeline, &media)?;
+    assert_ne!(after[1], before[1]);
+    assert_ne!(after[2], before[2]);
+    Ok(())
+}

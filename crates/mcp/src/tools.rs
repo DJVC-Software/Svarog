@@ -45,6 +45,7 @@ mod rhythm;
 // La synthèse vocale (SV-148) : un moteur construit au premier appel, une
 // voix rangée à côté du projet et importée comme un média.
 mod speech;
+mod steady;
 mod subtitles;
 mod text_layer;
 // La grammaire du temps aux frontières (ADR 0007) : les outils des domaines

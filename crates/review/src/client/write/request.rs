@@ -81,6 +81,7 @@ pub(super) fn edit(op: &Op) -> CallToolRequestParams {
         Op::Speed { .. } | Op::Sound { .. } | Op::Transform { .. } => setting::clipped(op),
         Op::Color { .. } | Op::Motion { .. } => setting::looked(op),
         Op::Picture { .. } | Op::Key { .. } | Op::Mask { .. } | Op::Added(..) => cutout::looked(op),
+        Op::Steady(clip, steady) => cutout::steadied(clip, *steady),
         Op::Reverse { .. } | Op::Ramp { .. } | Op::Freeze { .. } => playback::timing(op),
         Op::RemoveTrack { track } => setting::remove_track(track),
         Op::SetTrack { track, setting } => setting::track(track, *setting),

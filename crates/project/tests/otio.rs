@@ -103,6 +103,7 @@ fn retimed() -> Result<Project, Box<dyn StdError>> {
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     };
     timeline.add_clip(video, slow)?;
     let json = project(timeline).to_json()?;

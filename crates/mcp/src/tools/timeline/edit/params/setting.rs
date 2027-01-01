@@ -35,6 +35,7 @@ use super::picture::PicturePatch;
 use super::ramp::RampName;
 use super::scalar::{pan, speed, volume};
 use super::single::single;
+use super::steady::{SteadyParams, SteadyPatch};
 use super::transform::{TransformParams, TransformPatch};
 
 /// Paramètres de `set_clip`. Un seul champ hors `clip_id`.
@@ -123,13 +124,21 @@ pub(in crate::tools::timeline::edit) struct SetClipParams {
     /// même si son extension manque.
     #[serde(default)]
     extension_effects: Option<Vec<AddedParams>>,
+    /// La stabilisation d'un clip filmé à la main (SV-522) : `enabled`,
+    /// `shakiness` (1 à 10, la force de l'analyse, qui la relance),
+    /// `smoothing` (1 à 60 trames), `edges` (`black` ou `keep`), `zoom` ;
+    /// chaque membre absent garde sa valeur. `{"cancel": true}` seul
+    /// arrête l'analyse en cours. L'analyse tourne en arrière-plan :
+    /// `media_list` dit où elle en est, sous `stabilization`.
+    #[serde(default)]
+    stabilization: Option<SteadyParams>,
 }
 
 /// Le réglage d'une transformation, suivie ou non.
 fn transformed((patch, follow): (TransformPatch, Option<Follow>)) -> ClipSetting {
     match follow {
         Some(follow) => ClipSetting::Follow(Box::new((patch, follow))),
-        None => ClipSetting::Transform(patch),
+        None => ClipSetting::Transform(Box::new(patch)),
     }
 }
 
@@ -142,8 +151,10 @@ pub(in crate::tools::timeline::edit) enum ClipSetting {
     Speed(Ratio),
     /// Son volume ou l'un de ses fondus.
     Sound(ClipSound),
-    /// Ce que l'appel change de la transformation de son image.
-    Transform(TransformPatch),
+    /// Ce que l'appel change de la transformation de son image ; en
+    /// boîte depuis le mode de fusion (SV-521), qui la faisait passer la
+    /// taille permise à chaque opération.
+    Transform(Box<TransformPatch>),
     /// Le même, dont `x`, `y` et `scale` suivent un sujet (SV-487) :
     /// `edit/follow.rs` le résout en [`ClipSetting::Transform`] avant la
     /// commande. En boîte, pour ne pas grossir chaque opération.
@@ -166,6 +177,10 @@ pub(in crate::tools::timeline::edit) enum ClipSetting {
     Ramp(SpeedRamp),
     /// Ses effets d'extension, la liste entière (SV-510).
     Extensions(Vec<ExtensionEffect>),
+    /// Ce que l'appel change de sa stabilisation (SV-522) ; `None`,
+    /// l'arrêt de l'analyse de son média, qui n'écrit rien
+    /// (`steadying.rs`).
+    Steady(Option<SteadyPatch>),
 }
 
 impl SetClipParams {
@@ -194,6 +209,7 @@ impl SetClipParams {
         let motion = self.motion.map(MotionParams::patch).transpose()?;
         let effects = self.effects.map(EffectsParams::setting).transpose()?;
         let extensions = self.extension_effects.map(added).transpose()?;
+        let steady = self.stabilization.map(SteadyParams::setting).transpose()?;
         let sound = |setting| ClipSetting::Sound(setting);
         let setting = single(
             "set_clip",
@@ -213,6 +229,7 @@ impl SetClipParams {
                 ("reverse", self.reverse.map(ClipSetting::Reverse)),
                 ("ramp", self.ramp.map(|name| ClipSetting::Ramp(name.ramp()))),
                 ("extension_effects", extensions.map(ClipSetting::Extensions)),
+                ("stabilization", steady),
             ],
         )?;
         Ok(Op::SetClip(clip, setting))

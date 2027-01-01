@@ -41,7 +41,8 @@ fn dragging_the_scale_sends_one_whole_transform_on_release() -> TestResult {
     shown.until_answered()?;
     let transform = json!({
         "x": 0, "y": 0, "scale": 125, "rotation": 0, "opacity": 100,
-        "crop_top": 0, "crop_bottom": 0, "crop_left": 0, "crop_right": 0
+        "crop_top": 0, "crop_bottom": 0, "crop_left": 0, "crop_right": 0,
+        "blend": "normal"
     });
     let expected = json!({ "op": "set_clip", "clip_id": "7", "transform": transform });
     assert_eq!(edits(&shown), [expected]);

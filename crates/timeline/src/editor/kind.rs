@@ -87,6 +87,9 @@ pub enum EditKind {
     /// [`Editor::set_extension_effects`](super::Editor::set_extension_effects)
     /// (SV-510).
     SetExtensionEffects,
+    /// [`Editor::set_stabilization`](super::Editor::set_stabilization)
+    /// (SV-522).
+    SetStabilization,
     /// [`Editor::insert`](super::Editor::insert).
     Insert,
     /// [`Editor::overwrite`](super::Editor::overwrite).

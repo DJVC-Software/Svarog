@@ -30,6 +30,10 @@ const PLAYBACK_DIR: &str = "playback";
 /// générés (SV-512) : `<projet>.svarog.d/generated/`.
 const GENERATED_DIR: &str = "generated";
 
+/// Le répertoire du répertoire frère où vivent les analyses de
+/// stabilisation (SV-522) : `<projet>.svarog.d/stabilize/`.
+const STABILIZE_DIR: &str = "stabilize";
+
 /// Ce qui suit le nom d'une langue : `sr-Latn.srt`.
 const SRT_EXTENSION: &str = "srt";
 
@@ -68,6 +72,13 @@ pub(crate) fn generated_dir(project: &Path) -> PathBuf {
     project
         .with_added_extension(SIBLING_EXTENSION)
         .join(GENERATED_DIR)
+}
+
+/// Le cache des analyses de stabilisation du projet écrit en `project`.
+pub(crate) fn stabilize_dir(project: &Path) -> PathBuf {
+    project
+        .with_added_extension(SIBLING_EXTENSION)
+        .join(STABILIZE_DIR)
 }
 
 #[cfg(test)]

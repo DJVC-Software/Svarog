@@ -4,7 +4,7 @@
 
 use rmcp::model::JsonObject;
 use serde_json::json;
-use svarog_timeline::{Key, Mask, VideoEffects};
+use svarog_timeline::{Key, Mask, Stabilization, VideoEffects};
 
 use super::{fields, text};
 use crate::domain::{ItemId, Op};
@@ -24,6 +24,17 @@ pub(super) fn looked(op: &Op) -> JsonObject {
         ]),
         _ => JsonObject::new(),
     }
+}
+
+/// La stabilisation `steady` du clip `clip` (SV-522), écrite entière, ou
+/// l'arrêt de l'analyse seul.
+pub(super) fn steadied(clip: &ItemId, steady: Option<Stabilization>) -> JsonObject {
+    let written = steady.map_or(json!({ "cancel": true }), |steady| json!(steady));
+    fields([
+        ("op", text("set_clip")),
+        ("clip_id", text(&clip.0)),
+        ("stabilization", written),
+    ])
 }
 
 /// Les effets `effects` de l'image du clip `clip` (SV-446), écrits

@@ -64,6 +64,7 @@ mod ramp;
 mod remove;
 mod reposition;
 mod setting;
+mod steady;
 #[cfg(test)]
 mod tests;
 mod tracks;

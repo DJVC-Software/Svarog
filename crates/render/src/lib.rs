@@ -115,6 +115,7 @@ mod port;
 mod preview;
 mod progress;
 mod queue;
+mod steady;
 
 pub use compile::{
     Assets, Mixing, Moment, Pass, Rounded, Shot, TextPlan, compile, compile_shot, moment, text_plan,
@@ -142,3 +143,4 @@ pub use port::{Cancel, Launch, ProgressSink, RenderHandle, Renderer};
 pub use preview::{FramePreview, FrameRequest, FrameScale, Previewed, Read};
 pub use progress::ProgressParser;
 pub use queue::RenderQueue;
+pub use steady::{Detect, FfmpegSteadier};

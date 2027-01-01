@@ -21,15 +21,17 @@ tracing-subscriber = { workspace = true, features = ["ansi", "env-filter", "fmt"
 
 # Un processus suivi s'arrête avec tout ce qu'il a lancé (SV-517) : un
 # groupe de processus sous Unix, un objet de tâche sous Windows, avec le
-# drapeau qui le sort du Ctrl-C de la console.
+# drapeau qui le sort du Ctrl-C de la console. `std` pour le même arbre
+# hors de tokio, celui du décodeur de la lecture (SV-524).
 [target.'cfg(unix)'.dependencies]
-process-wrap = { workspace = true, features = ["kill-on-drop", "process-group", "tokio1"] }
+process-wrap = { workspace = true, features = ["kill-on-drop", "process-group", "std", "tokio1"] }
 
 [target.'cfg(windows)'.dependencies]
 process-wrap = { workspace = true, features = [
     "creation-flags",
     "job-object",
     "kill-on-drop",
+    "std",
     "tokio1",
 ] }
 windows = { workspace = true, features = ["Win32_System_Threading"] }

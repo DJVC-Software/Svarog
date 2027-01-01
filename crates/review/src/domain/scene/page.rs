@@ -30,6 +30,7 @@
 
 mod clip;
 mod effects;
+mod media;
 mod rank;
 mod shape;
 
@@ -43,6 +44,7 @@ use super::facts::Resolution;
 use super::item::{Block, Ducking, Fade, ItemId, Pin, TrackId};
 use super::title::{Title, TitleWire};
 pub(super) use clip::ClipEntry;
+pub(in crate::domain::scene) use media::MediaRow;
 pub(super) use rank::Rank;
 pub(crate) use shape::ShapeName;
 
@@ -158,19 +160,6 @@ const fn unity() -> u16 {
     100
 }
 
-/// Un média, le nom du fichier où il a été vu pour la dernière fois,
-/// `null` pour un chemin qui n'en a pas, et sa durée.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub(super) struct MediaRow {
-    pub(super) id: String,
-    pub(super) file_name: Option<String>,
-    pub(super) duration: Timecode,
-    /// La recette et l'état d'un média généré (SV-513) ; absente d'un
-    /// autre média, et d'un serveur d'avant elle.
-    #[serde(default)]
-    pub(super) generated: Option<super::Generation>,
-}
-
 /// Un calque texte et sa piste, déjà pavé : son libellé est son texte.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "LayerWire")]
@@ -225,6 +214,7 @@ impl TryFrom<LayerWire> for LayerEntry {
                 reverse: false,
                 freeze: false,
                 extension_effects: Vec::new(),
+                stabilization: svarog_timeline::Stabilization::OFF,
                 enabled: true,
             },
         })

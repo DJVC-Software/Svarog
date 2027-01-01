@@ -18,10 +18,14 @@ use std::time::Duration;
 use tokio::process::Child;
 
 pub use self::followed::Followed;
+pub use self::released::remove_released;
 use self::streams::collect;
+pub use self::tree::Tree;
 
 mod followed;
+mod released;
 mod streams;
+mod tree;
 
 /// 1 Mio par flux : au-delà de tout JSON de `ffprobe`, et bien en deçà de ce
 /// qu'un rendu écrit sur stderr — ce cas-là se suit en continu, il ne se

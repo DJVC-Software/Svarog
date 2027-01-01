@@ -36,6 +36,7 @@ mod recipes;
 mod sequencing;
 mod shelving;
 mod snapping;
+mod steadying;
 mod thumbnails;
 mod transitioning;
 

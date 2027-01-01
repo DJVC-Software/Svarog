@@ -95,6 +95,7 @@ use self::compose::Ground;
 
 mod added;
 mod audio;
+mod blend;
 mod camera;
 mod capture;
 mod clip;
@@ -118,6 +119,7 @@ mod silence;
 // L'adaptateur d'aperçu (`ffmpeg/frame.rs`) y lit la fenêtre d'une trame.
 pub(crate) mod single;
 mod speed;
+mod steady;
 // L'adaptateur d'aperçu (`ffmpeg/frame/graph.rs`) y prend le nœud qui
 // incruste les sous-titres, celui du rendu (SV-455).
 pub(crate) mod subtitles;

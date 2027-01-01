@@ -93,12 +93,18 @@ fn sound(clip: &ItemId, sound: ClipSound) -> JsonObject {
 
 /// La transformation `transform` du clip `clip` (SV-396), écrite entière :
 /// le serveur garde les membres absents, mais la fenêtre sait ce qu'elle
-/// veut voir, et un objet entier ne dépend d'aucune relecture.
+/// veut voir, et un objet entier ne dépend d'aucune relecture. Le mode
+/// de fusion (SV-521) s'écrit même normal, que le fichier tait : sans
+/// lui, revenir au normal garderait le mode d'avant.
 fn transform(clip: &ItemId, transform: &Transform) -> JsonObject {
+    let mut written = serde_json::json!(transform);
+    if let Some(members) = written.as_object_mut() {
+        members.insert("blend".to_owned(), serde_json::json!(transform.blend));
+    }
     fields([
         ("op", text("set_clip")),
         ("clip_id", text(&clip.0)),
-        ("transform", serde_json::json!(transform)),
+        ("transform", written),
     ])
 }
 

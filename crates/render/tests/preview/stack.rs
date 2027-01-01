@@ -9,8 +9,8 @@ use std::time::Duration;
 use svarog_media::{FfprobeProber, Frame, MediaIndex};
 use svarog_render::FrameScale;
 use svarog_timeline::{
-    Clip, FrameRate, IdGen, Level, TimeRange, Timecode, Timeline, TimelineSettings, TrackKind,
-    Transform,
+    Blend, Clip, FrameRate, IdGen, Level, TimeRange, Timecode, Timeline, TimelineSettings,
+    TrackKind, Transform,
 };
 
 use super::common::run;
@@ -61,6 +61,26 @@ fn picture_in_picture(lab: &Lab) -> Result<(Timeline, MediaIndex), Box<dyn StdEr
     Ok((timeline, index))
 }
 
+/// Le gris sur V1, et sur V2 le rouge en produit de 1 s à 2 s (SV-521).
+fn multiplied(lab: &Lab) -> Result<(Timeline, MediaIndex), Box<dyn StdError>> {
+    let (mut index, mut ids) = (MediaIndex::default(), IdGen::new());
+    let gray = plain(lab, (&mut index, &mut ids), "gray")?;
+    let red = plain(lab, (&mut index, &mut ids), "red")?;
+    let base = NonZeroU32::new(48_000).ok_or("base nulle")?;
+    let settings = TimelineSettings::new(base, FrameRate::FPS_25, (320, 240))?;
+    let mut timeline = Timeline::new(settings);
+    let below = timeline.add_track(TrackKind::Video, "V1")?;
+    let above = timeline.add_track(TrackKind::Video, "V2")?;
+    let whole = TimeRange::new(Timecode::ZERO, Timecode::new(2, 1)?)?;
+    let clip = Clip::new(timeline.fresh()?, &gray, whole, Timecode::ZERO)?;
+    timeline.add_clip(below, clip)?;
+    let second = TimeRange::new(Timecode::ZERO, Timecode::new(1, 1)?)?;
+    let mut clip = Clip::new(timeline.fresh()?, &red, second, Timecode::new(1, 1)?)?;
+    clip.transform.blend = Blend::Multiply;
+    timeline.add_clip(above, clip)?;
+    Ok((timeline, index))
+}
+
 /// Le pixel `(x, y)` d'une trame RGBA, sans son alpha.
 fn rgb(frame: &Frame, (x, y): (u32, u32)) -> Result<[u8; 3], Box<dyn StdError>> {
     let start = usize::try_from((y * frame.width + x) * 4)?;
@@ -90,6 +110,27 @@ fn the_preview_shows_the_upper_track_over_the_lower_one() -> TestResult {
     assert!(
         b > 220 && r < 35 && g < 35,
         "V1 seule avant 1 s : {r} {g} {b}"
+    );
+    Ok(())
+}
+
+/// Tue : des trames du mode comptées depuis la timeline et non depuis la
+/// fenêtre que l'aperçu rend, qui laisseraient le rouge pur au moniteur
+/// quand l'export le fond dans le gris.
+#[test]
+fn the_preview_blends_an_upper_clip_as_the_export_does() -> TestResult {
+    let Some(lab) = Lab::open("fusion")? else {
+        return Ok(());
+    };
+    let (timeline, index) = multiplied(&lab)?;
+    let on = (&timeline, &index);
+    let fused = lab.frame(request(on, at(37)?, FrameScale::Full))?;
+    // Le gris 128 multiplié par le rouge pur : la moitié du rouge, ni
+    // vert ni bleu.
+    let [r, g, b] = rgb(&fused, (160, 120))?;
+    assert!(
+        (115..=141).contains(&r) && g < 12 && b < 12,
+        "gris × rouge : {r} {g} {b}"
     );
     Ok(())
 }

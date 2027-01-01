@@ -663,6 +663,26 @@ ou `scale`), `invalid_params` (une zone hors du cadre, un autre média, un
 clip sans image, une réplique absente ou hors du clip, une échelle
 au-delà de 1000).
 
+## Fondre un plan dans ce qu'il recouvre (SV-521)
+
+Un clip d'une piste vidéo supérieure se mêle à ce qui est dessous selon
+son mode de fusion, le membre `blend` de `transform`, sans outil de plus :
+
+```json
+{"op": "set_clip", "clip_id": "42", "transform": {"blend": "screen", "opacity": 70}}
+```
+
+Les modes : `normal` (par défaut, qui ne s'écrit pas au fichier),
+`multiply`, `overlay`, `screen`, `lighten`, `darken`, `difference`,
+`soft_light`. L'opacité dose le mélange entre le dessous et le résultat
+du mode ; le recadrage et les coins tournés laissent le dessous intact.
+Sur la piste vidéo du fond, il n'y a rien à quoi se mêler : le mode ne
+fait rien. `timeline_inspect` rend `blend` dans `transform` quand il
+n'est pas normal. Le rendu, l'aperçu et la lecture de la fenêtre passent
+par le même graphe ffmpeg : ce que la fenêtre montre est ce que l'export
+écrit. Dans la fenêtre, c'est le menu « Fusion » de la carte
+Transformation.
+
 ## Les effets d'une extension (SV-510)
 
 Une extension active peut apporter des effets d'image et de son, décrits
@@ -678,6 +698,36 @@ et son identifiant, ses valeurs typées :
 Le serveur les juge contre les manifestes qu'il a lus à son démarrage ; un
 effet dont l'extension manque ensuite reste dans le projet et le rendu
 l'ignore. Le détail : [`docs/extensions/effets.md`](../extensions/effets.md).
+
+## Stabiliser un clip filmé à la main (SV-522)
+
+`set_clip` règle la stabilisation d'un clip vidéo sous `stabilization` ;
+chaque membre absent garde sa valeur :
+
+```json
+{"name": "timeline_edit", "arguments": {"op": "set_clip", "clip_id": "7",
+ "stabilization": {"enabled": true, "shakiness": 7, "smoothing": 20,
+                   "edges": "black", "zoom": true}}}
+```
+
+- `shakiness` (1 à 10) est la force de l'analyse : la changer la relance.
+  `smoothing` (1 à 60 trames de part et d'autre), `edges` (`black` ou
+  `keep`, l'image précédente) et `zoom` ne se lisent qu'au rendu.
+- L'analyse (`vidstabdetect`) tourne en arrière-plan, une par média et par
+  force, deux à la fois ; son fichier reste dans le cache du projet
+  (`<projet>.svarog.d/stabilize/`), sous une clé qui hache l'empreinte du
+  média et la force. `media_list` dit où elle en est, sur la ligne du
+  média : `"stabilization": [{"shakiness": 7, "state": "analyzing",
+  "progress": 0.42}]`, l'état étant `waiting`, `analyzing`, `ready`,
+  `cancelled`, `failed` ou `unavailable` (avec `reason`).
+- `{"stabilization": {"cancel": true}}`, seul, arrête l'analyse du média
+  du clip sans rien écrire ; un réglage la relance.
+- Tant que l'analyse n'est pas prête, la lecture et l'aperçu montrent le
+  clip tel quel ; `render_start` refuse par `stabilization_pending`
+  (`details.clip_ids`). Sur un ffmpeg sans libvidstab, l'analyse se dit
+  `unavailable` et l'export refuse par `stabilization_unavailable` :
+  `deshake`, mesuré pire que le clip non stabilisé sur la mire d'épreuve,
+  n'est pas un repli.
 
 ## Ce qu'il ne faut plus faire
 

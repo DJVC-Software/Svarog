@@ -340,6 +340,51 @@
         }
       ]
     },
+    "Blend": {
+      "description": "Le mode de fusion d'une image sur ce qu'elle recouvre.",
+      "oneOf": [
+        {
+          "const": "normal",
+          "description": "L'image couvre ce qui est dessous, à son opacité.",
+          "type": "string"
+        },
+        {
+          "const": "multiply",
+          "description": "Produit : assombrit, le blanc ne change rien.",
+          "type": "string"
+        },
+        {
+          "const": "overlay",
+          "description": "Superposition : assombrit le sombre du dessous, éclaircit son\nclair, en gardant son contraste.",
+          "type": "string"
+        },
+        {
+          "const": "screen",
+          "description": "Écran : éclaircit, le noir ne change rien.",
+          "type": "string"
+        },
+        {
+          "const": "lighten",
+          "description": "Éclaircir : le plus clair des deux, couche par couche.",
+          "type": "string"
+        },
+        {
+          "const": "darken",
+          "description": "Assombrir : le plus sombre des deux, couche par couche.",
+          "type": "string"
+        },
+        {
+          "const": "difference",
+          "description": "Différence : l'écart des deux, le noir ne change rien.",
+          "type": "string"
+        },
+        {
+          "const": "soft_light",
+          "description": "Lumière douce : une superposition adoucie.",
+          "type": "string"
+        }
+      ]
+    },
     "CaptionHeight": {
       "additionalProperties": false,
       "description": "Une hauteur de sous-titres sur `[from, to)`.",
@@ -433,6 +478,10 @@
         "speed": {
           "$ref": "#/$defs/Ratio",
           "description": "Vitesse de lecture : à `2`, une seconde de source occupe une\ndemi-seconde de piste. Positive ; zéro se construit mais est refusé à\nla pose du clip et au changement de sa vitesse\n(`Editor::set_speed`) : `Error::ZeroSpeed`.\nLe sens se dit à part, par `reverse` (SV-428)."
+        },
+        "stabilization": {
+          "$ref": "#/$defs/Stabilization",
+          "description": "Sa stabilisation (SV-522) ; éteinte aux réglages de départ, elle\nne s'écrit pas."
         },
         "transform": {
           "$ref": "#/$defs/Transform",
@@ -642,6 +691,21 @@
         "under"
       ],
       "type": "object"
+    },
+    "Edges": {
+      "description": "Ce qu'on voit là où l'image recalée ne couvre plus le cadre.",
+      "oneOf": [
+        {
+          "const": "black",
+          "description": "Du noir.",
+          "type": "string"
+        },
+        {
+          "const": "keep",
+          "description": "L'image précédente, qui reste en place.",
+          "type": "string"
+        }
+      ]
     },
     "EffectToken": {
       "description": "Un mot court : un nom d'extension, d'effet, de paramètre ou de choix.\n\nDe 1 à 40 caractères parmi `a-z`, `0-9`, `_` et `-`.",
@@ -1755,6 +1819,44 @@
         }
       ]
     },
+    "Stabilization": {
+      "additionalProperties": false,
+      "description": "La stabilisation d'un clip.",
+      "properties": {
+        "edges": {
+          "$ref": "#/$defs/Edges",
+          "default": "black",
+          "description": "Ce qui remplit les bords découverts."
+        },
+        "enabled": {
+          "default": false,
+          "description": "Vrai pour stabiliser le clip.",
+          "type": "boolean"
+        },
+        "shakiness": {
+          "default": 5,
+          "description": "La force de l'analyse, de `1` à `10` : la changer relance\nl'analyse.",
+          "format": "int32",
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "smoothing": {
+          "default": 15,
+          "description": "Le lissage, en trames de part et d'autre, de `1` à `60`.",
+          "format": "int32",
+          "maximum": 60,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "zoom": {
+          "default": true,
+          "description": "Vrai pour zoomer juste assez pour cacher les bords découverts.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "Stream": {
       "description": "Un flux du conteneur.",
       "oneOf": [
@@ -2397,6 +2499,10 @@
       "additionalProperties": false,
       "description": "La transformation de l'image d'un clip : une `Pose` à chaque instant.",
       "properties": {
+        "blend": {
+          "$ref": "#/$defs/Blend",
+          "description": "Comment l'image se mêle à ce qu'elle recouvre (SV-521), l'opacité\ndosant le mélange ; normale, elle ne s'écrit pas."
+        },
         "crop_bottom": {
           "$ref": "#/$defs/Animated_0_100",
           "default": 0,

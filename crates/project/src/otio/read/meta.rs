@@ -49,8 +49,8 @@
 use serde::Deserialize;
 use serde_json::Value;
 use svarog_timeline::{
-    ClipEffects, ClipId, ColorGrade, ExtensionEffect, MediaId, Motion, Pan, Ratio, TextLayer,
-    Timecode, TimelineSettings, Transform, VideoEffects, Volume,
+    ClipEffects, ClipId, ColorGrade, ExtensionEffect, MediaId, Motion, Pan, Ratio, Stabilization,
+    TextLayer, Timecode, TimelineSettings, Transform, VideoEffects, Volume,
 };
 
 use crate::error::Error;
@@ -128,6 +128,10 @@ pub(super) struct ClipMeta {
     /// ou sans effet.
     #[serde(default)]
     pub(super) extension_effects: Vec<ExtensionEffect>,
+    /// Sa stabilisation (SV-522) ; absente d'un export d'avant elle, ou
+    /// éteinte.
+    #[serde(default)]
+    pub(super) stabilization: Stabilization,
 }
 
 /// La durée d'un fondu que la métadonnée ne nomme pas.

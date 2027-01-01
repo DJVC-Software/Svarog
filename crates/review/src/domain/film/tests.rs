@@ -38,6 +38,7 @@ fn clip(from: Timecode, speed: Ratio) -> Result<Block, Box<dyn StdError>> {
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
         enabled: true,
     })
 }

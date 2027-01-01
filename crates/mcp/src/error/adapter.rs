@@ -13,6 +13,8 @@
 //! tous : c'est la seule liste que le garde-fou sache lire, et un code
 //! neuf qui n'y entre pas n'est gardé par rien.
 
+#[cfg(test)]
+mod codes;
 mod deadline;
 mod edit;
 mod generate;
@@ -20,10 +22,13 @@ mod mixdown;
 mod preview;
 mod recipe;
 mod speech;
+mod steady;
 #[cfg(test)]
 mod tests;
 mod track;
 
+#[cfg(test)]
+pub(crate) use self::codes::CODES;
 pub(crate) use self::deadline::{TIMEOUT, timed_out};
 pub(crate) use self::edit::{
     BATCH_FAILED, BATCH_TOO_LARGE, MISSING_MEDIA, MISSING_TRACK, NESTED_BATCH, SFX_UNAVAILABLE,
@@ -36,6 +41,7 @@ pub(crate) use self::mixdown::{INVALID_VARIANT, UNKNOWN_MUTE_TRACK, UNKNOWN_TITL
 pub(crate) use self::preview::{IMAGE_UNWRITABLE, INSTANT_OUTSIDE_MEDIA, THUMBNAIL_UNREADABLE};
 pub(crate) use self::recipe::{GENERATOR_UNAVAILABLE, NOT_GENERATED};
 pub(crate) use self::speech::{NO_SYNTHESIZER, NO_TRANSCRIBER, OFFLINE};
+pub(crate) use self::steady::{STABILIZATION_PENDING, STABILIZATION_UNAVAILABLE};
 pub(crate) use self::track::{INVALID_TRACK_FILE, NO_TRACKED_SUBJECT, TRACK_OUT_OF_BOUNDS};
 
 /// Des paramètres qui ne correspondent pas au schéma de l'outil
@@ -236,63 +242,3 @@ pub(crate) const EMPTY_UPDATE: &str = "empty_update";
 /// lequel l'appel a travaillé ; écrire dans l'autre mettrait son travail
 /// dans un projet qui ne l'a pas demandé.
 pub(crate) const PROJECT_CHANGED: &str = "project_changed";
-
-/// Tous les codes de l'adaptateur, dans l'ordre où ils sont écrits.
-///
-/// Le garde-fou est son seul lecteur : les outils nomment la constante
-/// qu'ils refusent, pas la liste.
-#[cfg(test)]
-pub(crate) const CODES: [&str; 52] = [
-    INVALID_PARAMS,
-    INVALID_ID,
-    INVALID_FRAME_RATE,
-    INVALID_TIME,
-    INVALID_SPEED,
-    INVALID_VOLUME,
-    INVALID_CURSOR,
-    INVALID_LIMIT,
-    EXCLUSIVE_PARAMS,
-    RESPONSE_TOO_LARGE,
-    THUMBNAIL_UNREADABLE,
-    UNKNOWN_RENDER,
-    NO_FFMPEG,
-    PATH_OUTSIDE_ROOTS,
-    TOO_MANY_STEPS,
-    INVALID_LANGUAGE,
-    MISSING_SOURCE,
-    MISSING_STYLE,
-    UNKNOWN_SUBTITLES,
-    SUBTITLES_TOO_LARGE,
-    UNREADABLE_SUBTITLES,
-    INVALID_POSITION,
-    EMPTY_UPDATE,
-    NO_SYNTHESIZER,
-    OFFLINE,
-    NO_TRANSCRIBER,
-    PROJECT_CHANGED,
-    STALE_CLIP,
-    INSTANT_OUTSIDE_MEDIA,
-    IMAGE_UNWRITABLE,
-    BATCH_FAILED,
-    BATCH_TOO_LARGE,
-    NESTED_BATCH,
-    MISSING_TRACK,
-    MISSING_MEDIA,
-    UNKNOWN_SFX,
-    UNKNOWN_TRANSITION_SHAPE,
-    SFX_UNAVAILABLE,
-    NO_GENERATOR,
-    PROVIDER_UNPLUGGED,
-    PROVIDER_UNCONFIRMED,
-    EXAMPLE_UNSUPPORTED,
-    GENERATION_FAILED,
-    UNKNOWN_MUTE_TRACK,
-    INVALID_VARIANT,
-    TIMEOUT,
-    UNKNOWN_TITLE_PRESET,
-    INVALID_TRACK_FILE,
-    TRACK_OUT_OF_BOUNDS,
-    NO_TRACKED_SUBJECT,
-    GENERATOR_UNAVAILABLE,
-    NOT_GENERATED,
-];

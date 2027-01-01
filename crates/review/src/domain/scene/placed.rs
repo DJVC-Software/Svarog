@@ -63,6 +63,7 @@ mod tests {
             name: Some(name.to_owned()),
             duration: Timecode::new(seconds, 1)?,
             generated: None,
+            steadying: Vec::new(),
         })
     }
 

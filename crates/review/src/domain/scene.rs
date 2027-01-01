@@ -62,6 +62,7 @@ mod page;
 mod placed;
 mod row;
 mod rows;
+mod steadying;
 #[cfg(test)]
 pub(crate) mod tests;
 mod title;
@@ -79,6 +80,7 @@ pub use item::{Block, Ducking, Fade, ItemId, Lane, LinkId, Pin, TrackId};
 pub use page::{MediaPage, Page};
 pub(crate) use page::{Paged, ShapeName};
 pub use row::{Row, Spanned};
+pub use steadying::{Analysis, Steadying};
 pub use title::{Knobs, Title};
 
 use bins::Bins;
@@ -243,6 +245,7 @@ fn catalogue(rows: impl IntoIterator<Item = MediaRow>) -> Vec<Medium> {
                 name: title.or(row.file_name),
                 duration: row.duration,
                 generated: row.generated,
+                steadying: row.stabilization,
             }
         })
         .collect()

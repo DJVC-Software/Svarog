@@ -45,6 +45,18 @@ différentes ne rendent pas tout à fait le même texte.
   playwright install chromium-headless-shell », ou donner le chemin de son
   programme dans la variable SVAROG_CHROMIUM ».
 
+- **Un bac à sable qui démarre.** Chromium isole ses pages dans des
+  espaces de noms d'utilisateurs. Ubuntu 23.10 et après les refusent, par
+  AppArmor, à un programme qui n'a pas son profil : c'est le cas du
+  Chromium de Playwright ou d'une archive, pas de Google Chrome installé
+  en paquet ni du Chromium en snap. Chromium s'arrête alors au démarrage
+  (« No usable sandbox »), et la génération échoue en le disant : « le
+  bac à sable de Chromium ne démarre pas sur ce système … ». Le lanceur
+  ne le coupe jamais de lui-même. Deux recours : un Chromium que le
+  système autorise (le plus sûr), ou la variable
+  `SVAROG_CHROMIUM_NO_SANDBOX=1`, qui lance le navigateur avec
+  `--no-sandbox` ; le journal de l'extension le note à chaque génération,
+  et la section sur l'isolement dit ce qu'on y perd.
 - Ni Node ni Playwright : le lanceur parle lui-même au navigateur.
 - **three.js est livré** : `three.core.min.js` et `three.module.min.js`,
   ceux du paquet npm `three` 0.185.0, copiés tels quels, sous licence MIT
@@ -157,7 +169,8 @@ que le navigateur peut faire. L'extension borne ce qu'il peut faire.
 - **Votre profil.** Le navigateur part d'un profil neuf, dans un dossier
   temporaire effacé à la fin : ni vos cookies, ni vos mots de passe, ni vos
   extensions de navigateur, et rien ne reste d'une génération à la suivante.
-- **Le poste.** Le bac à sable de Chromium reste actif.
+- **Le poste.** Le bac à sable de Chromium reste actif, sauf si
+  `SVAROG_CHROMIUM_NO_SANDBOX=1` est posée (voir plus bas).
 
 **Ce qui ne l'est pas :**
 
@@ -171,6 +184,14 @@ que le navigateur peut faire. L'extension borne ce qu'il peut faire.
   du navigateur.
 - Le lanceur `main.py` lui-même tourne avec vos droits, comme toute
   extension activée (ADR 0019).
+- **Sans bac à sable** (`SVAROG_CHROMIUM_NO_SANDBOX=1`), le moteur qui
+  exécute la page tourne lui aussi avec vos droits : une page piégée qui
+  exploite une faille du moteur JavaScript ou de WebGL lit et écrit vos
+  fichiers, au lieu de rester enfermée. Le réseau reste coupé comme
+  ci-dessus, mais souvent par les seules options du navigateur, puisque
+  le système qui refuse le bac à sable refuse aussi l'espace de noms
+  réseau. Ne posez cette variable que pour des pages que vous avez
+  écrites ou relues.
 
 ## Brancher
 

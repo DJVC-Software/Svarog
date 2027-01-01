@@ -1,6 +1,7 @@
 //! La section « Transformation » de l'inspecteur d'un clip vidéo
 //! (SV-396) : position, échelle, rotation, opacité et recadrage, réglés
-//! comme toute section glissée (`dial.rs`).
+//! comme toute section glissée (`dial.rs`), puis le mode de fusion
+//! (SV-521, `fusion.rs`).
 //!
 //! **Les réglages se lisent à la tête de lecture** (SV-422) : un membre
 //! animé montre sa valeur à cet instant, et le régler écrit l'image clé de
@@ -15,6 +16,7 @@ use super::super::Ask;
 use super::clip::Clip;
 use super::dial::{Asked, Held, Member, Panel, body, clamped, member, typed};
 use super::fold::fold;
+use super::fusion;
 use super::keying::{Gesture, Mark};
 use super::subject::{self, Tracker};
 use crate::domain::{Edit, ItemId, Scene};
@@ -75,9 +77,11 @@ pub(super) fn show(
     };
     fold(ui, PANEL.title, |ui| {
         let dialed = body(ui, &PANEL, &held);
+        let fused = fusion::row(ui, clip.scene, keyed);
         let followed = subject::rows(ui, clip, tracker);
         dialed
             .and_then(|asked| wanted(clip.scene, keyed, asked))
+            .or(fused)
             .or(followed)
     })
 }

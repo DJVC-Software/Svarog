@@ -74,13 +74,19 @@ impl Recipe {
 
 /// Le fichier que `text`, valeur d'un paramètre `file`, désigne pour un
 /// projet rangé dans `dir`.
+///
+/// Le relatif est rejoint nom par nom, pas collé tel quel : écrit avec
+/// `/` pour se relire partout, il rendrait sous Windows un chemin aux
+/// deux séparateurs, `C:\projet\donnees/prix.csv`, autre texte que celui
+/// que l'utilisateur a choisi et que le générateur reçoit (SV-524).
 pub(super) fn resolve(text: &str, dir: &Path) -> PathBuf {
     let path = Path::new(text);
     if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        dir.join(path)
+        return path.to_path_buf();
     }
+    let mut resolved = dir.to_path_buf();
+    resolved.extend(path.components());
+    resolved
 }
 
 /// Vrai si le chemin relatif `path` reste sous le dossier où on le

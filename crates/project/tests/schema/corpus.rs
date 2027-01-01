@@ -152,11 +152,12 @@ fn media_index() -> Value {
     json!({"entries": {"2": probed_video(), "7": probed_audio(), "8": probed_frames()}})
 }
 
-/// Un membre de chaque jeu de bornes, l'échelle animée (SV-422).
+/// Un membre de chaque jeu de bornes, l'échelle animée (SV-422), et un
+/// mode de fusion (SV-521).
 fn keyed_transform() -> Value {
     json!({"x": -40, "opacity": 60, "rotation": 5, "scale": {"keys": [
         {"at": "0/1", "value": 50, "ease": "ease"}, {"at": "1/2", "value": 100}
-    ]}})
+    ]}, "blend": "screen"})
 }
 
 /// Marqueurs, régions et un groupe de liens sur `multitrack`.
@@ -230,6 +231,10 @@ fn mixed(tracks: &mut [Value]) -> R<()> {
     });
     clip.insert("video_effects".to_owned(), looked);
     clip.insert("extension_effects".to_owned(), extended());
+    // Une stabilisation (SV-522), chaque membre nommé.
+    let steady = json!({"enabled": true, "shakiness": 7, "smoothing": 20,
+                        "edges": "keep", "zoom": false});
+    clip.insert("stabilization".to_owned(), steady);
     Ok(())
 }
 

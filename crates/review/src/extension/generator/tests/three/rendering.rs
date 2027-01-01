@@ -2,9 +2,10 @@
 //! même rendu d'une génération à l'autre, une page de l'utilisateur privée
 //! de réseau, et l'annulation qui arrête le navigateur.
 //!
-//! **Ces épreuves exigent un Chromium**, cherché comme le lanceur le
-//! cherche. Sans lui, elles le disent sur la sortie d'erreur et rendent
-//! `Ok(())` ; sous `SVAROG_REQUIRE_CHROMIUM`, leur saut est un échec.
+//! **Ces épreuves exigent un Chromium qui démarre**, cherché comme le
+//! lanceur le cherche. Sans lui, ou quand son bac à sable ne démarre pas,
+//! elles le disent sur la sortie d'erreur et rendent `Ok(())` ; sous
+//! `SVAROG_REQUIRE_CHROMIUM`, leur saut est un échec.
 //! Sous Windows, que l'exemple ne prend pas en charge, elles sont sautées.
 
 use std::error::Error as StdError;
@@ -18,17 +19,24 @@ use serde_json::{Map, Value, json};
 use svarog_media::generated::Asked;
 
 use super::super::super::{Demand, generate};
+use super::super::blender::{error_of, python_path};
 use super::super::running::{ended, python};
 use super::super::{TestResult, scratch};
-use super::{example, page_spec};
+use super::{SANDBOX_REFUSED, example, page_spec, ran, request};
 
-/// Vrai si le lanceur trouve un Chromium ; sans lui, faux, ou l'échec
-/// qu'exige `SVAROG_REQUIRE_CHROMIUM`.
+/// Vrai si le lanceur trouve un Chromium qui démarre ; sinon faux, ou
+/// l'échec qu'exige `SVAROG_REQUIRE_CHROMIUM`.
+///
+/// Un Chromium trouvé peut ne pas démarrer : sur l'Ubuntu de la CI
+/// publique, `AppArmor` refuse à celui du runner les espaces de noms de son
+/// bac à sable (SV-524). Le lanceur le dit alors en clair, sans couper le
+/// bac à sable de lui-même ; l'épreuve se saute en le disant, ou se joue
+/// sans bac à sable si le poste pose `SVAROG_CHROMIUM_NO_SANDBOX=1`.
 #[expect(
     clippy::print_stderr,
     reason = "une épreuve non jouée se dit au lecteur du journal de test, qui n'a que stderr"
 )]
-fn chromium(test: &str) -> Result<bool, Box<dyn StdError>> {
+pub(super) fn chromium(test: &str) -> Result<bool, Box<dyn StdError>> {
     if cfg!(windows) {
         eprintln!("{test} : sautée, l'exemple ne tourne pas sous Windows");
         return Ok(false);
@@ -40,16 +48,31 @@ fn chromium(test: &str) -> Result<bool, Box<dyn StdError>> {
             .current_dir(dir)
             .output()
             .is_ok_and(|output| output.status.success());
-    if found {
+    if found && !sandbox_refused()? {
         return Ok(true);
     }
+    let why = if found {
+        "le bac à sable de Chromium ne démarre pas sur ce poste"
+    } else {
+        "Chromium absent"
+    };
     if std::env::var_os("SVAROG_REQUIRE_CHROMIUM").is_some() {
-        return Err(
-            format!("{test} : Chromium absent, et SVAROG_REQUIRE_CHROMIUM est posée").into(),
-        );
+        return Err(format!("{test} : {why}, et SVAROG_REQUIRE_CHROMIUM est posée").into());
     }
-    eprintln!("{test} : sautée, Chromium absent");
+    eprintln!("{test} : sautée, {why}");
     Ok(false)
+}
+
+/// Vrai si le lanceur, devant le Chromium du poste et sur une image, dit
+/// que son bac à sable ne démarre pas.
+fn sandbox_refused() -> Result<bool, Box<dyn StdError>> {
+    let root = scratch("three-bac")?;
+    let (dir, _) = example()?;
+    let mut command = Command::new(python_path()?);
+    command.args(["-B", "main.py"]).current_dir(dir);
+    let output = ran(command, &request(&json!({}), &root, 1, "30/1")?)?;
+    fs::remove_dir_all(root)?;
+    Ok(error_of(&output).is_some_and(|reason| reason.starts_with(SANDBOX_REFUSED)))
 }
 
 /// Une génération de `duration` secondes en 320 × 180 sous `root`.
@@ -74,7 +97,7 @@ fn demand(root: &Path, values: &Value, duration: &str) -> Result<Demand, Box<dyn
 }
 
 /// Les images rendues, par nom.
-fn images(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn StdError>> {
+pub(super) fn images(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn StdError>> {
     let mut found: Vec<PathBuf> = fs::read_dir(dir)?
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<Result<_, _>>()?;
@@ -83,7 +106,7 @@ fn images(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn StdError>> {
 }
 
 /// Le pixel RGBA en (`x`, `y`) de `png` ; opaque s'il n'a pas d'alpha.
-fn pixel(png: &Path, x: usize, y: usize) -> Result<[u8; 4], Box<dyn StdError>> {
+pub(super) fn pixel(png: &Path, x: usize, y: usize) -> Result<[u8; 4], Box<dyn StdError>> {
     let mut reader =
         png::Decoder::new(std::io::BufReader::new(fs::File::open(png)?)).read_info()?;
     let mut pixels = vec![0; reader.output_buffer_size().ok_or("taille")?];
@@ -151,7 +174,7 @@ async fn the_same_recipe_renders_the_same_bytes() -> TestResult {
 /// par fetch et par WebSocket, et lit un fichier de son dossier ; elle se
 /// peint en vert si le fichier est venu et que rien n'est sorti, en rouge
 /// sinon.
-fn reaching_page(port: u16) -> String {
+pub(super) fn reaching_page(port: u16) -> String {
     format!(
         r#"<!doctype html><html><head><style>body {{ margin: 0 }}</style></head><body>
 <canvas id="c" width="320" height="180"></canvas>
@@ -225,6 +248,11 @@ async fn a_cancelled_generation_leaves_no_browser_behind() -> TestResult {
     let task = tokio::spawn(generate(demand, |_| {}));
     let mut pid = None;
     for _ in 0..600 {
+        // Finie avant l'annulation, la génération a échoué : son erreur
+        // dit pourquoi, plutôt qu'une minute d'attente pour rien.
+        if task.is_finished() {
+            return Err(format!("la génération a fini d'elle-même : {:?}", task.await?).into());
+        }
         // Le navigateur est lancé et rend : sa première image est écrite.
         let rendering = output.join("00001.png").is_file();
         let journal = fs::read_to_string(&journal).unwrap_or_default();

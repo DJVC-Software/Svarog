@@ -69,17 +69,39 @@ def launched(browser, size):
     import browser as chromium
 
     profile = tempfile.TemporaryDirectory(prefix="svarog-three-")
-    line = chromium.arguments(browser, profile.name, size)
-    process, commands, answers = chromium.start(line, isolate=True)
+    sandbox = chromium.sandboxed(os.environ)
+    if not sandbox:
+        note(f"bac à sable de Chromium coupé à la demande ({chromium.NO_SANDBOX}=1)")
+    line = chromium.arguments(browser, profile.name, size, sandbox)
+    process, commands, answers, said = chromium.start(line, isolate=True)
     alone = chromium.isolated(process.pid)
     if not alone and _exit_soon(process) == chromium.NO_NAMESPACE:
-        print("réseau à part refusé par le système : options seules", file=sys.stderr, flush=True)
+        note("réseau à part refusé par le système : options seules")
         os.close(commands)
         os.close(answers)
-        process, commands, answers = chromium.start(line, isolate=False)
+        process, commands, answers, said = chromium.start(line, isolate=False)
     network = "un réseau à lui, vide" if alone else "celui du poste, coupé par ses options"
-    print(f"navigateur lancé : {browser} (pid {process.pid}), réseau : {network}", file=sys.stderr, flush=True)
-    return process, commands, answers, profile
+    note(f"navigateur lancé : {browser} (pid {process.pid}), réseau : {network}")
+    return process, (commands, answers), said, profile
+
+
+def note(line):
+    print(line, file=sys.stderr, flush=True)
+
+
+def refusal(error, said):
+    """La raison d'un échec : le bac à sable refusé se dit avec son recours."""
+    import browser as chromium
+
+    if not said.sandbox_refused():
+        return str(error)
+    return (
+        "le bac à sable de Chromium ne démarre pas sur ce système (espaces de noms "
+        "d'utilisateurs refusés, par AppArmor sous Ubuntu 23.10 et après) : utiliser "
+        "un Chromium que le système autorise (Google Chrome en paquet, Chromium en snap), "
+        f"ou poser {chromium.NO_SANDBOX}=1 pour le lancer sans bac à sable, en sachant "
+        "qu'une page piégée aurait alors vos droits (README)"
+    )
 
 
 def main():
@@ -96,13 +118,15 @@ def main():
         fail(str(missing))
     if sys.platform == "win32":
         fail("cet exemple pilote Chromium par des tubes POSIX : Windows n'est pas encore pris en charge")
-    process, commands, answers, profile = launched(found, (page[1]["width"], page[1]["height"]))
+    process, (commands, answers), said, profile = launched(found, (page[1]["width"], page[1]["height"]))
     session = devtools.Session(commands, answers, lambda *_: None)
     try:
         session.attach()
         capture.run(session, served.Server(root, HERE), page, asked["output_dir"], say)
         session.close()
-    except (devtools.Broken, capture.Refused) as error:
+    except devtools.Broken as error:
+        fail(refusal(error, said))
+    except capture.Refused as error:
         fail(str(error))
     finally:
         os.close(commands)

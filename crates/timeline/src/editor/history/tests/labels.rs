@@ -218,6 +218,7 @@ impl Stage {
             EditKind::SetReverse => editor.set_reverse(sound, true)?,
             EditKind::SetVideoEffects => editor.set_video_effects(sound, looked())?,
             EditKind::SetExtensionEffects => editor.set_extension_effects(sound, added())?,
+            EditKind::SetStabilization => editor.set_stabilization(sound, steadied())?,
             EditKind::Annex => editor.annex("avant".into(), "après".into()),
             EditKind::SetRamp => editor.ramp(middle, crate::SpeedRamp::Rising).map(drop)?,
             EditKind::Insert => insert(editor, video)?,
@@ -315,6 +316,13 @@ fn added() -> Vec<crate::ExtensionEffect> {
         enabled: true,
         values: std::collections::BTreeMap::new(),
     }]
+}
+
+fn steadied() -> crate::Stabilization {
+    crate::Stabilization {
+        enabled: true,
+        ..crate::Stabilization::OFF
+    }
 }
 
 fn looked() -> crate::VideoEffects {

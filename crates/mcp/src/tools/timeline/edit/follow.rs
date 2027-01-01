@@ -107,7 +107,7 @@ fn followed(
     let report = report(&clip, &framing, settings.frame_rate())?;
     let changes = changes.followed((framing.x, framing.y), framing.scale);
     Ok((
-        Op::SetClip(id, ClipSetting::Transform(changes)),
+        Op::SetClip(id, ClipSetting::Transform(Box::new(changes))),
         Some(report),
     ))
 }

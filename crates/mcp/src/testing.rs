@@ -61,6 +61,7 @@ mod project;
 mod render;
 mod session;
 mod speech;
+mod steady;
 mod workspace;
 
 pub(crate) use self::journal::Journal;
@@ -71,6 +72,7 @@ pub(crate) use self::session::Session;
 pub(crate) use self::speech::{
     FakeSynthesizer, Held, WAV_RATE, refusing, speaking, unshipped, write_wav,
 };
+pub(crate) use self::steady::Unsteady;
 pub(crate) use self::workspace::{Workspace, cache_beside, synth_dir};
 
 pub(crate) type TestResult = Result<(), Box<dyn StdError>>;

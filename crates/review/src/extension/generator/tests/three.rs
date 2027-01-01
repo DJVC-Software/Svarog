@@ -28,6 +28,14 @@ use crate::extension::catalog::scan;
 #[cfg(unix)]
 mod faked;
 mod rendering;
+// Le faux Chromium est un script exécutable, et le bac à sable refusé une
+// affaire d'espaces de noms : l'un et l'autre n'existent que sous Unix.
+#[cfg(unix)]
+mod sandbox;
+
+/// Le début de l'erreur du lanceur quand le bac à sable de Chromium ne
+/// démarre pas.
+const SANDBOX_REFUSED: &str = "le bac à sable de Chromium ne démarre pas";
 
 /// Le dossier de l'exemple, et son manifeste.
 fn example() -> Result<(PathBuf, Manifest), Box<dyn StdError>> {
@@ -66,24 +74,40 @@ fn request(
     .to_string())
 }
 
-/// Le lanceur de l'exemple, la demande `line` sur son entrée, le
-/// navigateur cherché dans `chromium` (la variable), puis dans `home`,
-/// qui sert de `PATH` et de dossier personnel.
-fn launched(line: &str, chromium: Option<&Path>, home: &Path) -> Result<Output, Box<dyn StdError>> {
+/// Le lanceur de l'exemple, le navigateur cherché dans `chromium` (la
+/// variable), puis dans `home`, qui sert de `PATH` et de dossier
+/// personnel, et dans les dossiers connus sous `home` seulement.
+///
+/// Les dossiers connus hors de `home` (`/Applications` sous macOS) sont
+/// retirés de la recherche : le Chrome du runner macOS y est, et une
+/// épreuve qui le veut absent le trouvait (SV-524). Le lanceur part donc
+/// par `runpy`, la liste élaguée avant qu'il ne la lise.
+fn launcher(chromium: Option<&Path>, home: &Path) -> Result<Command, Box<dyn StdError>> {
+    const ONLY_HOME: &str = "import browser, runpy\n\
+        browser.KNOWN = {system: [path for path in paths if path.startswith('~')]\n\
+        for system, paths in browser.KNOWN.items()}\n\
+        runpy.run_path('main.py', run_name='__main__')";
     let (dir, _) = example()?;
     let mut command = Command::new(python_path()?);
     command
-        .arg("main.py")
+        .args(["-B", "-c", ONLY_HOME])
         .current_dir(dir)
         .env("PATH", home)
         .env("HOME", home)
         .env_remove("SVAROG_CHROMIUM")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .env_remove("SVAROG_CHROMIUM_NO_SANDBOX");
     if let Some(chromium) = chromium {
         command.env("SVAROG_CHROMIUM", chromium);
     }
+    Ok(command)
+}
+
+/// `command` lancé, la demande `line` sur son entrée ; sa sortie.
+fn ran(mut command: Command, line: &str) -> Result<Output, Box<dyn StdError>> {
+    command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     let mut child = command.spawn()?;
     child
         .stdin
@@ -91,6 +115,11 @@ fn launched(line: &str, chromium: Option<&Path>, home: &Path) -> Result<Output, 
         .ok_or("entrée")?
         .write_all(format!("{line}\n").as_bytes())?;
     Ok(child.wait_with_output()?)
+}
+
+/// Le lanceur de [`launcher`], la demande `line` sur son entrée.
+fn launched(line: &str, chromium: Option<&Path>, home: &Path) -> Result<Output, Box<dyn StdError>> {
+    ran(launcher(chromium, home)?, line)
 }
 
 #[test]

@@ -54,6 +54,7 @@ fn place(
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     };
     Ok(timeline.add_clip(track, clip)?)
 }

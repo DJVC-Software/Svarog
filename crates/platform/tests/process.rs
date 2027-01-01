@@ -3,7 +3,7 @@
 use std::error::Error as StdError;
 use std::time::{Duration, Instant};
 
-use svarog_platform::process::{Command, Error};
+use svarog_platform::process::{Command, Error, Tree};
 
 type TestResult = Result<(), Box<dyn StdError>>;
 
@@ -118,6 +118,38 @@ async fn killing_a_started_process_stops_what_it_launched() -> TestResult {
     let ended = tokio::time::timeout(Duration::from_secs(10), stdout.read_to_end(&mut rest)).await;
     assert!(
         ended.is_ok(),
+        "un descendant tient encore la sortie ouverte"
+    );
+    Ok(())
+}
+
+/// Le même arrêt pour un arbre lancé hors de tokio (SV-524), celui du
+/// décodeur de la lecture : le lanceur et ce qu'il a lancé tombent
+/// ensemble, et la sortie qu'ils partageaient atteint sa fin.
+#[test]
+fn killing_a_tree_stops_what_it_launched() -> TestResult {
+    use std::io::Read;
+    let (program, args) = if cfg!(windows) {
+        ("cmd", vec!["/C", "ping", "-n", "31", "127.0.0.1"])
+    } else {
+        ("sh", vec!["-c", "sleep 30; :"])
+    };
+    let mut command = std::process::Command::new(program);
+    command.args(args).stdout(std::process::Stdio::piped());
+    let mut tree = Tree::spawn(command)?;
+    let mut stdout = tree.take_stdout().ok_or("stdout n'est pas ouvert")?;
+    // Le temps que le lanceur ait démarré son enfant.
+    std::thread::sleep(Duration::from_millis(500));
+    tree.kill()?;
+    let (ended, read) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut rest = Vec::new();
+        // Le canal fermé, l'épreuve a déjà conclu : rien à dire de plus.
+        let _ = ended.send(stdout.read_to_end(&mut rest).is_ok());
+    });
+    assert_eq!(
+        read.recv_timeout(Duration::from_secs(10)),
+        Ok(true),
         "un descendant tient encore la sortie ouverte"
     );
     Ok(())

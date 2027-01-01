@@ -106,6 +106,12 @@ impl SvarogServer {
                 .or_insert_with(|| report::promised(id, recipe.duration));
             row["generated"] = said;
         }
+        // Où en sont les analyses des clips stabilisés (SV-522).
+        for (id, analyses) in self.analyses(service) {
+            if let Some(row) = rows.get_mut(&id) {
+                row["stabilization"] = Value::Array(analyses);
+            }
+        }
         rows.into_iter().collect()
     }
 }

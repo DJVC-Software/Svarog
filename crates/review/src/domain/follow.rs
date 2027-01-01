@@ -227,11 +227,16 @@ impl Review {
             return None;
         };
         let media = &desk.scene().facts().media;
-        media
+        let generating = media
             .iter()
             .filter_map(|medium| medium.generated.as_ref())
-            .any(super::Generation::generating)
-            .then_some(GENERATING.max(pace.spacing))
+            .any(super::Generation::generating);
+        // Une analyse de stabilisation avance de même (SV-522).
+        let analyzing = media
+            .iter()
+            .flat_map(|medium| &medium.steadying)
+            .any(|analysis| analysis.state.pending());
+        (generating || analyzing).then_some(GENERATING.max(pace.spacing))
     }
 
     /// Vrai tant qu'un appel attend sa réponse, de l'attache ou du bureau.

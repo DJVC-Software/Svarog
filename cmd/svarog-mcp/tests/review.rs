@@ -116,6 +116,8 @@ mod capture_extensions;
 mod capture_finish;
 #[path = "review/capture_follow.rs"]
 mod capture_follow;
+#[path = "review/capture_fusion.rs"]
+mod capture_fusion;
 #[path = "review/capture_generate.rs"]
 mod capture_generate;
 #[path = "review/capture_guide.rs"]
@@ -156,6 +158,8 @@ mod capture_shapes;
 mod capture_shuttle;
 #[path = "review/capture_sound.rs"]
 mod capture_sound;
+#[path = "review/capture_steady.rs"]
+mod capture_steady;
 #[path = "review/capture_subject.rs"]
 mod capture_subject;
 #[path = "review/capture_tabs.rs"]

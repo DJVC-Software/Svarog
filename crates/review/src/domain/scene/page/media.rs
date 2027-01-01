@@ -1,0 +1,22 @@
+//! Une ligne du catalogue, telle que `media_list` et la ressource du
+//! projet l'écrivent : jamais un chemin.
+
+use serde::Deserialize;
+use svarog_timeline::Timecode;
+
+/// Un média, le nom du fichier où il a été vu pour la dernière fois,
+/// `null` pour un chemin qui n'en a pas, et sa durée.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(in crate::domain::scene) struct MediaRow {
+    pub(in crate::domain::scene) id: String,
+    pub(in crate::domain::scene) file_name: Option<String>,
+    pub(in crate::domain::scene) duration: Timecode,
+    /// La recette et l'état d'un média généré (SV-513) ; absente d'un
+    /// autre média, et d'un serveur d'avant elle.
+    #[serde(default)]
+    pub(in crate::domain::scene) generated: Option<crate::domain::scene::Generation>,
+    /// Ses analyses de stabilisation (SV-522) ; absentes sans clip
+    /// stabilisé, et d'un serveur d'avant elles.
+    #[serde(default)]
+    pub(in crate::domain::scene) stabilization: Vec<crate::domain::scene::Analysis>,
+}

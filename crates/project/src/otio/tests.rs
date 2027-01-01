@@ -112,6 +112,7 @@ fn clip(timeline: &mut Timeline, at: i64, seconds: i64) -> Result<Clip, Box<dyn 
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     })
 }
 

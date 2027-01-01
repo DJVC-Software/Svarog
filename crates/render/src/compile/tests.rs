@@ -16,6 +16,7 @@ use self::media::{index, index_for};
 use super::*;
 
 mod audio;
+mod blend;
 mod camera;
 mod cutout;
 mod effects;

@@ -134,6 +134,26 @@ impl Jobs {
         }
     }
 
+    /// Arrête ce qui tourne pour `id` et retient `reason` pour sa clé :
+    /// une analyse annulée (SV-522) ne se relance pas d'elle-même, seule
+    /// une demande explicite la reprend. `None` si rien ne tournait.
+    pub(crate) fn halt(&self, id: MediaId, reason: &str) -> Option<String> {
+        let mut states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(State::Running { key, abort, .. }) = states.remove(&id) else {
+            return None;
+        };
+        abort.abort();
+        let reason = reason.to_owned();
+        states.insert(
+            id,
+            State::Failed {
+                key: key.clone(),
+                reason,
+            },
+        );
+        Some(key)
+    }
+
     /// La fin de la génération de `id` sous `key` : réussie (`None`) ou
     /// non. Rien ne change si une autre génération a pris sa place.
     pub(crate) fn finish(&self, id: MediaId, key: &str, failure: Option<String>) {

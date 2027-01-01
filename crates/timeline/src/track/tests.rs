@@ -33,6 +33,7 @@ pub(super) fn seconds_at(ids: &mut IdGen, at: i64, seconds: i64) -> Result<Clip,
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: crate::Stabilization::OFF,
     })
 }
 

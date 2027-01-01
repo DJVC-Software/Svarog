@@ -81,7 +81,8 @@ fn drag(shown: &mut Shown, (from, to): (Pos2, Pos2), escape: bool) {
 fn set_clip(members: &[(&str, i64)]) -> Value {
     let mut transform = json!({
         "x": 0, "y": 0, "scale": 100, "rotation": 0, "opacity": 100,
-        "crop_top": 0, "crop_bottom": 0, "crop_left": 0, "crop_right": 0
+        "crop_top": 0, "crop_bottom": 0, "crop_left": 0, "crop_right": 0,
+        "blend": "normal"
     });
     for (member, value) in members {
         transform[*member] = json!(value);

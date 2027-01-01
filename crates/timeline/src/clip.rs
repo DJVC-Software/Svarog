@@ -16,6 +16,7 @@ use crate::ratio::Ratio;
 use crate::timecode::Timecode;
 use crate::volume::Volume;
 
+mod blend;
 mod effects;
 mod extension_effects;
 mod fade;
@@ -26,9 +27,11 @@ mod motion;
 mod pose;
 mod sense;
 mod sound;
+mod steady;
 mod transform;
 mod video_effects;
 
+pub use self::blend::Blend;
 pub use self::effects::{Band, ClipEffects, Strength};
 pub use self::extension_effects::{EffectToken, EffectValue, ExtensionEffect, TokenError};
 pub use self::grade::ColorGrade;
@@ -36,6 +39,7 @@ pub(crate) use self::look::Look;
 pub use self::motion::{Motion, Pulse, Punch, Shake};
 pub use self::pose::Pose;
 pub use self::sound::ClipSound;
+pub use self::steady::{Edges, Shakiness, Smoothing, Stabilization};
 pub use self::transform::Transform;
 pub use self::video_effects::{Amount, Key, Lut, Mask, Rgb, Shape, Share, VideoEffects};
 
@@ -151,6 +155,10 @@ pub struct Clip {
     /// ils s'appliquent ; aucun, la liste ne s'écrit pas.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extension_effects: Vec<ExtensionEffect>,
+    /// Sa stabilisation (SV-522) ; éteinte aux réglages de départ, elle
+    /// ne s'écrit pas.
+    #[serde(default, skip_serializing_if = "Stabilization::is_off")]
+    pub stabilization: Stabilization,
 }
 
 impl Clip {
@@ -192,6 +200,7 @@ impl Clip {
             reverse: false,
             freeze: false,
             extension_effects: Vec::new(),
+            stabilization: Stabilization::OFF,
         })
     }
 

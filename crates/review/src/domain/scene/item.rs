@@ -3,8 +3,8 @@
 
 use serde::Deserialize;
 use svarog_timeline::{
-    ClipEffects, ColorGrade, ExtensionEffect, MarkerColor, Motion, Ratio, TimeRange, Timecode,
-    TrackKind, Transform, TransitionKind, VideoEffects,
+    ClipEffects, ColorGrade, ExtensionEffect, MarkerColor, Motion, Ratio, Stabilization, TimeRange,
+    Timecode, TrackKind, Transform, TransitionKind, VideoEffects,
 };
 
 use super::page::ColorName;
@@ -80,6 +80,9 @@ pub struct Block {
     /// Les effets d'extension d'un clip, dans leur ordre (SV-510) ; vide
     /// pour un calque.
     pub extension_effects: Vec<ExtensionEffect>,
+    /// La stabilisation d'un clip, que la carte « Stabilisation » change
+    /// (SV-522) ; éteinte pour un calque.
+    pub stabilization: Stabilization,
     /// Un clip actif : désactivé, il ne sort pas au rendu, et le mix en
     /// direct le tait (SV-469) ; vrai pour un calque.
     pub enabled: bool,

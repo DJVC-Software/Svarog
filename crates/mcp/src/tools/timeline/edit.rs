@@ -76,6 +76,7 @@ mod sfx;
 mod shift;
 mod snap;
 mod stale;
+mod steadying;
 #[cfg(test)]
 mod tests;
 
@@ -208,6 +209,10 @@ impl SvarogServer {
             held = Some(service);
         }
         let edit = params.edit()?;
+        if let Some(answer) = self.steady_cancelled(&edit)? {
+            return Ok(answer);
+        }
+        let retry = steadying::steadies(&edit);
         let mut service = match held {
             Some(service) => service,
             None => self.project()?,
@@ -222,13 +227,7 @@ impl SvarogServer {
         let edit = lut::checked(edit, self.roots())?;
         // La garde de `seen` et la commande sous la même garde du verrou
         // (`stale.rs`).
-        let timeline = service.editor().map_err(ToolError::from)?.timeline();
-        // Les effets d'extension se jugent contre le manifeste (`added.rs`).
-        added::checked(&edit, timeline, self.effects())?;
-        match &edit {
-            Edit::One(op) => stale::check(timeline, op)?,
-            Edit::Batch(ops) => batch::check(timeline, ops)?,
-        }
+        self.judged(&service, &edit)?;
         // Avant la commande : elle prête l'éditeur en écriture, et l'index
         // vit à côté de lui dans le même service.
         let catalog = service.media().index().catalog();
@@ -241,15 +240,28 @@ impl SvarogServer {
                 .map_err(ToolError::from)?,
             Edit::Batch(ops) => play_batch(&mut service, &catalog, ops)?,
         };
-        let mut answer = report(&done);
-        if !snapped.is_empty() {
-            answer["snapped"] = Value::Array(snapped);
+        // Un réglage de la stabilisation lance l'analyse (`steadying.rs`).
+        if retry {
+            self.steady_again(&service);
         }
-        if !followed.is_empty() {
-            answer["followed"] = Value::Array(followed);
-        }
-        Ok(CallToolResult::structured(answer))
+        Ok(CallToolResult::structured(told(
+            report(&done),
+            snapped,
+            followed,
+        )))
     }
+}
+
+/// `answer`, avec ce que `snap` et `follow` ont fait, s'ils ont fait
+/// quelque chose.
+fn told(mut answer: Value, snapped: Vec<Value>, followed: Vec<Value>) -> Value {
+    if !snapped.is_empty() {
+        answer["snapped"] = Value::Array(snapped);
+    }
+    if !followed.is_empty() {
+        answer["followed"] = Value::Array(followed);
+    }
+    answer
 }
 
 /// Joue le lot `ops` par la commande de `service`, et nomme le rang d'un

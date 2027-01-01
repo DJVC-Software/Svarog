@@ -91,10 +91,11 @@ impl Builder<'_> {
         let (start, end) = sensed(clip, forward)?;
         // Une branche qui ne capte aucune trame n'a rien à épingler.
         let start = self.captured(clip, (start, end))?;
+        let steadied = self.steadied(clip, source.video(0));
         let trimmed = self.video_node(
             "trim",
             [("start", seconds(start)?), ("end", seconds(end)?)],
-            source.video(0),
+            steadied,
         );
         let reset = self.video_node("setpts", [("expr", "PTS-STARTPTS")], trimmed);
         let turned = self.turned(clip, reset);
@@ -208,6 +209,7 @@ mod tests {
             reverse: false,
             freeze: false,
             extension_effects: Vec::new(),
+            stabilization: svarog_timeline::Stabilization::OFF,
         })
     }
 

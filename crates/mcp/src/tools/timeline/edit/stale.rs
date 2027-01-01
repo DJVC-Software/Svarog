@@ -24,7 +24,26 @@ use crate::error::adapter::STALE_CLIP;
 use crate::error::{ToolError, text, tool_error};
 use crate::tools::timeline::items;
 
-use super::params::{Op, Seen, Times};
+use super::params::{Edit, Op, Seen, Times};
+use super::{added, batch};
+use crate::error::ToolFailure;
+use crate::server::SvarogServer;
+use svarog_project::ProjectService;
+
+impl SvarogServer {
+    /// `edit` jugé contre la timeline de `service` : les effets
+    /// d'extension contre leur manifeste (`added.rs`), puis la garde de
+    /// `seen` (`stale.rs`).
+    pub(super) fn judged(&self, service: &ProjectService, edit: &Edit) -> Result<(), ToolFailure> {
+        let timeline = service.editor().map_err(ToolError::from)?.timeline();
+        added::checked(edit, timeline, self.effects())?;
+        match edit {
+            Edit::One(op) => check(timeline, op)?,
+            Edit::Batch(ops) => batch::check(timeline, ops)?,
+        }
+        Ok(())
+    }
+}
 
 /// Rien si `op` ne dit pas ce que l'appelant a lu, ou si le clip qu'il
 /// nomme et son groupe sont tels qu'il les a lus.

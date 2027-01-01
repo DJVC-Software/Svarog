@@ -73,6 +73,7 @@ fn two_fades() -> Result<(Timeline, MediaIndex), Box<dyn StdError>> {
             reverse: false,
             freeze: false,
             extension_effects: Vec::new(),
+            stabilization: svarog_timeline::Stabilization::OFF,
         };
         medias.push(clip.media);
         timeline.add_clip(video, clip)?;

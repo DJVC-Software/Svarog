@@ -97,11 +97,18 @@ fn looks(fields: &mut Map<String, Value>, clip: &Clip) {
     if clip.freeze {
         fields.insert("freeze".to_owned(), json!(true));
     }
+    added(fields, clip);
+}
+
+/// Les effets d'extension (SV-510) et la stabilisation (SV-522) de
+/// `clip`, dits seulement s'ils y sont.
+fn added(fields: &mut Map<String, Value>, clip: &Clip) {
     if !clip.extension_effects.is_empty() {
-        fields.insert(
-            "extension_effects".to_owned(),
-            json!(clip.extension_effects),
-        );
+        let effects = json!(clip.extension_effects);
+        fields.insert("extension_effects".to_owned(), effects);
+    }
+    if !clip.stabilization.is_off() {
+        fields.insert("stabilization".to_owned(), json!(clip.stabilization));
     }
 }
 

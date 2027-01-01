@@ -183,7 +183,13 @@ impl SvarogServer {
     /// garde rendrait le futur non `Send`, qui ne compilerait pas.
     fn sight(&self, wanted: Wanted, language: Option<&LanguageTag>) -> Result<Sight, ToolFailure> {
         let service = self.project()?;
-        Sight::taken(&service, wanted, language)
+        let mut sight = Sight::taken(&service, wanted, language)?;
+        // L'aperçu d'un clip stabilisé l'est dès que son analyse est là
+        // (SV-522).
+        if let Sight::Timeline { media, .. } = &mut sight {
+            *media = self.steadied(&service, false);
+        }
+        Ok(sight)
     }
 }
 

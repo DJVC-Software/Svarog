@@ -56,6 +56,7 @@ fn lengthen(editor: &mut Editor) -> Result<(), Box<dyn std::error::Error>> {
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     };
     Ok(editor.add_clip(track, clip)?)
 }

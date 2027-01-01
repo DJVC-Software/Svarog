@@ -56,6 +56,6 @@ fn chaque_def_du_schema_est_atteint_par_un_projet_du_corpus() -> R<()> {
         unreached.len(),
         unreached.join(", ")
     );
-    assert_eq!(names.len(), 87, "le nombre de $defs publiés a changé");
+    assert_eq!(names.len(), 90, "le nombre de $defs publiés a changé");
     Ok(())
 }

@@ -28,7 +28,7 @@
 //! « Normaliser » et « Baisser sous » (SV-414, `leveling.rs`) —, pour un
 //! « Généré par … » pour un média généré (SV-513, `made.rs`), pour un
 //! clip vidéo Transformation, Couleur, Effets, Incrustation, Masque
-//! (SV-447) et Mouvement, puis Effets
+//! (SV-447), Mouvement et Stabilisation (SV-522, `steady.rs`), puis Effets
 //! audio (`effects.rs`), Effets d'extension (SV-510, `added.rs`), et Temps
 //! en dernier (SV-428, `timing.rs`).
 //!
@@ -53,7 +53,7 @@ use super::fold::fold;
 use super::motion::{self, Moving};
 use super::subject::Tracker;
 use super::transform::{self, Keyed};
-use super::{Sheets, added, color, effects, hush, leveling, made, timing};
+use super::{Sheets, added, color, effects, hush, leveling, made, steady, timing};
 use super::{keyer, picture, veil};
 use super::{range, track};
 use crate::domain::{
@@ -123,12 +123,14 @@ pub(super) fn show(ui: &mut Ui, clip: &Clip<'_>, sheets: &mut Sheets) -> Option<
             let made = made::card(ui, clip, &mut sheets.made).map(Ask::Write);
             let hushed = hush::card(ui, clip);
             let framed = framed(ui, clip, &mut sheets.tracker);
+            let steadied = steady::card(ui, clip).map(Ask::Write);
             let effected = effected(ui, clip).map(Ask::Write);
             let added = added::card(ui, clip).map(Ask::Write);
             let timed = timing::show(ui, clip).map(Ask::Write);
             edit.or(made)
                 .or(hushed)
                 .or(framed)
+                .or(steadied)
                 .or(effected)
                 .or(added)
                 .or(timed)

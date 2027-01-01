@@ -41,6 +41,9 @@ pub struct Medium {
     pub duration: Timecode,
     /// Sa recette et son état, s'il est généré (SV-513).
     pub generated: Option<super::Generation>,
+    /// Ses analyses de stabilisation, une par force que ses clips
+    /// demandent (SV-522) ; vide sans clip stabilisé.
+    pub steadying: Vec<super::Analysis>,
 }
 
 /// Ce que l'historique du projet peut défaire et refaire : le nom de

@@ -144,22 +144,20 @@ fn clip(
         pan: meta.as_ref().map(|meta| meta.pan).unwrap_or_default(),
         effects: meta.as_ref().map(|meta| meta.effects).unwrap_or_default(),
         color: meta.as_ref().map(|meta| meta.color).unwrap_or_default(),
-        motion: meta
-            .as_ref()
-            .map(|meta| meta.motion.clone())
-            .unwrap_or_default(),
-        video_effects: meta
-            .as_ref()
-            .map(|meta| meta.video_effects.clone())
-            .unwrap_or_default(),
+        motion: carried(meta.as_ref(), |meta| &meta.motion),
+        video_effects: carried(meta.as_ref(), |meta| &meta.video_effects),
         reverse: meta.as_ref().is_some_and(|meta| meta.reverse),
         freeze: meta.as_ref().is_some_and(|meta| meta.freeze),
-        extension_effects: meta
-            .as_ref()
-            .map(|meta| meta.extension_effects.clone())
-            .unwrap_or_default(),
+        extension_effects: carried(meta.as_ref(), |meta| &meta.extension_effects),
+        stabilization: carried(meta.as_ref(), |meta| &meta.stabilization),
         transform: meta.map(|meta| meta.transform).unwrap_or_default(),
     })))
+}
+
+/// Ce que la métadonnée `meta` porte sous `pick`, ou sa valeur neutre
+/// d'un clip qui n'en a pas.
+fn carried<T: Clone + Default>(meta: Option<&ClipMeta>, pick: impl Fn(&ClipMeta) -> &T) -> T {
+    meta.map(pick).cloned().unwrap_or_default()
 }
 
 /// La vitesse du clip : la fraction de sa métadonnée quand le fichier la porte,

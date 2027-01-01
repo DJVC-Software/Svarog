@@ -48,7 +48,9 @@ use svarog_media::{
     BinariesError, FfmpegBinaries, FfmpegFrameSource, FfprobeProber, ThumbnailFormat,
 };
 use svarog_platform::config::Config;
-use svarog_render::{EffectBook, FfmpegFrameEncoder, FfmpegRenderer, RenderQueue, Renderer};
+use svarog_render::{
+    EffectBook, FfmpegFrameEncoder, FfmpegRenderer, FfmpegSteadier, RenderQueue, Renderer,
+};
 
 use crate::poste::Poste;
 use crate::project::{PROBE_TIMEOUT, proxy_policy};
@@ -176,6 +178,7 @@ fn preview(binaries: &FfmpegBinaries, renderer: Arc<FfmpegRenderer>) -> Preview 
             ThumbnailFormat::preferred(binaries),
             IMAGE_TIMEOUT,
         )),
+        steady: Arc::new(FfmpegSteadier::new(binaries)),
     }
 }
 

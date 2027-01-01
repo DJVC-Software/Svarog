@@ -69,6 +69,7 @@ pub(in crate::tools) use self::scrap::TrackKindParams;
 pub(super) use self::seen::{Seen, Times};
 pub(super) use self::setting::ClipSetting;
 pub(super) use self::sfx::{AddSfxParams, TRACK as SFX_TRACK, trackless};
+pub(super) use self::steady::SteadyPatch;
 pub(super) use self::track::TrackSetting;
 pub(super) use self::transform::TransformPatch;
 
@@ -100,6 +101,7 @@ mod shift;
 mod single;
 mod sound;
 mod source;
+mod steady;
 mod track;
 mod transform;
 

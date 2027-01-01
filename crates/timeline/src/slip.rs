@@ -92,6 +92,7 @@ mod tests {
             reverse: false,
             freeze: false,
             extension_effects: Vec::new(),
+            stabilization: crate::Stabilization::OFF,
         };
         Ok((clip, media))
     }

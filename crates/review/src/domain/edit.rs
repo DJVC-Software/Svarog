@@ -82,6 +82,7 @@ mod seen;
 mod shape;
 mod span;
 mod speed;
+mod steady;
 mod styling;
 mod subject;
 #[cfg(test)]

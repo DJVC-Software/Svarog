@@ -91,10 +91,11 @@ impl Builder<'_> {
     ) -> Result<VideoLabel, Error> {
         let bounds = (clip.source.start(), clip.source.end());
         let start = self.captured(clip, bounds)?;
+        let steadied = self.steadied(clip, source.video(0));
         let trimmed = self.video_node(
             "trim",
             [("start", seconds(start)?), ("end", seconds(bounds.1)?)],
-            source.video(0),
+            steadied,
         );
         let reset = self.video_node("setpts", [("expr", "PTS-STARTPTS")], trimmed);
         let single = self.video_node("trim", [("end_frame", "1")], reset);

@@ -58,6 +58,7 @@ impl Bins {
                 reverse: clip.reverse,
                 freeze: clip.freeze,
                 extension_effects: clip.extension_effects,
+                stabilization: clip.stabilization,
                 enabled: clip.enabled,
             };
             self.bin(&clip.track_id)?.clips.push(block);

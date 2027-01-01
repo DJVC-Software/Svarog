@@ -247,7 +247,7 @@ pub struct Encoded<'a> {
 }
 
 /// Lance ffmpeg sur `graph` et rend le chemin écrit.
-fn launch(
+pub fn launch(
     binaries: &FfmpegBinaries,
     graph: &FilterGraph,
     encoded: Encoded<'_>,

@@ -50,6 +50,7 @@ use crate::roots::Roots;
 use crate::schema::SchemaError;
 use crate::sfx::SfxLibrary;
 use crate::speech::SpeechEngine;
+use crate::steady::Steady;
 use crate::tools::{self, Reels};
 
 pub use self::deadline::Deadlines;
@@ -121,6 +122,8 @@ pub struct SvarogServer {
     generator: Option<Arc<dyn Generator>>,
     /// Les générateurs des médias générés et leurs générations (SV-512).
     recipes: Recipes,
+    /// Les analyses de stabilisation en cours (SV-522).
+    steady: Steady,
     /// Les effets des extensions actives, contre lesquels `set_clip
     /// { extension_effects }` se juge (SV-510) ; aucun par défaut.
     effects: Arc<EffectBook>,
@@ -171,6 +174,7 @@ impl SvarogServer {
             forecasts: None,
             generator: None,
             recipes: Recipes::default(),
+            steady: Steady::default(),
             effects: Arc::new(EffectBook::new()),
             deadlines: Deadlines::default(),
             tool_router: tools::router()?,
@@ -218,6 +222,11 @@ impl SvarogServer {
     /// Les générateurs des médias générés, et leurs générations.
     pub(crate) const fn recipes(&self) -> &Recipes {
         &self.recipes
+    }
+
+    /// Les analyses de stabilisation du serveur.
+    pub(crate) const fn steady(&self) -> &Steady {
+        &self.steady
     }
 
     /// La bibliothèque de bruitages, si le binaire en a câblé une.

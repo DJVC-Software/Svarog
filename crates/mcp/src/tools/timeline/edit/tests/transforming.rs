@@ -102,3 +102,28 @@ fn the_boundary_refuses_a_bound_an_empty_transform_and_two_fields() -> TestResul
     assert_eq!(transform(&editor)?, neutral());
     Ok(())
 }
+
+/// Le mode de fusion (SV-521) se règle seul, garde les autres membres,
+/// se relit par la page, et revient au normal, qui se tait.
+///
+/// Tue : un mode ignoré, un mode qui remettrait l'opacité au neutre, un
+/// retour au normal impossible, ou un mode inconnu pris tel quel.
+#[test]
+fn a_blend_mode_is_set_alone_and_back_to_normal() -> TestResult {
+    let (mut editor, catalog) = editing(cut()?)?;
+    let clip = serde_json::to_value(first_clip(&editor)?)?.to_string();
+    let faded = json!({ "op": "set_clip", "clip_id": clip, "transform": { "opacity": 60 } });
+    edit(&mut editor, &catalog, faded)?;
+    let screened = json!({ "op": "set_clip", "clip_id": clip, "transform": { "blend": "screen" } });
+    edit(&mut editor, &catalog, screened)?;
+    let mut after = neutral();
+    after["opacity"] = json!(60);
+    after["blend"] = json!("screen");
+    assert_eq!(transform(&editor)?, after);
+    let normal = json!({ "op": "set_clip", "clip_id": clip, "transform": { "blend": "normal" } });
+    edit(&mut editor, &catalog, normal)?;
+    assert!(transform(&editor)?.get("blend").is_none());
+    let unknown = json!({ "op": "set_clip", "clip_id": clip, "transform": { "blend": "dodge" } });
+    assert!(edit(&mut editor, &catalog, unknown).is_err());
+    Ok(())
+}

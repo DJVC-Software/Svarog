@@ -31,6 +31,7 @@ pub(super) fn with_voice() -> Result<(Timeline, MediaId), Box<dyn StdError>> {
         reverse: false,
         freeze: false,
         extension_effects: Vec::new(),
+        stabilization: svarog_timeline::Stabilization::OFF,
     };
     timeline.add_clip(track, voice.clone())?;
     Ok((timeline, voice.media))

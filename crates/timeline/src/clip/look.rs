@@ -3,7 +3,9 @@
 //! sens (SV-428), ses effets d'extension (SV-510), chacun écrit
 //! entier, en un pas.
 
-use crate::clip::{Clip, ColorGrade, ExtensionEffect, Motion, Transform, VideoEffects};
+use crate::clip::{
+    Clip, ColorGrade, ExtensionEffect, Motion, Stabilization, Transform, VideoEffects,
+};
 
 /// Ce qu'un réglage de l'image d'un clip écrit.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,6 +22,8 @@ pub(crate) enum Look {
     Reverse(bool),
     /// Les effets d'extension entiers, dans leur ordre (SV-510).
     Extensions(Vec<ExtensionEffect>),
+    /// La stabilisation entière (SV-522).
+    Stabilization(Stabilization),
 }
 
 impl Look {
@@ -33,6 +37,7 @@ impl Look {
             Self::VideoEffects(_) => Self::VideoEffects(clip.video_effects.clone()),
             Self::Reverse(_) => Self::Reverse(clip.reverse),
             Self::Extensions(_) => Self::Extensions(clip.extension_effects.clone()),
+            Self::Stabilization(_) => Self::Stabilization(clip.stabilization),
         }
     }
 
@@ -49,6 +54,10 @@ impl Look {
             Self::Reverse(reverse) => Clip { reverse, ..clip },
             Self::Extensions(extension_effects) => Clip {
                 extension_effects,
+                ..clip
+            },
+            Self::Stabilization(stabilization) => Clip {
+                stabilization,
                 ..clip
             },
         }

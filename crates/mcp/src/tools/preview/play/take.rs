@@ -136,6 +136,12 @@ impl Cut {
         })
     }
 
+    /// La même copie, dont l'index des médias est `media` : celui qui
+    /// nomme les analyses de stabilisation finies (SV-522).
+    pub(super) fn with_media(self, media: MediaIndex) -> Self {
+        Self { media, ..self }
+    }
+
     /// La timeline copiée, relue de sa forme écrite.
     fn timeline(&self) -> Result<Timeline, ToolFailure> {
         serde_json::from_value(self.written.clone()).map_err(|error| broken(&error))

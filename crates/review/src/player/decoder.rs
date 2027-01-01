@@ -1,16 +1,25 @@
 //! Un `ffmpeg` qui décode un fichier de la lecture sur sa sortie, tué
 //! quand il tombe : un fil qui s'arrête n'en laisse aucun derrière lui.
+//!
+//! **Tué avec ce qu'il a lancé, attendu jusqu'au dernier** (SV-524). Le
+//! `ffmpeg` du `PATH` peut n'être qu'un lanceur, celui de Chocolatey sous
+//! Windows : tué seul, il laissait le vrai ffmpeg lire son morceau, qui
+//! ne s'effaçait plus (erreur 32). Le décodeur naît donc dans un arbre
+//! ([`Tree`]) arrêté d'un bloc ; et comme l'arrêt n'attend que l'enfant,
+//! sa sortie se lit ensuite jusqu'au bout : elle ne se ferme qu'au départ
+//! du dernier processus qui en a hérité, et donc qui tenait le morceau.
 
 use std::ffi::OsStr;
 use std::io;
 use std::path::Path;
-use std::process::{Child, ChildStdout, Command, Stdio};
+use std::process::{ChildStdout, Command, Stdio};
 
+use svarog_platform::process::Tree;
 use svarog_timeline::Timecode;
 
 /// Un décodeur lancé, et sa sortie.
 pub(super) struct Decoder {
-    child: Child,
+    tree: Tree,
     out: ChildStdout,
 }
 
@@ -30,7 +39,8 @@ impl Decoder {
         (file, skip): (&str, Timecode),
         args: &[&str],
     ) -> io::Result<Self> {
-        let mut child = Command::new(ffmpeg)
+        let mut command = Command::new(ffmpeg);
+        command
             .args(["-nostdin", "-v", "error", "-ss", &seconds(skip)])
             .arg("-i")
             .arg(OsStr::new(file))
@@ -38,15 +48,14 @@ impl Decoder {
             .arg("pipe:1")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()?;
-        let Some(out) = child.stdout.take() else {
+            .stderr(Stdio::null());
+        let mut tree = Tree::spawn(command)?;
+        let Some(out) = tree.take_stdout() else {
             // Sans tube, il n'y a rien à lire : il ne tourne pas pour rien.
-            let _ = child.kill();
-            let _ = child.wait();
+            let _ = tree.kill();
             return Err(io::Error::other("sortie du décodeur absente"));
         };
-        Ok(Self { child, out })
+        Ok(Self { tree, out })
     }
 
     /// Sa sortie.
@@ -57,10 +66,13 @@ impl Decoder {
 
 impl Drop for Decoder {
     fn drop(&mut self) {
-        // Déjà sorti, il n'y a rien à tuer : l'erreur le dit, et rien
-        // n'est à faire d'autre que de le relever.
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        // Une attente en échec n'a rien à rattraper : la lecture de la
+        // sortie qui suit attend de toute façon le dernier processus.
+        let _ = self.tree.kill();
+        // Tout l'arbre est tué : ce qui reste dans le tube se lit d'un
+        // trait, et sa fin dit que plus rien ne tient le morceau. Une
+        // lecture en échec veut dire la même chose.
+        let _ = io::copy(&mut self.out, &mut io::sink());
     }
 }
 

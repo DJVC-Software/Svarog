@@ -42,6 +42,7 @@ pub mod schema;
 pub mod server;
 mod sfx;
 pub mod speech;
+pub mod steady;
 #[cfg(test)]
 mod testing;
 mod tools;
@@ -55,3 +56,4 @@ pub use schema::SchemaError;
 pub use server::{Deadlines, SvarogServer};
 pub use sfx::SfxLibrary;
 pub use speech::{SpeechEngine, SynthesizerUnavailable};
+pub use steady::Steadier;

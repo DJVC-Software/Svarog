@@ -8,6 +8,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::blend::Blend;
 use super::pose::{Pose, level};
 use crate::animated::Animated;
 use crate::error::Error;
@@ -53,6 +54,10 @@ pub struct Transform {
     pub crop_left: Animated<0, 100>,
     /// Part ôtée à droite, en centièmes de sa largeur.
     pub crop_right: Animated<0, 100>,
+    /// Comment l'image se mêle à ce qu'elle recouvre (SV-521), l'opacité
+    /// dosant le mélange ; normale, elle ne s'écrit pas.
+    #[serde(skip_serializing_if = "Blend::is_normal")]
+    pub blend: Blend,
 }
 
 impl Transform {
@@ -68,6 +73,7 @@ impl Transform {
         crop_bottom: Animated::Fixed(level(0)),
         crop_left: Animated::Fixed(level(0)),
         crop_right: Animated::Fixed(level(0)),
+        blend: Blend::Normal,
     };
 
     /// Vrai pour l'image telle quelle tout le long du clip.
@@ -156,6 +162,7 @@ impl Transform {
             crop_bottom: self.crop_bottom.retimed(clock)?,
             crop_left: self.crop_left.retimed(clock)?,
             crop_right: self.crop_right.retimed(clock)?,
+            blend: self.blend,
         })
     }
 
@@ -181,6 +188,7 @@ impl Transform {
             crop_bottom,
             crop_left,
             crop_right,
+            blend: self.blend,
         };
         let right = Self {
             x: x_right,
@@ -192,6 +200,7 @@ impl Transform {
             crop_bottom: bottom_right,
             crop_left: left_right,
             crop_right: right_right,
+            blend: self.blend,
         };
         Ok((left, right))
     }
@@ -209,6 +218,7 @@ impl From<Pose> for Transform {
             crop_bottom: Animated::Fixed(pose.crop_bottom),
             crop_left: Animated::Fixed(pose.crop_left),
             crop_right: Animated::Fixed(pose.crop_right),
+            blend: Blend::Normal,
         }
     }
 }
@@ -253,6 +263,18 @@ mod tests {
         ] {
             assert!(serde_json::from_str::<Transform>(text).is_err(), "{text}");
         }
+    }
+
+    #[test]
+    fn a_blend_mode_is_written_only_when_it_is_not_normal() -> Result<(), serde_json::Error> {
+        let screened = Transform {
+            blend: Blend::Screen,
+            ..Transform::IDENTITY
+        };
+        assert!(!screened.is_identity());
+        assert!(serde_json::to_string(&screened)?.ends_with(r#","blend":"screen"}"#));
+        assert!(!serde_json::to_string(&Transform::IDENTITY)?.contains("blend"));
+        Ok(())
     }
 
     #[test]

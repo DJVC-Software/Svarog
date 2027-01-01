@@ -19,7 +19,8 @@
 //! clip neutre y est posé sans bandes (`image.rs`), un clip transformé y
 //! garde la transparence de son recadrage, de ses coins tournés et de
 //! son opacité. `overlay` la pose alors sur ce qui est dessous, et c'est
-//! là que l'opacité d'un clip **mélange** les deux pistes.
+//! là que l'opacité d'un clip **mélange** les deux pistes. Un clip qui a
+//! un mode de fusion s'y fond selon ce mode (SV-521, `blend.rs`).
 //!
 //! **Une piste supérieure qui ne montre rien n'est pas montée**
 //! ([`track::shows`]) : vide, muette, clips désactivés, ou rien dans la
@@ -43,7 +44,7 @@ use crate::graph::{FilterNode, InputIndex, VideoLabel};
 
 use super::transitions::Plan;
 use super::video::Overlays;
-use super::{Builder, track};
+use super::{Builder, blend, track};
 
 /// Ce qui est sous la piste en cours de montage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,7 +89,8 @@ impl Builder<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::NoVideoTrack`] si `videos` est vide ; ce que `video.rs`
+    /// [`Error::NoVideoTrack`] si `videos` est vide ; ce que `blend.rs`
+    /// refuse d'un numéro de trame, ce que `video.rs`
     /// refuse d'une piste, `text.rs` d'un calque et `subtitles.rs` d'un
     /// chemin.
     pub(super) fn picture(
@@ -113,7 +115,12 @@ impl Builder<'_> {
             let (layer, sources) = self.montage(track, plan, remaining)?;
             remaining -= 1;
             let out = self.stage(remaining);
-            self.laid(image, layer, out);
+            let modes = blend::blended(track, plan, self.settings.frame_rate())?;
+            if modes.is_empty() {
+                self.laid(image, layer, out);
+            } else {
+                self.fused((image, layer), &modes, out);
+            }
             image = out;
             opened.push((track.id(), sources));
         }

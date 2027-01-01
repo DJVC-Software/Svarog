@@ -21,6 +21,7 @@ use svarog_render::{
 use svarog_timeline::Timecode;
 
 use crate::render::{EngineError, Preview, RenderEngine, Unavailable};
+use crate::steady::Steadier;
 
 /// Les trames d'une épreuve, et le compte de celles qui se rendent.
 pub(crate) struct Counted {
@@ -47,10 +48,17 @@ impl Counted {
 
     /// Le moteur qui les fait voir ; il n'a pas de file de rendu.
     pub(crate) fn engine(self: &Arc<Self>) -> Arc<dyn RenderEngine> {
+        self.steadied(Arc::new(super::Unsteady))
+    }
+
+    /// Le même moteur, dont les analyses de stabilisation passent par
+    /// `steady` (SV-522).
+    pub(crate) fn steadied(self: &Arc<Self>, steady: Arc<dyn Steadier>) -> Arc<dyn RenderEngine> {
         Arc::new(Seeing(Preview {
             timeline: Arc::clone(self) as Arc<dyn FramePreview>,
             media: Arc::clone(self) as Arc<dyn FrameSource>,
             encoder: Arc::clone(self) as Arc<dyn FrameEncoder>,
+            steady,
         }))
     }
 

@@ -61,7 +61,7 @@ while True:
 "#;
 
 /// Un faux Chromium dans `dir`, dont la page définit `kind` et demande `urls`.
-fn fake(dir: &Path, kind: &str, urls: &[&str]) -> Result<PathBuf, Box<dyn StdError>> {
+pub(super) fn fake(dir: &Path, kind: &str, urls: &[&str]) -> Result<PathBuf, Box<dyn StdError>> {
     fs::write(
         dir.join("config.json"),
         json!({"kind": kind, "urls": urls}).to_string(),

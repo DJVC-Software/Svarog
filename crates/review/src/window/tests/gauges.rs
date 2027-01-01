@@ -134,7 +134,8 @@ fn an_opacity_typed_sends_the_whole_transform() -> TestResult {
     retype(&mut shown, "Opacité · saisie", "80")?;
     let transform = json!({
         "x": 0, "y": 0, "scale": 100, "rotation": 0, "opacity": 80,
-        "crop_top": 0, "crop_bottom": 0, "crop_left": 0, "crop_right": 0
+        "crop_top": 0, "crop_bottom": 0, "crop_left": 0, "crop_right": 0,
+        "blend": "normal"
     });
     let expected = json!({ "op": "set_clip", "clip_id": "7", "transform": transform });
     assert_eq!(edits(&shown), [expected]);

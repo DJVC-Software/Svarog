@@ -112,7 +112,10 @@ impl SvarogServer {
                     attached(&service, &language).map(|subtitles| (language, subtitles, cues))
                 })
                 .transpose()?;
-            (Cut::taken(&service)?, served)
+            // Un clip stabilisé se lit stabilisé dès que son analyse est
+            // là, tel quel avant (SV-522).
+            let cut = Cut::taken(&service)?.with_media(self.steadied(&service, false));
+            (cut, served)
         };
         let queue = self.renders().queue().await.map_err(ToolError::from)?;
         let live_text = params.live_text;

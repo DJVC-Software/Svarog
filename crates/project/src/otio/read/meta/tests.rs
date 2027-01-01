@@ -105,7 +105,7 @@ fn an_unknown_field_in_one_of_our_blocks_is_refused() -> TestResult {
         "import OTIO : tracks.children[0].children[1].metadata.svarog : \
          unknown field `gain`, expected one of `id`, `media`, `speed`, `volume`, `fade_in`, `fade_out`, `pan`, \
          `effects`, `transform`, `color`, `motion`, `video_effects`, `reverse`, `freeze`, \
-         `extension_effects`"
+         `extension_effects`, `stabilization`"
     );
     Ok(())
 }

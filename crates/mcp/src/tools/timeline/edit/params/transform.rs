@@ -23,7 +23,7 @@
 use rmcp::schemars;
 use serde::Deserialize;
 use serde_json::json;
-use svarog_timeline::{Animated, Level, Transform};
+use svarog_timeline::{Animated, Blend, Level, Transform};
 
 use crate::error::adapter::{EMPTY_UPDATE, EXCLUSIVE_PARAMS, INVALID_PARAMS};
 use crate::error::{ToolError, tool_error};
@@ -67,6 +67,11 @@ pub(in crate::tools::timeline::edit) struct TransformParams {
     /// Part ôtée à droite, en centièmes de sa largeur.
     #[schemars(with = "Option<Member<0, 100>>")]
     crop_right: Option<MemberParam>,
+    /// Mode de fusion (SV-521) : comment l'image se mêle aux pistes vidéo
+    /// du dessous, l'opacité dosant le mélange ; `normal` les couvre. Sans
+    /// effet sur la piste du fond.
+    #[serde(default)]
+    blend: Option<BlendName>,
     /// Suivre un sujet (SV-487) : les images clés de `x`, `y` et `scale`
     /// calculées d'après un fichier de suivi, qui gardent son centre dans
     /// une zone du cadre, lissées, sans jamais montrer de bord noir.
@@ -85,6 +90,44 @@ pub(in crate::tools::timeline::edit) struct TransformPatch {
     rotation: Option<Animated<-360, 360>>,
     opacity: Option<Animated<0, 100>>,
     crop: [Option<Animated<0, 100>>; 4],
+    blend: Option<Blend>,
+}
+
+/// Un mode de fusion, dans les mots de l'appel.
+#[derive(Debug, Clone, Copy, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+enum BlendName {
+    /// L'image couvre le dessous, à son opacité.
+    Normal,
+    /// Produit : assombrit, le blanc ne change rien.
+    Multiply,
+    /// Superposition : contraste, selon le dessous.
+    Overlay,
+    /// Écran : éclaircit, le noir ne change rien.
+    Screen,
+    /// Éclaircir : le plus clair des deux.
+    Lighten,
+    /// Assombrir : le plus sombre des deux.
+    Darken,
+    /// Différence : l'écart des deux.
+    Difference,
+    /// Lumière douce : une superposition adoucie.
+    SoftLight,
+}
+
+impl From<BlendName> for Blend {
+    fn from(name: BlendName) -> Self {
+        match name {
+            BlendName::Normal => Self::Normal,
+            BlendName::Multiply => Self::Multiply,
+            BlendName::Overlay => Self::Overlay,
+            BlendName::Screen => Self::Screen,
+            BlendName::Lighten => Self::Lighten,
+            BlendName::Darken => Self::Darken,
+            BlendName::Difference => Self::Difference,
+            BlendName::SoftLight => Self::SoftLight,
+        }
+    }
 }
 
 impl TransformParams {
@@ -121,13 +164,15 @@ impl TransformParams {
                 animated(self.crop_left, "transform", "crop_left")?,
                 animated(self.crop_right, "transform", "crop_right")?,
             ],
+            blend: self.blend.map(Blend::from),
         };
         let named = [&patch.x, &patch.y].iter().any(|member| member.is_some())
             || follow.is_some()
             || patch.scale.is_some()
             || patch.rotation.is_some()
             || patch.opacity.is_some()
-            || patch.crop.iter().any(Option::is_some);
+            || patch.crop.iter().any(Option::is_some)
+            || patch.blend.is_some();
         if !named {
             return Err(tool_error(EMPTY_UPDATE, "transform sans membre à changer"));
         }
@@ -163,6 +208,7 @@ impl TransformPatch {
             crop_bottom: bottom.unwrap_or(base.crop_bottom),
             crop_left: left.unwrap_or(base.crop_left),
             crop_right: right.unwrap_or(base.crop_right),
+            blend: self.blend.unwrap_or(base.blend),
         }
     }
 }

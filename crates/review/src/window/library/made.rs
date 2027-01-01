@@ -63,6 +63,7 @@ mod tests {
             name: Some("Barres".into()),
             duration,
             generated: Some(made),
+            steadying: Vec::new(),
         })
     }
 

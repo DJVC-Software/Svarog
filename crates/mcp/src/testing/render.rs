@@ -24,7 +24,7 @@ use svarog_media::{
     BinariesError, FfmpegBinaries, FfmpegFrameSource, FfprobeProber, ProxyPolicy, ThumbnailFormat,
 };
 use svarog_platform::config::{Config, Sources};
-use svarog_render::{FfmpegFrameEncoder, FfmpegRenderer, RenderQueue};
+use svarog_render::{FfmpegFrameEncoder, FfmpegRenderer, FfmpegSteadier, RenderQueue};
 use tokio::runtime::Handle;
 
 use crate::render::{EngineError, Preview, RenderEngine, Unavailable};
@@ -174,6 +174,7 @@ impl Machine {
                 ThumbnailFormat::preferred(&binaries),
                 TIMEOUT,
             )),
+            steady: Arc::new(FfmpegSteadier::new(&binaries)),
         };
         Ok(Self {
             binaries,
