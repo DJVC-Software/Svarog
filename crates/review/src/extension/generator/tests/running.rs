@@ -151,7 +151,7 @@ async fn a_generation_beyond_its_bound_is_stopped() -> TestResult {
         "le générateur n'est pas attendu quand la borne rend la main"
     );
     assert!(gone(&dir).await?, "le processus est arrêté");
-    fs::remove_dir_all(dir)?;
+    released(&dir).await?;
     Ok(())
 }
 
@@ -172,8 +172,25 @@ async fn a_generation_let_go_stops_its_process() -> TestResult {
     task.abort();
     assert!(task.await.is_err_and(|error| error.is_cancelled()));
     assert!(gone(&dir).await?, "le processus est arrêté");
-    fs::remove_dir_all(dir)?;
+    released(&dir).await?;
     Ok(())
+}
+
+/// Efface `dir`. Une génération lâchée tue son processus sans l'attendre :
+/// sous Windows, il finit de mourir après, son dossier encore tenu
+/// (`ERROR_SHARING_VIOLATION`) ; on réessaie donc dix secondes au plus
+/// (SV-534).
+async fn released(dir: &Path) -> Result<(), Box<dyn StdError>> {
+    const SHARING_VIOLATION: i32 = 32;
+    for _ in 0..500 {
+        match fs::remove_dir_all(dir) {
+            Err(error) if error.raw_os_error() == Some(SHARING_VIOLATION) => {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            done => return Ok(done?),
+        }
+    }
+    Ok(fs::remove_dir_all(dir)?)
 }
 
 /// Vrai quand le processus dont le pid est dans `dir/pid` n'existe plus,
