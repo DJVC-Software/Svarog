@@ -107,33 +107,41 @@ fn added(shown: &mut Shown, label: &str) -> Result<(), Box<dyn StdError>> {
     Ok(())
 }
 
-/// Dessine jusqu'à ce que l'album n'écrive plus rien depuis deux secondes :
-/// les vignettes des angles sont alors arrivées.
+/// Les images des deux angles sous la tête de lecture à 3 s, à la
+/// demi-seconde des vignettes : l'angle 1 à 3 s de sa source, l'angle 2,
+/// décalé de 1,292 s, à 1,5 s.
+const ANGLES: [&str; 2] = ["still-3_1.png", "still-3_2.png"];
+
+/// Dessine jusqu'à ce que l'album ait écrit l'image des deux angles. Deux
+/// secondes sans écriture ne suffisaient pas : un seul coup d'œil part à
+/// la fois, et celui des temps du micro, long, passait avant les
+/// vignettes, qui restaient noires sur l'image (SV-546).
 fn settled(shown: &mut Shown, album: &Path) -> Result<(), Box<dyn StdError>> {
     let deadline = Instant::now() + Duration::from_secs(60);
-    let (mut count, mut since) = (0, Instant::now());
     loop {
         shown.harness.step();
-        let now = files(album);
-        if now != count {
-            (count, since) = (now, Instant::now());
-        }
-        if count > 0 && since.elapsed() > Duration::from_secs(2) {
+        let written = names(album);
+        if ANGLES
+            .iter()
+            .all(|angle| written.iter().any(|name| name == angle))
+        {
+            shown.harness.run_steps(8);
             return Ok(());
         }
         if Instant::now() > deadline {
-            return Err(format!("album jamais rempli : {count} fichiers").into());
+            return Err(format!("vignettes jamais rendues : {written:?}").into());
         }
         std::thread::sleep(Duration::from_millis(30));
     }
 }
 
-/// Le nombre de fichiers de l'album, dossier par média.
-fn files(album: &Path) -> usize {
+/// Les noms des fichiers de l'album, dossier par média.
+fn names(album: &Path) -> Vec<String> {
     fs::read_dir(album)
         .into_iter()
         .flatten()
         .flatten()
         .flat_map(|folder| fs::read_dir(folder.path()).into_iter().flatten().flatten())
-        .count()
+        .map(|file| file.file_name().to_string_lossy().into_owned())
+        .collect()
 }

@@ -73,7 +73,7 @@ fn told(ui: &mut Ui, outlook: &Outlook) -> Option<Picked> {
     let explained = outlook.explained.clamp(0, 100);
     let warning = format!(
         "Le montage n'explique qu'une partie : sur tes {} posts terminés, ce que le modèle \
-         connaît prédit {explained} % des écarts ; le sujet, le moment et le hasard font le \
+         connaît prédit {explained}\u{a0}% des écarts ; le sujet, le moment et le hasard font le \
          reste. Ce qui est allé avec plus de vues, pas une promesse.",
         outlook.posts
     );
@@ -112,7 +112,7 @@ fn row(ui: &mut Ui, lever: &Lever) -> bool {
     };
     let (low, high) = lever.interval;
     let detail = format!(
-        "\n{instead}va avec {} tes vues ({} à {}, à 80 %) · {}",
+        "\n{instead}va avec {} tes vues ({} à {}, à 80\u{a0}%) · {}",
         times(lever.effect),
         times(low),
         times(high),

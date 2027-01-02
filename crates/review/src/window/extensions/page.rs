@@ -59,7 +59,7 @@ pub(super) fn section(
         lab.bench.call(index, render(), here);
     }
     ui.add_space(8.0);
-    busy(ui, lab, index, &standing.status);
+    busy(ui, lab, index, &standing);
     let ready = Ready {
         tools: &standing.tools,
         idle,
@@ -78,7 +78,7 @@ pub(super) fn section(
     }
     if let Some((tool, outcome)) = &standing.last {
         ui.add_space(12.0);
-        panel::last(ui, tool, outcome);
+        panel::last(ui, (tool, &standing.tools), outcome);
     }
 }
 
@@ -129,12 +129,18 @@ fn pastille(ui: &mut Ui, letter: char, [r, g, b]: [u8; 3]) {
 
 /// Ce qui court, s'il ne s'agit pas des blocs eux-mêmes ; une extension
 /// arrêtée, pourquoi, et de quoi la relancer.
-fn busy(ui: &mut Ui, lab: &Lab, index: usize, status: &Status) {
-    match status {
+fn busy(ui: &mut Ui, lab: &Lab, index: usize, standing: &Standing) {
+    match &standing.status {
         Status::Calling(tool) if tool != RENDER => {
             ui.horizontal(|ui| {
                 ui.add(Spinner::new().size(12.0));
-                ui.label(RichText::new(format!("En cours : {tool}")).color(MUTED));
+                ui.label(
+                    RichText::new(format!(
+                        "En cours : {}",
+                        panel::titled(&standing.tools, tool)
+                    ))
+                    .color(MUTED),
+                );
             });
             ui.add_space(8.0);
         }

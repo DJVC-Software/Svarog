@@ -65,7 +65,7 @@ fn card(
 ) {
     let (index, manifest, standing) = shown;
     ui.label(RichText::new(&manifest.title).size(14.0).strong());
-    status(ui, lab, index, &standing.status);
+    status(ui, lab, index, standing);
     match manifest.pane.as_ref().map(|pane| (pane.place, &pane.title)) {
         Some((Place::Card, _)) => {
             ui.add_space(8.0);
@@ -97,7 +97,7 @@ fn card(
         && manifest.pane.is_none()
     {
         ui.add_space(4.0);
-        last(ui, tool, outcome);
+        last(ui, (tool, &standing.tools), outcome);
     }
 }
 
@@ -107,8 +107,8 @@ fn shown_as_form(tool: &ToolSpec) -> bool {
     tool.name != RENDER && !tool.name.starts_with("connector_")
 }
 
-fn status(ui: &mut Ui, lab: &Lab, index: usize, status: &Status) {
-    ui.horizontal_wrapped(|ui| match status {
+fn status(ui: &mut Ui, lab: &Lab, index: usize, standing: &Standing) {
+    ui.horizontal_wrapped(|ui| match &standing.status {
         Status::Starting => {
             ui.add(Spinner::new().size(12.0));
             ui.label(RichText::new("Lancement…").color(MUTED));
@@ -118,7 +118,7 @@ fn status(ui: &mut Ui, lab: &Lab, index: usize, status: &Status) {
         }
         Status::Calling(tool) => {
             ui.add(Spinner::new().size(12.0));
-            ui.label(format!("En cours : {tool}"));
+            ui.label(format!("En cours : {}", titled(&standing.tools, tool)));
             if ui.button(STOP).clicked() {
                 lab.bench.stop_or_restart(index, false);
             }
@@ -178,8 +178,9 @@ fn tool_ui(
         .flatten()
 }
 
-/// L'issue du dernier appel, sous ce qui l'a demandé.
-pub(super) fn last(ui: &mut Ui, tool: &str, outcome: &Outcome) {
+/// L'issue du dernier appel, sous ce qui l'a demandé ; l'outil y est dit
+/// par son titre, son nom d'appel ne se lisant pas (« `multicam_cut` »).
+pub(super) fn last(ui: &mut Ui, (tool, tools): (&str, &[ToolSpec]), outcome: &Outcome) {
     let (said, color) = match outcome {
         Outcome::Answered { text, error: false } => (text.clone(), None),
         Outcome::Answered { text, error: true } => (format!("Erreur : {text}"), Some(TOLD)),
@@ -188,7 +189,16 @@ pub(super) fn last(ui: &mut Ui, tool: &str, outcome: &Outcome) {
         Outcome::TooLarge => ("Réponse de plus de 1 Mio : refusée.".to_owned(), Some(TOLD)),
         Outcome::Lost(reason) => (format!("Perdu : {reason}"), Some(TOLD)),
     };
-    ui.label(RichText::new(tool).size(11.0).color(MUTED));
+    let title = titled(tools, tool);
+    ui.label(RichText::new(title).size(11.0).color(MUTED));
     let text = RichText::new(said);
     ui.label(color.map_or(text.clone(), |color| text.color(color)));
+}
+
+/// Le titre de l'outil `name`, son nom d'appel s'il n'est pas listé.
+pub(super) fn titled<'a>(tools: &'a [ToolSpec], name: &'a str) -> &'a str {
+    tools
+        .iter()
+        .find(|spec| spec.name == name)
+        .map_or(name, |spec| spec.title.as_str())
 }

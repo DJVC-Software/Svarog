@@ -51,7 +51,7 @@ pub(super) fn rows(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<Edit> {
 
 /// La ligne de la sonie cible : les trois cibles, puis « Normaliser ».
 fn normalize(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<Edit> {
-    column::label(ui, TARGET);
+    let named = column::label(ui, TARGET);
     let id = Id::new("normaliser-cible");
     let mut target = ui.data(|data| data.get_temp(id)).unwrap_or(TARGETS[0]);
     let clicked = ui
@@ -60,7 +60,7 @@ fn normalize(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<Edit> {
             if ui.available_width() >= needed(ui) {
                 spread(ui, &mut target);
             } else {
-                folded(ui, &mut target);
+                folded(ui, &mut target, named.id);
             }
             ui.add_enabled(open, Button::new(NORMALIZE))
                 .on_hover_text(NORMALIZE_HINT)
@@ -102,16 +102,19 @@ fn spread(ui: &mut Ui, target: &mut i32) {
     }
 }
 
-/// Les trois cibles repliées en une liste : un inspecteur étroit garde la
-/// ligne entière, « Normaliser » compris (SV-492).
-fn folded(ui: &mut Ui, target: &mut i32) {
+/// Les trois cibles repliées en une liste, nommée par le libellé `label` :
+/// un inspecteur étroit garde la ligne entière, « Normaliser » compris
+/// (SV-492).
+fn folded(ui: &mut Ui, target: &mut i32, label: Id) {
     ComboBox::from_id_salt("normaliser-cibles")
         .selected_text(named(*target))
         .show_ui(ui, |ui| {
             for choice in TARGETS {
                 ui.selectable_value(target, choice, named(choice));
             }
-        });
+        })
+        .response
+        .labelled_by(label);
 }
 
 /// La cible `lufs`, nommée comme son bouton.
@@ -123,8 +126,10 @@ fn named(lufs: i32) -> String {
 /// quand il y en a une.
 fn duck(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<Edit> {
     let lane = clip.lane;
-    column::label(ui, UNDER);
-    let chosen = ui.add_enabled_ui(open, |ui| under(ui, clip)).inner;
+    let named = column::label(ui, UNDER);
+    let chosen = ui
+        .add_enabled_ui(open, |ui| under(ui, clip, named.id))
+        .inner;
     ui.end_row();
     let deepened = lane.duck.as_ref().and_then(|duck| {
         let held = Held {
@@ -149,9 +154,10 @@ fn duck(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<Edit> {
         .flatten()
 }
 
-/// Le choix de la piste qui parle parmi les autres qui sonnent ; le
-/// ducking qu'il laisse, le même tant que rien n'est choisi.
-fn under(ui: &mut Ui, clip: &Clip<'_>) -> Option<Ducking> {
+/// Le choix de la piste qui parle parmi les autres qui sonnent, nommé par
+/// le libellé `label` pour qui le lit à la voix ; le ducking qu'il laisse,
+/// le même tant que rien n'est choisi.
+fn under(ui: &mut Ui, clip: &Clip<'_>, label: Id) -> Option<Ducking> {
     let lane = clip.lane;
     let mut chosen = lane.duck.clone();
     let others = clip.scene.lanes().iter();
@@ -172,7 +178,9 @@ fn under(ui: &mut Ui, clip: &Clip<'_>) -> Option<Ducking> {
                 let duck = Ducking { under, depth };
                 ui.selectable_value(&mut chosen, Some(duck), &other.name);
             }
-        });
+        })
+        .response
+        .labelled_by(label);
     chosen
 }
 

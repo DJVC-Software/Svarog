@@ -165,11 +165,22 @@ pub(super) fn value(shown: &Shown, label: &str) -> Result<f64, Box<dyn StdError>
     Ok(dial(shown, label)?.1.ok_or("sans valeur")?)
 }
 
-/// Le réglage `label` glissé de `points` vers la droite, une fois la
-/// fenêtre libre, puis la réponse de l'écriture.
+/// Le réglage `label` amené dans la vue, puis glissé de `points` vers la
+/// droite, une fois la fenêtre libre ; puis la réponse de l'écriture.
 pub(super) fn drag(shown: &mut Shown, label: &str, points: f32) -> Result<(), Box<dyn StdError>> {
     // Un réglage ne prend le pointeur qu'une fois l'appel en vol répondu.
     answered(shown)?;
+    // L'inspecteur défile : sous son bord, un réglage a sa place mais ne
+    // reçoit aucun glissé (le suivi du sujet et le punch-in de SV-502 ont
+    // poussé la température sous l'écran de 1500 points).
+    let slider = shown
+        .harness
+        .query_all_by_label(label)
+        .find(|node| node.accesskit_node().role() == Role::Slider);
+    slider
+        .ok_or_else(|| format!("pas de réglage « {label} »"))?
+        .scroll_to_me();
+    shown.harness.run_steps(10);
     let from = dial(shown, label)?.0.center();
     shown.harness.hover_at(from);
     shown.harness.drag_at(from);

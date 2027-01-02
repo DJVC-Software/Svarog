@@ -6,7 +6,8 @@
 //! l'arbre sans libellé, que sa nature, un indicateur de progression,
 //! distingue des fondus.
 
-use egui::{Align2, Color32, Rangef, Rect, Shape, Stroke, Ui, WidgetType, pos2};
+use egui::text::{LayoutJob, TextWrapping};
+use egui::{Color32, Rangef, Rect, Shape, Stroke, Ui, WidgetType, pos2};
 use svarog_timeline::{MarkerColor, Timecode};
 
 use super::timeline::{Canvas, MARKS, PAD, RULER, font, labeled, unlabeled};
@@ -26,8 +27,10 @@ pub(super) fn show_markers(ui: &Ui, canvas: &Canvas, scene: &Scene) {
     let top = canvas.whole.top() + RULER;
     let band = Rangef::new(top, top + MARKS);
     let painter = ui.painter_at(canvas.area);
-    for pin in scene.markers(visible) {
+    let pins = scene.markers(visible);
+    for (rank, pin) in pins.iter().enumerate() {
         let x = canvas.x(pin.at);
+        let next = pins.get(rank + 1).map(|next| canvas.x(next.at));
         let tint = tint(pin.color);
         painter.vline(x, band.max..=canvas.whole.bottom(), (1.0, tint));
         let flag = vec![
@@ -36,16 +39,34 @@ pub(super) fn show_markers(ui: &Ui, canvas: &Canvas, scene: &Scene) {
             pos2(x, band.max),
         ];
         painter.add(Shape::convex_polygon(flag, tint, Stroke::NONE));
-        let said = painter.text(
-            pos2(x + 2.0 * PAD, band.center()),
-            Align2::LEFT_CENTER,
-            &pin.label,
-            font(),
-            tint,
-        );
-        let rect = Rect::from_x_y_ranges(x..=said.right(), band);
+        let left = x + 2.0 * PAD;
+        let galley = painter.layout_job(abridged(&pin.label, room(left, next), tint));
+        let at = pos2(left, band.center() - galley.size().y / 2.0);
+        let right = left + galley.size().x;
+        painter.galley(at, galley, tint);
+        let rect = Rect::from_x_y_ranges(x..=right, band);
         labeled(ui, ui.id().with(("marker", &pin.id)), rect, &pin.label);
     }
+}
+
+/// La largeur qu'un libellé qui commence à `left` peut prendre : jusqu'au
+/// marqueur suivant, à `next`, moins un écart ; sans suivant, sans borne.
+/// Deux marqueurs proches ne se chevauchent pas (SV-546).
+fn room(left: f32, next: Option<f32>) -> f32 {
+    next.map_or(f32::INFINITY, |next| (next - left - PAD).max(0.0))
+}
+
+/// `label` sur une ligne de `width` au plus, abrégé avec « … » au-delà
+/// (guide de design, principe 5).
+fn abridged(label: &str, width: f32, tint: Color32) -> LayoutJob {
+    let mut job = LayoutJob::simple_singleline(label.to_owned(), font(), tint);
+    job.wrap = TextWrapping {
+        max_width: width,
+        max_rows: 1,
+        break_anywhere: true,
+        overflow_character: Some('…'),
+    };
+    job
 }
 
 /// La tête de lecture : un trait de haut en bas, et sa tête dans la règle.
@@ -86,5 +107,17 @@ const fn tint(color: MarkerColor) -> Color32 {
         MarkerColor::Blue => Color32::from_rgb(75, 125, 225),
         MarkerColor::Purple => Color32::from_rgb(155, 95, 205),
         MarkerColor::White => Color32::from_rgb(230, 230, 230),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_label_stops_before_the_next_marker() {
+        assert!((room(100.0, Some(160.0)) - (60.0 - PAD)).abs() < f32::EPSILON);
+        assert!(room(100.0, None).is_infinite());
+        assert!(room(100.0, Some(101.0)).abs() < f32::EPSILON);
     }
 }

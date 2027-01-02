@@ -11,10 +11,17 @@
 //! glisser et faire coulisser se font aussi d'un glissé sur la timeline,
 //! que le menu dit sans le faire — un glissé ne part pas d'un menu.
 
-use egui::{RichText, Ui};
+use egui::style::ScrollStyle;
+use egui::{RichText, ScrollArea, Ui};
 
 use super::super::style::MUTED;
 use super::{Able, Command, NO_PROJECT, Offer, entry, when};
+
+/// Ce que le cadre du menu et son écart à la barre prennent sous elle,
+/// en points.
+const ROOM_MARGIN: f32 = 24.0;
+/// La hauteur du menu, au moins, sur un écran minuscule.
+const MIN_ROOM: f32 = 120.0;
 
 /// Les gestes à la souris de la timeline : ce qu'ils font, et comment.
 const MOUSE: [(&str, &str); 4] = [
@@ -97,23 +104,41 @@ const GROUPS: [&[(&str, &str, Command)]; 5] = [
 ];
 
 /// Le menu Montage ; la commande d'une entrée qu'on vient de choisir.
+///
+/// Ses trente lignes passent la hauteur d'un écran de 720 points : egui
+/// remonterait alors le menu sur la barre et couperait le bas. Il défile
+/// plutôt, dans la place sous la barre (principe 5 du guide, SV-546).
 pub(super) fn montage(ui: &mut Ui, offer: &Offer) -> Option<Command> {
+    let below = ui.cursor().top() + ui.spacing().interact_size.y;
+    let room = ui.ctx().content_rect().bottom() - below - ROOM_MARGIN;
     ui.menu_button("Montage", |ui| {
-        let mut picked = None;
-        for (rank, group) in GROUPS.iter().enumerate() {
-            if rank > 0 {
-                ui.separator();
-            }
-            for (label, keys, command) in *group {
-                let enabled = possible(offer, command);
-                picked = picked.or(entry(ui, (label, keys), enabled, command.clone()));
-            }
-        }
-        mouse(ui);
-        picked
+        // Une barre pleine, à côté des entrées : flottante, elle couvrait
+        // leur bord droit, et un clic sur un raccourci la prenait.
+        ui.spacing_mut().scroll = ScrollStyle::solid();
+        ScrollArea::vertical()
+            .max_height(room.max(MIN_ROOM))
+            .show(ui, |ui| entries(ui, offer))
+            .inner
     })
     .inner
     .flatten()
+}
+
+/// Les entrées du menu, puis les gestes à la souris ; la commande d'une
+/// entrée qu'on vient de choisir.
+fn entries(ui: &mut Ui, offer: &Offer) -> Option<Command> {
+    let mut picked = None;
+    for (rank, group) in GROUPS.iter().enumerate() {
+        if rank > 0 {
+            ui.separator();
+        }
+        for (label, keys, command) in *group {
+            let enabled = possible(offer, command);
+            picked = picked.or(entry(ui, (label, keys), enabled, command.clone()));
+        }
+    }
+    mouse(ui);
+    picked
 }
 
 /// Les gestes à la souris, en lignes muettes sous un titre.

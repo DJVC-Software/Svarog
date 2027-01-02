@@ -111,7 +111,10 @@ fn the_export_panel_is_written_as_a_picture() -> Result<(), Box<dyn StdError>> {
     let mut shown = Shown::built(&site, site.server(), &runtime, builder)?;
     svarog_review::apply(&shown.harness.ctx, SystemFont::detect()?);
     shown.until_shown("Médias")?;
-    shown.until(monitored)?;
+    // La première image du moniteur, composée par un serveur qui vient de
+    // partir à côté de deux autres captures, a dépassé la patience
+    // ordinaire au premier test de `just capture` (SV-546).
+    shown.until_within(RENDER, monitored)?;
     unfold(&mut shown)?;
     let file = site.root.join("Vidéo de test.mp4");
     shown

@@ -79,22 +79,20 @@ impl SvarogServer {
         let seen = Arc::clone(&progress);
         let server = self.session();
         let (task_wanted, dir) = (wanted.clone(), dir.to_path_buf());
-        let task = runtime.spawn(async move {
-            let permits = server.steady().jobs.permits();
-            // Le sémaphore n'est jamais fermé : un refus n'arrive pas.
-            let _turn = permits.acquire_owned().await;
-            let report: Progress = Arc::new(move |fraction: f32| {
-                seen.store(fraction.to_bits(), Ordering::Relaxed);
+        jobs.launch(wanted.media, wanted.key.clone(), move || {
+            let task = runtime.spawn(async move {
+                let permits = server.steady().jobs.permits();
+                // Le sémaphore n'est jamais fermé : un refus n'arrive pas.
+                let _turn = permits.acquire_owned().await;
+                let report: Progress = Arc::new(move |fraction: f32| {
+                    seen.store(fraction.to_bits(), Ordering::Relaxed);
+                });
+                let outcome = run(&server, &task_wanted, &dir, report).await;
+                let jobs = &server.steady().jobs;
+                jobs.finish(task_wanted.media, &task_wanted.key, outcome.err());
             });
-            let outcome = run(&server, &task_wanted, &dir, report).await;
-            let jobs = &server.steady().jobs;
-            jobs.finish(task_wanted.media, &task_wanted.key, outcome.err());
+            (progress, task.abort_handle())
         });
-        jobs.begin(
-            wanted.media,
-            wanted.key.clone(),
-            (progress, task.abort_handle()),
-        );
     }
 }
 

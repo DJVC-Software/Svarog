@@ -71,11 +71,28 @@ struct Written {
     output: String,
 }
 
-/// Un avertissement de `render_start`, dont seul le message se montre.
+/// Un avertissement de `render_start` : son code et son message.
 #[derive(Deserialize)]
 struct Warning {
+    #[serde(default)]
+    code: String,
     message: String,
 }
+
+/// La phrase que l'export montre pour `warning`. Le message de
+/// `no_master` s'adresse à l'agent (le nom de l'outil, son JSON) : la
+/// fenêtre dit le sien, en une phrase claire, sans code (SV-546).
+fn told(warning: Warning) -> String {
+    if warning.code == "no_master" {
+        return UNMASTERED.to_owned();
+    }
+    warning.message
+}
+
+/// Ce que l'export dit d'un projet sans master, sur un préréglage de
+/// réseau.
+const UNMASTERED: &str = "Aucun master : le réseau renormalisera le son à sa façon. Le bouton \
+                          « Réseaux » de la carte Master pose celui qu'il attend.";
 
 /// La page de `render_status` qui nomme un rendu.
 #[derive(Deserialize)]
@@ -181,10 +198,7 @@ async fn start(peer: &Peer<RoleClient>, order: &Order) -> Result<Exported, Failu
         cover,
     } = call(peer, request).await?;
     let launched = Launched {
-        warnings: warnings
-            .into_iter()
-            .map(|warning| warning.message)
-            .collect(),
+        warnings: warnings.into_iter().map(told).collect(),
         stems: stems.into_iter().map(|stem| stem.output).collect(),
         cover: cover.map(|cover| cover.output),
     };
@@ -250,5 +264,33 @@ fn delivered(answer: Result<Exported, Failure>) -> Delivery {
         Err(failure) => failure
             .said()
             .map_or(Delivery::Lost, |said| Delivery::Exported(Err(said))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_master_is_told_without_the_tool_call() -> Result<(), serde_json::Error> {
+        let warning = serde_json::from_value(serde_json::json!({
+            "code": "no_master",
+            "message": "aucun master : ce préréglage propose audio_edit master_set {}",
+        }))?;
+        let shown = told(warning);
+        assert!(shown.starts_with("Aucun master : le réseau"), "{shown}");
+        assert!(
+            !shown.contains("audio_edit") && !shown.contains('{'),
+            "{shown}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn another_warning_is_shown_as_the_server_writes_it() -> Result<(), serde_json::Error> {
+        let message = "00:02:00 au-delà de 00:01:00, la durée indicative de TikTok";
+        let warning = serde_json::json!({ "code": "network_duration", "message": message });
+        assert_eq!(told(serde_json::from_value(warning)?), message);
+        Ok(())
     }
 }

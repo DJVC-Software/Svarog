@@ -133,15 +133,19 @@ fn normalize_measures_the_clip_source_then_sends_one_volume() -> TestResult {
 /// par défaut du domaine (SV-474), pendant ses clips, d'un seul `set_track`.
 ///
 /// La mutation qu'elle tue, dans `window/inspector/leveling.rs` : le choix
-/// jamais envoyé, ou posé sur la voix plutôt que sur la piste du clip.
+/// jamais envoyé, ou posé sur la voix plutôt que sur la piste du clip, ou
+/// la liste sans le nom de son libellé.
 #[test]
 fn choosing_a_track_under_which_to_duck_sends_one_set_track() -> TestResult {
     let mut shown = chosen("Baisser sous")?;
-    // La liste la plus haute : celle du punch-in (SV-502) suit, plus bas.
-    let top = |list: &egui_kittest::Node<'_>| list.rect().top();
-    let lists = shown.harness.query_all_by_role(Role::ComboBox);
-    let list = lists.min_by(|a, b| top(a).total_cmp(&top(b)));
-    list.ok_or("pas de liste « Baisser sous »")?.click();
+    // Nommée par son libellé (SV-546) : l'inspecteur a d'autres listes,
+    // celle du punch-in (SV-502) ou de l'ajout d'un effet (SV-510).
+    let list = shown
+        .harness
+        .query_all_by_label("Baisser sous")
+        .find(|node| node.accesskit_node().role() == Role::ComboBox)
+        .ok_or("pas de liste « Baisser sous »")?;
+    list.click();
     shown.harness.run_steps(2);
     let choice = shown
         .harness

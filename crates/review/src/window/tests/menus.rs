@@ -233,6 +233,32 @@ fn ctrl_w_during_a_write_asks_and_waits_for_its_answer() -> TestResult {
     Ok(())
 }
 
+/// Sur un écran bas, le menu Montage s'ouvre sous la barre et défile
+/// jusqu'à sa dernière entrée, au lieu de monter sur la barre et de perdre
+/// son bas (SV-546).
+///
+/// La mutation qu'elle tue, dans `window/menus/montage.rs` : le menu sans
+/// sa place bornée.
+#[test]
+fn the_montage_menu_scrolls_below_the_bar_on_a_low_screen() -> TestResult {
+    let mut shown = shown(accepts)?;
+    let bar = shown.harness.get_by_label("Montage").rect().bottom();
+    unfold(&mut shown, "Montage");
+    let first = shown.harness.get_by_label("Couper à la tête de lecture S");
+    assert!(
+        first.rect().top() >= bar,
+        "{:?} sur la barre {bar}",
+        first.rect()
+    );
+    let last = "Faire coulisser d'une image à droite Alt+.";
+    shown.harness.get_by_label(last).scroll_to_me();
+    shown.harness.run_steps(4);
+    let screen = shown.harness.ctx.content_rect();
+    let rect = shown.harness.get_by_label(last).rect();
+    assert!(screen.contains_rect(rect), "{rect:?} hors de {screen:?}");
+    Ok(())
+}
+
 /// La fenêtre du harnais.
 fn window(shown: &mut Shown) -> Result<&mut crate::window::Window, String> {
     let window = shown.harness.state_mut().as_mut();

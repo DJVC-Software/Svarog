@@ -28,7 +28,7 @@ const SMALL: &str = "../../target/captures/effets-extension-1280.png";
 
 /// Les cartes repliées pour que celle des effets d'extension se voie sans
 /// défiler : le repli tient au titre, comme on range un panneau.
-const FOLDED: [&str; 10] = [
+const FOLDED: [&str; 11] = [
     "Clip",
     "Audio",
     "Transformation",
@@ -37,6 +37,7 @@ const FOLDED: [&str; 10] = [
     "Incrustation",
     "Masque",
     "Mouvement",
+    "Stabilisation",
     "Effets audio",
     "Temps",
 ];

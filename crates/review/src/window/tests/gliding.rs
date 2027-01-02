@@ -160,10 +160,11 @@ fn the_montage_menu_slides_like_its_key() -> TestResult {
     let mut shown = shown(accepts)?;
     click_at(&mut shown, Some("V1"), 300.0)?;
     unfold(&mut shown, "Montage");
-    shown
-        .harness
-        .get_by_label("Faire coulisser d'une image à gauche Alt+,")
-        .click();
+    // Sous le bas de l'écran de l'épreuve, le menu défile (SV-546).
+    let entry = "Faire coulisser d'une image à gauche Alt+,";
+    shown.harness.get_by_label(entry).scroll_to_me();
+    shown.harness.run_steps(10);
+    shown.harness.get_by_label(entry).click();
     shown.harness.step();
     shown.until_answered()?;
     let edits = edits(&shown);

@@ -6,6 +6,7 @@ use egui::{Grid, RichText, Ui};
 
 use super::super::figures::count;
 use super::early::{age, badge};
+use super::table::abridged;
 use crate::buffer::Account;
 use crate::insight::Archive;
 use crate::insight::engine::{Sample, Study};
@@ -56,13 +57,17 @@ fn row(ui: &mut Ui, sample: &Sample, archive: &Archive, accounts: &[Account]) {
         .find(|account| account.id == sample.account)
         .map_or(sample.account.as_str(), |account| account.name.as_str());
     ui.label(name);
-    let text: String = archive
+    let whole = archive
         .entries
         .iter()
         .find(|entry| entry.key == sample.key)
-        .map(|entry| entry.post.sheet.text.chars().take(TEXT).collect())
+        .map(|entry| entry.post.sheet.text.as_str())
         .unwrap_or_default();
-    ui.label(RichText::new(text).color(style::MUTED));
+    let text = abridged(whole, TEXT);
+    let shown = ui.label(RichText::new(&text).color(style::MUTED));
+    if text != whole {
+        shown.on_hover_text(whole);
+    }
     let Some(forecast) = &sample.forecast else {
         return;
     };

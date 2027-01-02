@@ -95,14 +95,16 @@ impl SvarogServer {
         let seen = Arc::clone(&progress);
         let server = self.session();
         let (media, key) = (launch.wanted.media, launch.wanted.key.clone());
-        let task = runtime.spawn(async move {
-            let outcome = render(&server, &launch, &seen).await;
-            let landed = tokio::task::spawn_blocking(move || server.nest_landed(&launch, outcome));
-            // Un fil de fond qui panique a déjà été journalisé par tokio.
-            let _ = landed.await;
+        self.nests().launch(media, key, move || {
+            let task = runtime.spawn(async move {
+                let outcome = render(&server, &launch, &seen).await;
+                let landed =
+                    tokio::task::spawn_blocking(move || server.nest_landed(&launch, outcome));
+                // Un fil de fond qui panique a déjà été journalisé par tokio.
+                let _ = landed.await;
+            });
+            (progress, task.abort_handle())
         });
-        self.nests()
-            .begin(media, key, (progress, task.abort_handle()));
     }
 
     /// Ce qu'un pré-rendu fini laisse : son fichier adopté, puis les blocs

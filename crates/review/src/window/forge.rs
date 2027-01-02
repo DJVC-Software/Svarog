@@ -160,21 +160,8 @@ fn provider(ui: &mut Ui, forge: &mut Forge, offers: &[Offer], chosen: &Offer) {
 
 /// La durée et la voix, si le fournisseur les prend.
 fn knobs(ui: &mut Ui, forge: &mut Forge, terms: &Terms) {
-    if let Some((least, most)) = terms.millis {
-        ui.horizontal(|ui| {
-            let mut fixed = forge.draft.seconds.is_some();
-            ui.checkbox(&mut fixed, "Durée")
-                .on_hover_text("Sans durée, le fournisseur choisit la sienne");
-            let range = forge::seconds(least)..=forge::seconds(most);
-            let mut seconds = forge.draft.seconds.unwrap_or(*range.start());
-            ui.add_enabled(
-                fixed,
-                Slider::new(&mut seconds, range)
-                    .suffix(" s")
-                    .logarithmic(true),
-            );
-            forge.draft.seconds = fixed.then_some(seconds);
-        });
+    if let Some(bounds) = terms.millis {
+        duration(ui, forge, bounds);
     }
     let Some(voice) = terms.voice else {
         return;
@@ -201,6 +188,27 @@ fn knobs(ui: &mut Ui, forge: &mut Forge, terms: &Terms) {
     });
 }
 
+/// La durée demandée, entre `least` et `most` millisecondes ; décochée,
+/// le fournisseur choisit la sienne.
+fn duration(ui: &mut Ui, forge: &mut Forge, (least, most): (u32, u32)) {
+    ui.horizontal(|ui| {
+        let mut fixed = forge.draft.seconds.is_some();
+        ui.checkbox(&mut fixed, "Durée")
+            .on_hover_text("Sans durée, le fournisseur choisit la sienne");
+        let range = forge::seconds(least)..=forge::seconds(most);
+        let mut seconds = forge.draft.seconds.unwrap_or(*range.start());
+        ui.add_enabled(
+            fixed,
+            Slider::new(&mut seconds, range)
+                .custom_formatter(|value, _| decimal(value))
+                .custom_parser(parsed)
+                .suffix(" s")
+                .logarithmic(true),
+        );
+        forge.draft.seconds = fixed.then_some(seconds);
+    });
+}
+
 /// Le champ de la demande et Envoyer ; ce qui l'empêche de partir.
 fn field(ui: &mut Ui, forge: &mut Forge) {
     let hint = match (forge.draft.kind, forge.draft.writing.style) {
@@ -224,5 +232,29 @@ fn field(ui: &mut Ui, forge: &mut Forge) {
     }
     if let Some(told) = &forge.told {
         ui.label(RichText::new(told).color(TOLD));
+    }
+}
+
+/// `value` à deux décimales, virgule à la française (guide de design,
+/// § 4) : le curseur d'egui écrirait un point.
+fn decimal(value: f64) -> String {
+    format!("{value:.2}").replace('.', ",")
+}
+
+/// Un nombre tapé dans le curseur, virgule ou point.
+fn parsed(text: &str) -> Option<f64> {
+    text.trim().replace(',', ".").parse().ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_duration_is_written_with_a_decimal_comma_and_read_back() {
+        assert_eq!(decimal(0.5), "0,50");
+        assert_eq!(parsed("1,25"), Some(1.25));
+        assert_eq!(parsed(" 2.5 "), Some(2.5));
+        assert_eq!(parsed("deux"), None);
     }
 }

@@ -102,6 +102,23 @@ fn running_a_tool_sends_its_form_with_the_svarog_object_and_shows_the_answer() -
     Ok(())
 }
 
+/// La réponse dit son outil par son titre : son nom d'appel ne se lit pas
+/// (« `multicam_cut` » sous la réponse, vu à la capture, SV-546).
+/// Mutation : `last` qui écrit le nom d'appel fait échouer ce test.
+#[test]
+fn the_last_answer_names_its_tool_by_its_title() -> TestResult {
+    let (mut harness, _launches, _runtime) = shown()?;
+    harness.run();
+    harness
+        .query_all_by_label(RUN)
+        .next()
+        .ok_or("pas de Lancer")?
+        .click();
+    until(&mut harness, "marqueur posé")?;
+    assert!(harness.query_by_label("marker").is_none());
+    Ok(())
+}
+
 /// LE CRITÈRE : pendant un appel, l'onglet le dit et offre Arrêter, qui
 /// l'arrête.
 #[test]
@@ -113,7 +130,7 @@ fn a_running_call_is_shown_and_stopped_from_the_tab() -> TestResult {
         .nth(1)
         .ok_or("pas de second Lancer")?
         .click();
-    until(&mut harness, "En cours : slow")?;
+    until(&mut harness, "En cours : Attendre")?;
     harness.get_by_label(STOP).click();
     until(&mut harness, "Arrêté.")?;
     Ok(())

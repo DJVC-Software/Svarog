@@ -101,12 +101,22 @@ impl Jobs {
         Arc::clone(&self.permits)
     }
 
-    /// Retient que `id` se génère sous `key`, à la progression que
-    /// `progress` tient ; la génération d'avant, s'il y en avait une, est
-    /// arrêtée.
-    pub(crate) fn begin(&self, id: MediaId, key: String, run: (Arc<AtomicU32>, AbortHandle)) {
-        let (progress, abort) = run;
+    /// Lance par `start` la génération de `id` sous `key` et la retient,
+    /// à la progression que `start` rend ; celle d'avant, s'il y en avait
+    /// une, est arrêtée.
+    ///
+    /// `start` tourne verrou tenu : la tâche qu'il lance ne peut pas dire
+    /// sa fin avant d'être retenue. Lancée puis retenue en deux temps, une
+    /// tâche finie aussitôt (une analyse sans libvidstab) restait « en
+    /// cours » pour toujours (SV-547).
+    pub(crate) fn launch(
+        &self,
+        id: MediaId,
+        key: String,
+        start: impl FnOnce() -> (Arc<AtomicU32>, AbortHandle),
+    ) {
         let mut states = self.states.lock().unwrap_or_else(PoisonError::into_inner);
+        let (progress, abort) = start();
         let before = states.insert(
             id,
             State::Running {
@@ -179,3 +189,6 @@ impl Jobs {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

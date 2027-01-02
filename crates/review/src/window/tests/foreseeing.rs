@@ -27,7 +27,7 @@ fn the_forecast_reads_in_natural_frequencies_with_its_warning() -> TestResult {
     assert!(warned.is_some(), "l'avertissement dit la part expliquée");
     let lever = shown
         .harness
-        .query_by_label_contains("va avec ×1,6 tes vues (×1,3 à ×2,0, à 80 %) · probable");
+        .query_by_label_contains("va avec ×1,6 tes vues (×1,3 à ×2,0, à 80\u{a0}%) · probable");
     assert!(lever.is_some(), "le levier dit son effet et son mot");
     Ok(())
 }

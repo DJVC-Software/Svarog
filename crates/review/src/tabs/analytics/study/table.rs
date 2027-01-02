@@ -132,14 +132,21 @@ fn row(ui: &mut Ui, rows: &Rows<'_>, sample: &Sample, look: &mut Look) {
             .color(style::MUTED),
     );
     network::badge(ui, &sample.network);
-    let text: String = (rows.text)(&sample.key).chars().take(TEXT).collect();
-    let text = if text.is_empty() {
+    let whole = (rows.text)(&sample.key);
+    let text = if whole.is_empty() {
         "(sans texte)".to_owned()
     } else {
-        text
+        abridged(&whole, TEXT)
     };
     let open = look.open.as_deref() == Some(sample.key.as_str());
-    if ui.selectable_label(open, text).clicked() {
+    let label = ui.selectable_label(open, &text);
+    // Un texte abrégé se lit entier au survol (guide de design, § 1).
+    let label = if text == whole {
+        label
+    } else {
+        label.on_hover_text(whole)
+    };
+    if label.clicked() {
         look.open = (!open).then(|| sample.key.clone());
     }
     ui.label(count(sample.views));
@@ -159,6 +166,15 @@ fn row(ui: &mut Ui, rows: &Rows<'_>, sample: &Sample, look: &mut Look) {
         );
         ui.label(RichText::new(name).color(style::MUTED));
     }
+}
+
+/// `text` tenu en `most` caractères, « … » compris quand il est coupé.
+pub(super) fn abridged(text: &str, most: usize) -> String {
+    if text.chars().count() <= most {
+        return text.to_owned();
+    }
+    let kept: String = text.chars().take(most.saturating_sub(1)).collect();
+    format!("{}…", kept.trim_end())
 }
 
 /// La performance relative, teintée quand le post sort de l'ordinaire ;
@@ -200,5 +216,25 @@ pub(super) fn relative(ui: &mut Ui, sample: &Sample) {
     );
     if let Some(why) = why {
         shown.on_hover_text(why);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_post_text_is_abridged_with_an_ellipsis() {
+        let long = "POV : tu découvres enfin la bonne méthode #pov #fyp";
+        assert_eq!(
+            abridged(long, 48),
+            "POV : tu découvres enfin la bonne méthode #pov…"
+        );
+        assert_eq!(abridged(long, 20), "POV : tu découvres…");
+    }
+
+    #[test]
+    fn a_short_post_text_is_shown_whole() {
+        assert_eq!(abridged("Nouvelle vidéo", 14), "Nouvelle vidéo");
     }
 }

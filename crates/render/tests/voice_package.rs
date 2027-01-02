@@ -44,12 +44,13 @@ const VOICE: &str = "aevalsrc=if(lt(mod(t\\,1)\\,0.6)\\,0.12*(sin(2*PI*140*t+3*s
 +0.8*sin(2*PI*280*t+6*sin(2*PI*5*t))+0.6*sin(2*PI*420*t+9*sin(2*PI*5*t))\
 +0.5*sin(2*PI*700*t)+0.3*sin(2*PI*1120*t))*(0.6+0.4*sin(2*PI*4*t))\\,0):s=48000";
 
-/// Les silences : de 0,7 à 0,95 s de chaque seconde. `aselect` retient
-/// des trames entières : le son est d'abord recoupé par 10 ms, parce
-/// qu'un filtre comme `dynaudnorm` rend des trames d'une demi-seconde.
-const GAPS: &str = "asetnsamples=n=480,aselect='gte(mod(t\\,1)\\,0.7)*lt(mod(t\\,1)\\,0.95)'";
+/// Les silences : de 0,7 à 0,95 s de chaque seconde. Le son hors de la
+/// fenêtre est mis à zéro et non retiré : le ffmpeg 8.0.1 d'Ubuntu laisse
+/// tout passer par `aselect`, qui mesurait alors le son entier (SV-547).
+/// Les zéros baissent du même écart les deux mesures d'une même fenêtre.
+const GAPS: &str = "aeval='val(ch)*gte(mod(t\\,1)\\,0.7)*lt(mod(t\\,1)\\,0.95)':c=same";
 /// La voix : de 0,1 à 0,5 s de chaque seconde.
-const SPOKEN: &str = "asetnsamples=n=480,aselect='gte(mod(t\\,1)\\,0.1)*lt(mod(t\\,1)\\,0.5)'";
+const SPOKEN: &str = "aeval='val(ch)*gte(mod(t\\,1)\\,0.1)*lt(mod(t\\,1)\\,0.5)':c=same";
 
 /// Le manifeste, réduit à ses effets.
 #[derive(Deserialize)]

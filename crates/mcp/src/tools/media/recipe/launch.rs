@@ -124,28 +124,31 @@ impl SvarogServer {
         let server = self.session();
         let jobs = Arc::clone(&self.recipes().jobs);
         let key = launch.key.clone();
-        let task = runtime.spawn(async move {
-            let permits = server.recipes().jobs.permits();
-            // Le sémaphore n'est jamais fermé : un refus n'arrive pas.
-            let _turn = permits.acquire_owned().await;
-            let outcome = match fresh(&launch.work) {
-                Ok(()) => {
-                    let job = Job {
-                        recipe,
-                        output: launch.work.clone(),
-                    };
-                    let report = Arc::new(move |fraction: f32| {
-                        seen.store(fraction.to_bits(), Ordering::Relaxed);
-                    });
-                    generators.run(job, report).await
-                }
-                Err(error) => Err(format!("dossier de génération : {error}")),
-            };
-            let landed = tokio::task::spawn_blocking(move || server.landed(id, &launch, outcome));
-            // Un fil de fond qui panique a déjà été journalisé par tokio.
-            let _ = landed.await;
+        jobs.launch(id, key, move || {
+            let task = runtime.spawn(async move {
+                let permits = server.recipes().jobs.permits();
+                // Le sémaphore n'est jamais fermé : un refus n'arrive pas.
+                let _turn = permits.acquire_owned().await;
+                let outcome = match fresh(&launch.work) {
+                    Ok(()) => {
+                        let job = Job {
+                            recipe,
+                            output: launch.work.clone(),
+                        };
+                        let report = Arc::new(move |fraction: f32| {
+                            seen.store(fraction.to_bits(), Ordering::Relaxed);
+                        });
+                        generators.run(job, report).await
+                    }
+                    Err(error) => Err(format!("dossier de génération : {error}")),
+                };
+                let landed =
+                    tokio::task::spawn_blocking(move || server.landed(id, &launch, outcome));
+                // Un fil de fond qui panique a déjà été journalisé par tokio.
+                let _ = landed.await;
+            });
+            (progress, task.abort_handle())
         });
-        jobs.begin(id, key, (progress, task.abort_handle()));
         Ok(())
     }
 

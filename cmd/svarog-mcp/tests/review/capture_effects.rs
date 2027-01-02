@@ -19,8 +19,10 @@ use super::patience::{answered, patiently};
 use super::shown::Shown;
 use super::{Bounded, Site, montage};
 
-/// La fenêtre capturée, en points : un écran de 1600 × 900.
-const SCREEN: [f32; 2] = [1600.0, 900.0];
+/// La fenêtre capturée, en points : un écran de 1600 × 1200, où l'Audio
+/// et les Effets audio tiennent ensemble sous les cartes repliées depuis
+/// que la Stabilisation (SV-522) et le Temps les ont rejoints (SV-546).
+const SCREEN: [f32; 2] = [1600.0, 1200.0];
 
 /// Où `just capture` dépose l'image.
 const PICTURE: &str = "../../target/captures/effets-son.png";
@@ -42,12 +44,10 @@ fn the_clip_sound_effects_are_written_as_a_picture() -> Result<(), Box<dyn StdEr
     shown.until_shown("Médias")?;
     choose_clip(&mut shown, "plan1.mp4")?;
     patiently(&mut shown, |shown| shown.shows("Effets audio"))?;
-    for card in ["Clip", "Transformation", "Couleur"] {
-        click(&mut shown, Role::Button, card)?;
-    }
+    folded(&mut shown)?;
     click(&mut shown, Role::Button, "Normaliser")?;
     answered(&mut shown)?;
-    shown.harness.get_by_role(Role::ComboBox).click();
+    click(&mut shown, Role::ComboBox, "Baisser sous")?;
     shown.harness.run_steps(2);
     let voice = shown.harness.query_all_by_label("Voix").next_back();
     voice.ok_or("pas de choix Voix")?.click();
@@ -63,11 +63,29 @@ fn the_clip_sound_effects_are_written_as_a_picture() -> Result<(), Box<dyn StdEr
     }
     click(&mut shown, Role::Button, "Désactivée")?;
     answered(&mut shown)?;
-    for _ in 0..3 {
-        shown.harness.step();
-    }
+    shown.harness.run_steps(3);
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(PICTURE);
     painter.paint(&shown.harness).save(&path)
+}
+
+/// Toutes les cartes de l'image repliées, entre l'Audio et les Effets
+/// audio, et le Temps sous eux : chaque carte ajoutée depuis SV-414 les
+/// éloignait l'une de l'autre (SV-546).
+fn folded(shown: &mut Shown) -> Result<(), Box<dyn StdError>> {
+    for card in [
+        "Clip",
+        "Transformation",
+        "Couleur",
+        "Effets",
+        "Incrustation",
+        "Masque",
+        "Mouvement",
+        "Stabilisation",
+        "Temps",
+    ] {
+        click(shown, Role::Button, card)?;
+    }
+    Ok(())
 }
 
 /// Un clic sur le nœud `label` de rôle `role`, amené dans la vue.
@@ -88,14 +106,23 @@ fn click(shown: &mut Shown, role: Role, label: &str) -> Result<(), Box<dyn StdEr
     Ok(())
 }
 
-/// Le réglage `label` glissé de `points` vers la droite, puis la réponse
-/// de l'écriture.
+/// Le réglage `label` amené dans la vue, glissé de `points` vers la
+/// droite, puis la réponse de l'écriture. Hors de la vue, le glissé
+/// tombait hors de la fenêtre et ne réglait rien (SV-546).
 fn drag(shown: &mut Shown, label: &str, points: f32) -> Result<(), Box<dyn StdError>> {
     let slider = |shown: &Shown| {
         let mut nodes = shown.harness.query_all_by_label(label);
         let node = nodes.rfind(|node| node.accesskit_node().role() == Role::Slider);
         node.map(|node| node.rect().center())
     };
+    if let Some(node) = shown
+        .harness
+        .query_all_by_label(label)
+        .rfind(|node| node.accesskit_node().role() == Role::Slider)
+    {
+        node.scroll_to_me();
+    }
+    shown.harness.run_steps(10);
     let from = slider(shown).ok_or_else(|| format!("pas de réglage {label}"))?;
     shown.harness.hover_at(from);
     shown.harness.drag_at(from);
