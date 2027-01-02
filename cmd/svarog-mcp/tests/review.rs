@@ -163,6 +163,8 @@ mod capture_publish;
 mod capture_rig;
 #[path = "review/capture_roll.rs"]
 mod capture_roll;
+#[path = "review/capture_shape_list.rs"]
+mod capture_shape_list;
 #[path = "review/capture_shapes.rs"]
 mod capture_shapes;
 #[path = "review/capture_shuttle.rs"]

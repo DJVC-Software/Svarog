@@ -6,11 +6,12 @@
 //! reste tel quel. « Réinitialiser » ne touche que les réglages glissés :
 //! le mode se remet à « Normal » par ce menu.
 
-use egui::{ComboBox, Ui};
+use egui::{Id, Ui};
 use svarog_timeline::{Blend, Transform};
 
 use super::super::Ask;
 use super::column;
+use super::dropdown::Dropdown;
 use super::transform::Keyed;
 use crate::domain::{Edit, Scene};
 
@@ -47,24 +48,23 @@ pub(super) fn row(ui: &mut Ui, scene: &Scene, keyed: &Keyed<'_>) -> Option<Ask> 
 /// le mode choisi s'il diffère de `now`.
 fn menu(ui: &mut Ui, now: Blend, keyed: &Keyed<'_>) -> Option<Blend> {
     let named = column::label(ui, "Fusion");
+    let list = Dropdown {
+        id: Id::new(("fusion", keyed.clip)),
+        shown: title(now),
+        label: named.id,
+        width: ui.spacing().combo_width,
+    };
     ui.add_enabled_ui(keyed.open, |ui| {
-        let mut chosen = None;
-        ComboBox::from_id_salt(("fusion", keyed.clip))
-            .selected_text(title(now))
-            // Les huit modes tiennent sans défiler : un mode caché sous
-            // le bord de la liste ne se trouve pas.
-            .height(f32::INFINITY)
-            .show_ui(ui, |ui| {
-                for (mode, (_, shown)) in Blend::ALL.into_iter().zip(MODES) {
-                    let on = mode == now;
-                    if ui.selectable_label(on, shown).clicked() && !on {
-                        chosen = Some(mode);
-                    }
+        list.show(ui, |ui, choices| {
+            let mut chosen = None;
+            for (mode, (_, shown)) in Blend::ALL.into_iter().zip(MODES) {
+                let on = mode == now;
+                if choices.add(ui, on, shown).clicked() && !on {
+                    chosen = Some(mode);
                 }
-            })
-            .response
-            .labelled_by(named.id);
-        chosen
+            }
+            chosen
+        })
     })
     .inner
 }

@@ -74,11 +74,24 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   intertitre en `MUTED` de taille 11 par paquet, et prend la plus grande
   place libre au-dessus ou au-dessous du choix ; ce qui ne tient pas
   défile, barre pleine, et le choix que les flèches prennent s'amène dans
-  la vue (SV-550). Les
+  la vue (SV-550). **Toutes les listes de l'inspecteur sont cette liste**
+  (SV-553, `inspector/dropdown.rs`) : forme d'une transition, Fusion,
+  Baisser sous, Sonie cible repliée, réplique du punch-in, choix d'un
+  effet ou d'un générateur d'extension. Ouverte, elle reste dans
+  l'inspecteur : elle couvre la colonne des valeurs, du bord gauche de
+  son bouton au bord droit du panneau, pour se lire là où l'on vient de
+  cliquer sans passer sur le moniteur ; si cette place est sous
+  200 points (le panneau ouvert à 280), elle s'étend vers la gauche, sur
+  les libellés, jusqu'à 200 points, où un titre d'effet ou une réplique
+  abrégée tiennent entiers. Un choix plus long s'abrège avec « … » et se
+  lit au survol. Les flèches suivent l'ordre de la liste : la première,
+  depuis le bouton, mène au choix en cours, ou au premier. Les
   réglages d'un paramètre d'extension, d'effet ou de générateur, sont les
   mêmes partout (`inspector/control.rs`) : curseur avec unité et champ,
   bascule, carré de couleur et `#rrggbb`, liste, champ, `Parcourir…` ; rien
-  ne part pendant le geste.
+  ne part pendant le geste. **Une unité longue n'est jamais coupée**
+  (SV-553) : le curseur rétrécit, jusqu'à 56 points, pour que le champ et
+  l'unité (« demi-tons ») tiennent dans les 400 points du panneau.
   La carte Transformation finit par le menu « Fusion » (SV-521), les huit
   modes de fusion de l'image sur les pistes du dessous, « Normal » d'abord.
   Rien de choisi, il le dit et dit comment choisir, jamais une colonne vide.

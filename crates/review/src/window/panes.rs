@@ -182,9 +182,10 @@ fn content(pane: Pane, ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Optio
 /// passerait est coupé à droite, quelle que soit la carte.
 fn inspect(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Option<Ask> {
     let room = ui.available_rect_before_wrap();
+    let widest = INSPECTOR_MAX - style::side().total_margin().sum().x;
+    inspector::mark(ui.ctx(), room, widest);
     let mut inner = ui.new_child(UiBuilder::new().max_rect(room).layout(*ui.layout()));
     let asked = inspected(&mut inner, desk, parts);
-    let widest = INSPECTOR_MAX - style::side().total_margin().sum().x;
     let width = inner.min_rect().width().min(widest).max(room.width());
     ui.advance_cursor_after_rect(Rect::from_min_size(room.min, vec2(width, room.height())));
     asked

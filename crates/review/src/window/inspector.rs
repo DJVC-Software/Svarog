@@ -24,6 +24,7 @@ mod column;
 mod control;
 mod cue;
 mod dial;
+mod dropdown;
 mod effects;
 mod fold;
 mod fusion;
@@ -37,6 +38,7 @@ mod lift;
 mod made;
 mod motion;
 mod picture;
+mod reach;
 mod shape;
 mod sheet;
 mod steady;
@@ -63,6 +65,7 @@ pub(super) use subject::{KEYS, OUTSIDE};
 use clip::{Clip, ClipSheet};
 use cue::{CueSheet, Picked};
 pub(super) use dial::{clamped, rounded};
+pub(super) use reach::mark;
 use sheet::{Layer, Sheet};
 
 /// Le titre du panneau.

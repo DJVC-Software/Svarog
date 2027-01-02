@@ -220,3 +220,24 @@ fn the_wheel_reaches_the_last_of_a_long_list() -> TestResult {
     assert_eq!(edits(&shown), [hum("7")]);
     Ok(())
 }
+
+/// LE CRITÈRE (SV-553) : aucun effet n'est pris d'avance ; depuis le
+/// bouton, la liste ouverte au clavier, la première flèche donne le focus
+/// au premier effet, même quand la liste s'ouvre au-dessus du bouton.
+///
+/// La mutation qu'elle tue, dans `inspector/dropdown.rs` : la flèche
+/// laissée à egui, qui cherche le widget le plus proche dans sa
+/// direction, sous le bouton quand la liste est au-dessus.
+#[test]
+fn the_first_arrow_focuses_the_first_effect() -> TestResult {
+    let mut shown = low()?;
+    shown.harness.get_by_label("Ajouter un effet").focus();
+    shown.harness.run_steps(2);
+    shown.harness.key_press(Key::Enter);
+    shown.harness.run_steps(2);
+    shown.harness.key_press(Key::ArrowDown);
+    shown.harness.run_steps(4);
+    let first = shown.harness.get_by_label("Roues de couleur · Étalonnage");
+    assert!(first.is_focused(), "le premier effet n'a pas le focus");
+    Ok(())
+}

@@ -18,10 +18,14 @@ use svarog_timeline::{FrameRate, Timecode};
 use super::super::rack::{Face, Fader, Grip};
 use super::super::style::MUTED;
 use super::column;
+use super::reach;
 use super::sheet::ENTER;
 
 /// La largeur du curseur, en points : de quoi lire « 12,50 s · 300 i ».
 const WIDTH: f32 = 116.0;
+/// La largeur du curseur au moins, en points, quand il cède la place à
+/// une unité longue : de quoi lire « −12 » et le saisir.
+const NARROWEST: f32 = 56.0;
 /// La largeur du champ, en points.
 const FIELD: f32 = 56.0;
 
@@ -72,7 +76,8 @@ impl Gauge<'_> {
         let named = column::label(ui, self.label);
         let asked = ui
             .horizontal(|ui| {
-                let dragged = self.slider(ui, value, face);
+                let width = self.narrowed(ui);
+                let dragged = self.slider(ui, width, (value, face));
                 let entered = self.field(ui, typed, &named);
                 ui.label(RichText::new(self.unit).color(MUTED));
                 let moved = dragged.filter(|asked| *asked != value);
@@ -85,9 +90,34 @@ impl Gauge<'_> {
         asked
     }
 
-    /// Le curseur ; la valeur que son geste fini demande.
-    fn slider(&self, ui: &mut Ui, value: i32, face: &dyn Fn(i32) -> String) -> Option<i32> {
-        let (place, _) = ui.allocate_exact_size(vec2(WIDTH, 20.0), Sense::hover());
+    /// La largeur du curseur : [`WIDTH`], moins ce qui manque à la ligne
+    /// pour tenir dans l'inspecteur à sa largeur maximale (SV-553).
+    ///
+    /// **L'unité et le champ ne cèdent jamais** : coupés au bord, on ne
+    /// lirait plus ce que la valeur compte (« demi-tons »), ni ce qu'on
+    /// tape. Le curseur, lui, se glisse encore plus court.
+    fn narrowed(&self, ui: &Ui) -> f32 {
+        let gap = ui.spacing().item_spacing.x;
+        let unit = RichText::new(self.unit).color(MUTED);
+        let unit = egui::WidgetText::from(unit).into_galley(
+            ui,
+            Some(egui::TextWrapMode::Extend),
+            f32::INFINITY,
+            egui::TextStyle::Body,
+        );
+        let left = reach::room(ui) - FIELD - unit.size().x - 2.0 * gap;
+        left.clamp(NARROWEST, WIDTH)
+    }
+
+    /// Le curseur, large de `width`, sur `value` dit par `face` ; la valeur
+    /// que son geste fini demande.
+    fn slider(
+        &self,
+        ui: &mut Ui,
+        width: f32,
+        (value, face): (i32, &dyn Fn(i32) -> String),
+    ) -> Option<i32> {
+        let (place, _) = ui.allocate_exact_size(vec2(width, 20.0), Sense::hover());
         let label = format!("{} · curseur", self.label);
         let fader = Fader {
             id: self.id.with("curseur"),

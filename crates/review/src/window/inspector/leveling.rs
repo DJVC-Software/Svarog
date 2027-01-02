@@ -9,13 +9,14 @@
 //! l'autre, sans rien écrire. Sans la place des trois boutons, ils se
 //! replient en une liste, et l'inspecteur garde sa largeur (SV-492).
 
-use egui::{Button, Color32, ComboBox, Id, TextStyle, Ui};
+use egui::{Button, Color32, Id, TextStyle, Ui};
 
 use super::super::rack::sounds;
 use super::clip::Clip;
 use super::column;
 use super::dial::{Asked, Held, Panel, dials, member};
-use crate::domain::{Ducking, Edit, Lane, TARGETS};
+use super::dropdown::Dropdown;
+use crate::domain::{Ducking, Edit, Lane, TARGETS, TrackId};
 
 /// Le libellé du bouton qui normalise.
 const NORMALIZE: &str = "Normaliser";
@@ -106,15 +107,25 @@ fn spread(ui: &mut Ui, target: &mut i32) {
 /// un inspecteur étroit garde la ligne entière, « Normaliser » compris
 /// (SV-492).
 fn folded(ui: &mut Ui, target: &mut i32, label: Id) {
-    ComboBox::from_id_salt("normaliser-cibles")
-        .selected_text(named(*target))
-        .show_ui(ui, |ui| {
-            for choice in TARGETS {
-                ui.selectable_value(target, choice, named(choice));
+    let shown = named(*target);
+    let list = Dropdown {
+        id: Id::new("normaliser-cibles"),
+        shown: &shown,
+        label,
+        width: ui.spacing().combo_width,
+    };
+    let chosen = list.show(ui, |ui, choices| {
+        let mut chosen = None;
+        for choice in TARGETS {
+            if choices.add(ui, choice == *target, &named(choice)).clicked() {
+                chosen = Some(choice);
             }
-        })
-        .response
-        .labelled_by(label);
+        }
+        chosen
+    });
+    if let Some(chosen) = chosen {
+        *target = chosen;
+    }
 }
 
 /// La cible `lufs`, nommée comme son bouton.
@@ -159,7 +170,7 @@ fn duck(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<Edit> {
 /// le même tant que rien n'est choisi.
 fn under(ui: &mut Ui, clip: &Clip<'_>, label: Id) -> Option<Ducking> {
     let lane = clip.lane;
-    let mut chosen = lane.duck.clone();
+    let chosen = lane.duck.clone();
     let others = clip.scene.lanes().iter();
     let others: Vec<&Lane> = others
         .filter(|other| sounds(other) && other.track_id != lane.track_id)
@@ -168,20 +179,31 @@ fn under(ui: &mut Ui, clip: &Clip<'_>, label: Id) -> Option<Ducking> {
         let under = duck.and_then(|duck| others.iter().find(|o| o.track_id == duck.under));
         under.map_or(NONE, |under| under.name.as_str())
     };
-    ComboBox::from_id_salt(("baisser-sous", &lane.track_id.0))
-        .selected_text(named(chosen.as_ref()))
-        .show_ui(ui, |ui| {
-            ui.selectable_value(&mut chosen, None, NONE);
-            for other in &others {
-                let depth = chosen.as_ref().map_or(DEPTH, |duck| duck.depth);
+    let list = Dropdown {
+        id: Id::new(("baisser-sous", &lane.track_id.0)),
+        shown: named(chosen.as_ref()),
+        label,
+        width: ui.spacing().combo_width,
+    };
+    let depth = chosen.as_ref().map_or(DEPTH, |duck| duck.depth);
+    let under = |id: &TrackId| chosen.as_ref().is_some_and(|duck| duck.under == *id);
+    let picked = list.show(ui, |ui, choices| {
+        let mut picked = choices
+            .add(ui, chosen.is_none(), NONE)
+            .clicked()
+            .then_some(None);
+        for other in &others {
+            if choices
+                .add(ui, under(&other.track_id), &other.name)
+                .clicked()
+            {
                 let under = other.track_id.clone();
-                let duck = Ducking { under, depth };
-                ui.selectable_value(&mut chosen, Some(duck), &other.name);
+                picked = Some(Some(Ducking { under, depth }));
             }
-        })
-        .response
-        .labelled_by(label);
-    chosen
+        }
+        picked
+    });
+    picked.unwrap_or(chosen)
 }
 
 /// `lufs` avec le vrai signe moins, comme les décibels du volume.

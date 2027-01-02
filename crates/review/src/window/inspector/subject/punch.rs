@@ -3,10 +3,11 @@
 //! compte, puis son zoom. Sans sous-titres lus, la liste est grisée et le
 //! dit au survol ; sans réplique, le zoom l'est aussi.
 
-use egui::{ComboBox, Id, Ui};
+use egui::{Id, Ui};
 
 use super::super::clip::Clip;
 use super::super::column;
+use super::super::dropdown::Dropdown;
 use super::super::gauge::{self, Gauge};
 use super::{Tracker, gauged};
 use crate::domain::{Cue, Subtitles};
@@ -26,10 +27,10 @@ const ABRIDGED: usize = 22;
 
 /// Les lignes du punch-in : la réplique, et son zoom.
 pub(super) fn rows(ui: &mut Ui, clip: &Clip<'_>, tracker: &mut Tracker, open: bool) {
-    column::label(ui, CUE);
+    let named = column::label(ui, CUE);
     let subtitles = clip.subtitles;
     ui.add_enabled_ui(open && subtitles.is_some(), |ui| {
-        cues(ui, subtitles, &mut tracker.cue);
+        cues(ui, subtitles, &mut tracker.cue, named.id);
     })
     .response
     .on_disabled_hover_text("Lis d'abord les sous-titres, sous les pistes");
@@ -51,23 +52,37 @@ pub(super) fn rows(ui: &mut Ui, clip: &Clip<'_>, tracker: &mut Tracker, open: bo
     }
 }
 
-/// La liste des répliques de `subtitles`, `Aucune` en tête.
-fn cues(ui: &mut Ui, subtitles: Option<&Subtitles>, chosen: &mut Option<u32>) {
+/// La liste des répliques de `subtitles`, `Aucune` en tête, nommée par le
+/// libellé `label`.
+fn cues(ui: &mut Ui, subtitles: Option<&Subtitles>, chosen: &mut Option<u32>, label: Id) {
     let cues = subtitles.map_or(&[][..], Subtitles::cues);
     let shown = cues
         .iter()
         .zip(1_u32..)
         .find(|(_, number)| Some(*number) == *chosen)
         .map_or_else(|| NONE.to_owned(), |(cue, number)| named(number, cue));
-    ComboBox::from_id_salt("punch-in-réplique")
-        .selected_text(shown)
-        .width(gauge::width(ui))
-        .show_ui(ui, |ui| {
-            ui.selectable_value(chosen, None, NONE);
-            for (cue, number) in cues.iter().zip(1_u32..) {
-                ui.selectable_value(chosen, Some(number), named(number, cue));
+    let list = Dropdown {
+        id: Id::new("punch-in-réplique"),
+        shown: &shown,
+        label,
+        width: gauge::width(ui),
+    };
+    let picked = list.show(ui, |ui, choices| {
+        let mut picked = choices
+            .add(ui, chosen.is_none(), NONE)
+            .clicked()
+            .then_some(None);
+        for (cue, number) in cues.iter().zip(1_u32..) {
+            let on = *chosen == Some(number);
+            if choices.add(ui, on, &named(number, cue)).clicked() {
+                picked = Some(Some(number));
             }
-        });
+        }
+        picked
+    });
+    if let Some(picked) = picked {
+        *chosen = picked;
+    }
 }
 
 /// La réplique numéro `number`, sa première ligne abrégée.

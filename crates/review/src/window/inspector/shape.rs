@@ -11,11 +11,12 @@
 //! tant qu'il n'a pas le clavier, il montre la durée que la scène a lue.
 //! Sur une piste verrouillée, tout se montre sans se changer.
 
-use egui::{Button, ComboBox, Id, Ui};
+use egui::{Button, Id, Ui};
 use svarog_timeline::{Timecode, TransitionKind};
 
 use super::super::shapes::name;
 use super::column;
+use super::dropdown::Dropdown;
 use super::fold::fold;
 use super::gauge::{self, Gauge, Gauged};
 use super::{head, track};
@@ -58,20 +59,27 @@ pub(super) fn show(ui: &mut Ui, shaped: &Shaped<'_>) -> Option<Edit> {
 
 /// La liste des formes ; l'écriture de celle qu'on vient de choisir.
 fn form(ui: &mut Ui, shaped: &Shaped<'_>, open: bool) -> Option<Edit> {
-    column::label(ui, "Forme");
+    let named = column::label(ui, "Forme");
     let current = shaped.fade.kind;
-    let mut chosen = None;
-    ui.add_enabled_ui(open, |ui| {
-        ComboBox::from_id_salt("forme de la transition")
-            .selected_text(name(current))
-            .show_ui(ui, |ui| {
+    let list = Dropdown {
+        id: Id::new("forme de la transition"),
+        shown: name(current),
+        label: named.id,
+        width: ui.spacing().combo_width,
+    };
+    let chosen = ui
+        .add_enabled_ui(open, |ui| {
+            list.show(ui, |ui, choices| {
+                let mut chosen = None;
                 for kind in TransitionKind::ALL {
-                    if ui.selectable_label(kind == current, name(kind)).clicked() {
+                    if choices.add(ui, kind == current, name(kind)).clicked() {
                         chosen = Some(kind);
                     }
                 }
-            });
-    });
+                chosen
+            })
+        })
+        .inner;
     ui.end_row();
     let (track, at) = (&shaped.lane.track_id, shaped.fade.at);
     chosen.and_then(|kind| Edit::shape(shaped.scene, track, at, kind))

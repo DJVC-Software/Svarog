@@ -11,9 +11,10 @@
 //! réglage rend la valeur qu'un geste fini demande, et seulement si elle
 //! diffère de `now` ; l'appelant l'écrit dans sa forme.
 
-use egui::{Button, ComboBox, Id, TextEdit, Ui};
+use egui::{Button, Id, TextEdit, Ui};
 
 use super::column;
+use super::dropdown::Dropdown;
 use super::gauge::{Gauge, Gauged};
 use super::sheet::ENTER;
 
@@ -173,25 +174,29 @@ pub(super) fn choice(
     options: &[(&str, &str)],
     now: &str,
 ) -> Option<usize> {
-    column::label(ui, knob.label);
+    let named = column::label(ui, knob.label);
     let shown = options
         .iter()
         .find(|(id, _)| *id == now)
         .map_or(now, |(_, title)| *title);
+    let list = Dropdown {
+        id: knob.id,
+        shown,
+        label: named.id,
+        width: ui.spacing().combo_width,
+    };
     let asked = ui
         .add_enabled_ui(knob.open, |ui| {
-            let mut asked = None;
-            ComboBox::from_id_salt(knob.id)
-                .selected_text(shown)
-                .show_ui(ui, |ui| {
-                    for (rank, (id, title)) in options.iter().enumerate() {
-                        let on = *id == now;
-                        if ui.selectable_label(on, *title).clicked() && !on {
-                            asked = Some(rank);
-                        }
+            list.show(ui, |ui, choices| {
+                let mut asked = None;
+                for (rank, (id, title)) in options.iter().enumerate() {
+                    let on = *id == now;
+                    if choices.add(ui, on, title).clicked() && !on {
+                        asked = Some(rank);
                     }
-                });
-            asked
+                }
+                asked
+            })
         })
         .inner;
     ui.end_row();
