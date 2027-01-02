@@ -5,11 +5,14 @@
 //! Ce que `just capture` écrit dans `target/captures/imbrique-en-cours.png`
 //! (le pavé voilé tant que le pré-rendu tourne, s'il se voit),
 //! `imbrique.png` (le bloc prêt) et `bloc-ouvert.png` (le bloc ouvert par
-//! un double-clic, son fil d'Ariane au-dessus des pistes, SV-526).
+//! un double-clic, son fil d'Ariane au-dessus des pistes, SV-526 ; le
+//! dégradé du bas choisi dans le bloc, que l'inspecteur règle, et le
+//! moniteur sur l'image du contenu du bloc, SV-551).
 
 use std::error::Error as StdError;
 use std::path::Path;
 use std::process::Command;
+use std::time::{Duration, Instant};
 
 use egui::{Key, Modifiers, vec2};
 use egui_kittest::Harness;
@@ -58,7 +61,9 @@ fn the_nested_block_is_written_as_pictures() -> Result<(), Box<dyn StdError>> {
         shown.harness.query_all_by_label("Bloc 1").next().is_some()
     })?;
     rendered(&painter, &mut shown)?;
+    let before = shots(&shown);
     opened(&mut shown)?;
+    inspected(&mut shown, before)?;
     save(&painter, &shown, "bloc-ouvert")
 }
 
@@ -96,6 +101,36 @@ fn opened(shown: &mut Shown) -> Result<(), Box<dyn StdError>> {
         shown.harness.query_by_label("Projet").is_some()
     })?;
     shown.harness.run_steps(6);
+    Ok(())
+}
+
+/// Le moniteur sur une image de plus que les `before` d'avant
+/// l'ouverture, celle du contenu du bloc, puis le dégradé du bas choisi
+/// dans le bloc ouvert (SV-551).
+fn inspected(shown: &mut Shown, before: u64) -> Result<(), Box<dyn StdError>> {
+    patiently(shown, |shown| shots(shown) > before)?;
+    settled(shown)?;
+    choose_clip(shown, "bas.mkv")?;
+    shown.harness.run_steps(6);
+    Ok(())
+}
+
+/// Des images jusqu'à ce que le moniteur n'en reçoive plus pendant deux
+/// secondes : une image du projet encore en vol à l'ouverture passe
+/// avant celle du bloc, qui part à sa réponse (`domain/monitor.rs`).
+fn settled(shown: &mut Shown) -> Result<(), Box<dyn StdError>> {
+    let deadline = Instant::now() + Duration::from_secs(60);
+    let (mut seen, mut since) = (shots(shown), Instant::now());
+    while since.elapsed() < Duration::from_secs(2) {
+        if Instant::now() > deadline {
+            return Err("le moniteur reçoit sans fin".into());
+        }
+        shown.harness.step();
+        std::thread::sleep(Duration::from_millis(20));
+        if shots(shown) != seen {
+            (seen, since) = (shots(shown), Instant::now());
+        }
+    }
     Ok(())
 }
 

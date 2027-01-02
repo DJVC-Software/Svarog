@@ -144,6 +144,8 @@ fn content(pane: Pane, ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Optio
     match pane {
         Pane::Monitor => {
             let feed = Feed {
+                scene: parts.inside.scene().unwrap_or(desk.scene()),
+                subtitles: desk.subtitles().filter(|_| parts.inside.scene().is_none()),
                 tape: &parts.tape,
                 chosen: parts.hand.selected(),
                 playhead: parts.sight.playhead,
@@ -152,7 +154,8 @@ fn content(pane: Pane, ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Optio
                 listening: listening(parts),
                 draft: parts.sheets.draft(ui.ctx()),
             };
-            monitor::show(ui, desk, parts.screen, &feed)
+            let asked = monitor::show(ui, desk, parts.screen, &feed);
+            inside(parts, asked)
         }
         Pane::Timeline => {
             // Au centre ou dans sa fenêtre, la timeline a l'écran pour
@@ -190,7 +193,7 @@ fn inspect(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Option<Ask> {
 /// L'inspecteur de ce que la main a choisi, dans `ui`.
 fn inspected(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Option<Ask> {
     let inspected = Inspected {
-        scene: desk.scene(),
+        scene: parts.inside.scene().unwrap_or(desk.scene()),
         selected: parts.hand.selected(),
         cue: cue(desk, parts.hand),
         free: !desk.busy() && !parts.hand.holding(),
@@ -202,7 +205,18 @@ fn inspected(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Option<Ask> {
         said: desk.said(),
         offers: parts.offers,
     };
-    inspector::show(ui, &inspected, parts.sheets)
+    let asked = inspector::show(ui, &inspected, parts.sheets);
+    inside(parts, asked)
+}
+
+/// `asked` porté au bloc ouvert, s'il écrit (SV-551) : le réglage de
+/// l'inspecteur ou le cadre tiré sur le moniteur écrivent son contenu, par
+/// le même chemin que les gestes de la timeline.
+fn inside(parts: &Parts<'_>, asked: Option<Ask>) -> Option<Ask> {
+    match asked {
+        Some(Ask::Write(edit)) => parts.inside.tagged(Some(edit)).map(Ask::Write),
+        asked => asked,
+    }
 }
 
 /// Les sources : les médias du projet, ou l'onglet ouvert au-dessus.

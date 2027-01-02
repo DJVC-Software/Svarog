@@ -22,11 +22,13 @@ use svarog_timeline::Timecode;
 
 use super::{Call, Desk, Phase, Review, Said};
 
-/// Ce qu'une image vise : un instant de la timeline, sur une scène.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Ce qu'une image vise : un instant de la timeline, sur une scène, ou
+/// du contenu du bloc ouvert (SV-551).
+#[derive(Debug, Clone, PartialEq, Eq)]
 struct Aim {
     at: Timecode,
     generation: u64,
+    block: Option<String>,
 }
 
 /// Une image reçue : l'instant de la trame qu'elle montre, ses dimensions,
@@ -77,14 +79,15 @@ impl Monitor {
     /// n'est en vol.
     fn aim(&mut self, aim: Aim) -> Option<Call> {
         if self.flying.is_some() {
-            self.waiting = (self.flying != Some(aim)).then_some(aim);
+            self.waiting = (self.flying.as_ref() != Some(&aim)).then_some(aim);
             return None;
         }
-        if self.shown == Some(aim) {
+        if self.shown.as_ref() == Some(&aim) {
             return None;
         }
+        let call = Call::Frame(aim.at, aim.block.clone());
         self.flying = Some(aim);
-        Some(Call::Frame(aim.at))
+        Some(call)
     }
 
     /// La réponse de l'image en vol ; l'appel de la dernière visée retenue
@@ -113,7 +116,8 @@ impl Desk {
 }
 
 impl Review {
-    /// Vise l'instant `at` de la scène montrée : rend la demande d'image à
+    /// Vise l'instant `at` de la scène montrée, dans le bloc ouvert s'il en
+    /// est un ([`Review::look_inside`]) : rend la demande d'image à
     /// envoyer, `None` sans scène, si l'image visée est déjà montrée, ou
     /// tant qu'une autre est en vol — la visée part alors à sa réponse.
     #[must_use]
@@ -124,6 +128,7 @@ impl Review {
         let aim = Aim {
             at,
             generation: desk.generation,
+            block: self.playback.block().map(str::to_owned),
         };
         desk.monitor.aim(aim)
     }

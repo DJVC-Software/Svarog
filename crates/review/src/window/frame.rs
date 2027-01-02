@@ -34,7 +34,7 @@ impl Window {
         let now = pace::now(ui.ctx());
         self.roll(ui.ctx(), now);
         let commanded = self.menu_bar(ui);
-        self.inside.follow(ui.ctx(), self.review.phase());
+        self.look_inside(ui.ctx());
         let (asked, monitored) = screen::show(ui, self.parts());
         self.deck.settle(&mut self.review, self.sight.playhead);
         if let Some(call) = commanded

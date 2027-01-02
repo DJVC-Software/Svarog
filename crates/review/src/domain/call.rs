@@ -47,8 +47,9 @@ pub enum Call {
     /// pour « Couper les silences » (SV-429).
     Hush(Hush),
     /// `preview` : l'image composée de la timeline à cet instant, pour le
-    /// moniteur (SV-357).
-    Frame(Timecode),
+    /// moniteur (SV-357) ; celle du contenu du bloc ouvert, s'il en est
+    /// un (SV-551).
+    Frame(Timecode, Option<String>),
     /// `render_start` : l'export que le propriétaire lance (SV-352).
     Export(Order),
     /// `render_status` sur ce rendu : le suivi de l'export.
@@ -57,8 +58,9 @@ pub enum Call {
     Halt(RenderId),
     /// `preview` op `play` depuis cet instant : les morceaux du montage et
     /// son son, et ceux qui se rendent encore (SV-366, SV-454) ; les
-    /// répliques que la fenêtre ne dessine pas incrustées (SV-479).
-    Play(Timecode, Option<Served>),
+    /// répliques que la fenêtre ne dessine pas incrustées (SV-479) ; le
+    /// contenu du bloc ouvert à la place du projet (SV-551).
+    Play(Timecode, Option<Served>, Option<String>),
     /// `preview` sur un média seul, ou `media_analyze` : ce que la timeline
     /// montre d'un média (SV-395).
     Glance(Glance),

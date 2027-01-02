@@ -12,15 +12,16 @@
 //! **Une piste son ne se voit offrir que des effets de son** ; un clip
 //! vidéo reçoit les deux natures, son image et son son.
 
+mod choice;
+mod listed;
 mod param;
 
-use egui::{Button, Checkbox, ComboBox, RichText, Ui};
+use egui::{Button, Checkbox, RichText, Ui};
 use svarog_render::EffectKind;
 use svarog_timeline::{EffectToken, EffectValue, ExtensionEffect, TrackKind};
 
 use super::super::style::TOLD;
 use super::clip::Clip;
-use super::column;
 use super::fold::fold;
 use crate::domain::Edit;
 use crate::extension::Offer;
@@ -29,8 +30,6 @@ use crate::extension::Offer;
 pub(super) const TITLE: &str = "Effets d'extension";
 /// Le libellé du choix qui ajoute un effet.
 pub(super) const ADD: &str = "Ajouter un effet";
-/// Ce que le choix montre avant qu'un effet soit pris.
-const CHOOSE: &str = "Choisir…";
 /// Ce qu'un effet dit quand son extension manque.
 pub(super) const MISSING: &str = "Extension absente : ignoré au rendu";
 /// Le bouton qui retire un effet de la liste.
@@ -69,7 +68,7 @@ pub(super) fn card(ui: &mut Ui, clip: &Clip<'_>) -> Option<Edit> {
             let entry = entry(ui, clip, (rank, effect), open);
             asked = asked.or(entry);
         }
-        asked.or_else(|| add(ui, &offered, open))
+        asked.or_else(|| choice::add(ui, &offered, open).map(|offer| Gesture::Add(added(offer))))
     })?;
     let effects = after(applied.clone(), gesture);
     Edit::extension_effects(clip.scene, &clip.block.id, effects)
@@ -136,32 +135,6 @@ fn head(ui: &mut Ui, (rank, title): (usize, &str), enabled: bool, open: bool) ->
         }
     })
     .inner
-}
-
-/// Le choix qui ajoute un effet offert, sous la colonne des libellés ;
-/// l'effet choisi.
-fn add(ui: &mut Ui, offered: &[&Offer], open: bool) -> Option<Gesture> {
-    ui.add_space(4.0);
-    column::grid(ui, "ajouter-effet-extension", 2, |ui| {
-        let named = column::label(ui, ADD);
-        let mut chosen = None;
-        ui.add_enabled_ui(open && !offered.is_empty(), |ui| {
-            ComboBox::from_id_salt("ajouter-effet-extension")
-                .selected_text(CHOOSE)
-                .show_ui(ui, |ui| {
-                    for offer in offered {
-                        let text = format!("{} · {}", offer.effect.title, offer.owner);
-                        if ui.selectable_label(false, text).clicked() {
-                            chosen = Some(Gesture::Add(added(offer)));
-                        }
-                    }
-                })
-                .response
-                .labelled_by(named.id);
-        });
-        ui.end_row();
-        chosen
-    })
 }
 
 /// L'effet `offer` posé à ses valeurs par défaut, allumé.

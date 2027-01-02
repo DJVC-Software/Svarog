@@ -37,7 +37,7 @@ impl SvarogServer {
     pub(crate) async fn mixed_sound(&self) -> Result<PathBuf, ToolFailure> {
         let cut = {
             let service = self.project()?;
-            Cut::taken(&service)?
+            Cut::taken(&service, None)?
         };
         let queue = self.renders().queue().await.map_err(ToolError::from)?;
         let take = off_the_executor(move || cut.take(false, None)).await?;

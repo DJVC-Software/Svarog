@@ -146,7 +146,7 @@ impl Call {
             | Self::Describe(_)
             | Self::Hush(_)
             | Self::Caption(_)
-            | Self::Frame(_)
+            | Self::Frame(..)
             | Self::Glance(_)
             | Self::Still(..)
             | Self::Check(..)

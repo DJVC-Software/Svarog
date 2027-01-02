@@ -34,7 +34,7 @@ use svarog_timeline::{FrameRate, Timecode};
 use super::points::Points;
 use super::timeline::Sight;
 use super::{Window, keys};
-use crate::domain::{Phase, Reading, Reel, Review, Shot, Shuttle};
+use crate::domain::{Phase, Reading, Reel, Review, Scene, Shot, Shuttle};
 
 pub use self::feed::{Course, Feed, Player, Ranked, Tape};
 use self::roll::Roll;
@@ -107,7 +107,12 @@ impl Deck {
     /// morceaux, relancée si le montage ou la façon de lire a changé,
     /// arrêtée s'il ne lit plus, et la tête de lecture de `sight` avancée ;
     /// arrêtée au bout du chemin.
-    pub(super) fn run(&mut self, review: &mut Review, sight: &mut Sight, now: Duration) {
+    pub(super) fn run(
+        &mut self,
+        review: &mut Review,
+        sight: &mut Sight,
+        (now, inside): (Duration, Option<&Scene>),
+    ) {
         let (Reading::Rolling { reel, from }, Some(rate)) =
             (review.playback().reading(), rate_of(review))
         else {
@@ -125,8 +130,9 @@ impl Deck {
         let Some(roll) = &mut self.roll else {
             return;
         };
+        // Bloc ouvert, c'est son contenu qui se lit et s'entend (SV-551).
         if let Phase::Attached(desk) = review.phase() {
-            roll.mix(desk.scene());
+            roll.mix(inside.unwrap_or(desk.scene()));
         }
         if roll.advance(now, &mut self.rank) {
             sight.playhead = roll.steered;
@@ -217,7 +223,9 @@ impl Window {
         {
             self.link.send(call);
         }
-        self.deck.run(&mut self.review, &mut self.sight, now);
+        let inside = self.inside.scene();
+        self.deck
+            .run(&mut self.review, &mut self.sight, (now, inside));
         if matches!(self.review.playback().reading(), Reading::Rolling { .. }) {
             ctx.request_repaint();
         }

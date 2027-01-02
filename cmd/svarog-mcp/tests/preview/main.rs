@@ -36,6 +36,7 @@ use self::client::TestResult;
 use self::machine::{CEILING, fixture, machine};
 
 mod agent;
+mod block;
 mod ceiling;
 // Ce banc est un répertoire : sans ce chemin, `client` se chercherait à
 // côté de `main.rs` au lieu du client que les bancs du binaire partagent.

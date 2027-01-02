@@ -1,7 +1,8 @@
 //! Ce que `preview` rend : un objet qui dit ce que l'image montre, et
 //! l'image en bloc à côté, jamais en base64 dans l'objet (ADR 0007).
 //!
-//! `media_id` recopie le média regardé, `null` pour la timeline. `at` est
+//! `media_id` recopie le média regardé, `null` pour la timeline ; `block`,
+//! le bloc dont le contenu est regardé (SV-551), absent sinon. `at` est
 //! l'instant que la trame porte : celui de la trame qui contient l'instant
 //! demandé, sur la grille de la timeline ou sur celle du média — le calage
 //! se dit, il ne se tait pas (`compile/single.rs`, `medium.rs`). `read` dit
@@ -26,10 +27,13 @@ use super::sight::Seen;
 pub(super) fn answer(source: Source, seen: &Seen) -> CallToolResult {
     let mut fields = Map::new();
     let looked_at = match source {
-        Source::Timeline => Value::Null,
+        Source::Timeline | Source::Block(_) => Value::Null,
         Source::Media(id) => text(id),
     };
     fields.insert("media_id".to_owned(), looked_at);
+    if let Source::Block(id) = source {
+        fields.insert("block".to_owned(), text(id));
+    }
     time::write(&mut fields, "at", seen.frame.pts);
     fields.insert("width".to_owned(), json!(seen.frame.width));
     fields.insert("height".to_owned(), json!(seen.frame.height));

@@ -39,12 +39,12 @@ fn shown(review: &Review) -> Option<Shot> {
 #[test]
 fn three_aims_during_a_render_send_one_more_image_at_the_last() -> TestResult {
     let mut review = attached()?;
-    assert_eq!(review.frame(frame(0)?), Some(Call::Frame(frame(0)?)));
+    assert_eq!(review.frame(frame(0)?), Some(Call::Frame(frame(0)?, None)));
     for num in [1, 2, 3] {
         assert_eq!(review.frame(frame(num)?), None);
     }
     let next = review.deliver(Delivery::Framed(Ok(shot(frame(0)?))))?;
-    assert_eq!(next, Some(Call::Frame(frame(3)?)));
+    assert_eq!(next, Some(Call::Frame(frame(3)?, None)));
     assert_eq!(review.deliver(Delivery::Framed(Ok(shot(frame(3)?))))?, None);
     assert_eq!(shown(&review), Some(shot(frame(3)?)));
     Ok(())
@@ -59,12 +59,12 @@ fn three_aims_during_a_render_send_one_more_image_at_the_last() -> TestResult {
 fn a_reread_scene_asks_again_for_the_image_of_the_same_instant() -> TestResult {
     let mut review = attached()?;
     let at = frame(36)?;
-    assert_eq!(review.frame(at), Some(Call::Frame(at)));
+    assert_eq!(review.frame(at), Some(Call::Frame(at, None)));
     review.deliver(Delivery::Framed(Ok(shot(at))))?;
     assert_eq!(review.frame(at), None);
     assert_eq!(review.reread(), Some(Call::Reread));
     review.deliver(read(None)?)?;
-    assert_eq!(review.frame(at), Some(Call::Frame(at)));
+    assert_eq!(review.frame(at), Some(Call::Frame(at, None)));
     Ok(())
 }
 
@@ -76,9 +76,12 @@ fn a_reread_scene_asks_again_for_the_image_of_the_same_instant() -> TestResult {
 #[test]
 fn a_refused_image_keeps_the_last_one_and_says_why() -> TestResult {
     let mut review = attached()?;
-    assert_eq!(review.frame(frame(0)?), Some(Call::Frame(frame(0)?)));
+    assert_eq!(review.frame(frame(0)?), Some(Call::Frame(frame(0)?, None)));
     review.deliver(Delivery::Framed(Ok(shot(frame(0)?))))?;
-    assert_eq!(review.frame(frame(48)?), Some(Call::Frame(frame(48)?)));
+    assert_eq!(
+        review.frame(frame(48)?),
+        Some(Call::Frame(frame(48)?, None))
+    );
     review.deliver(Delivery::Framed(Err(Said::Unexpected)))?;
     let Phase::Attached(desk) = review.phase() else {
         return Err("plus de scène".into());

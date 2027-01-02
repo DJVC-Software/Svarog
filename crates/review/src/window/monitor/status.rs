@@ -6,12 +6,12 @@
 //! rendu que la lecture attend, plutôt qu'une image figée sans un mot
 //! (SV-481).
 
-use super::Tape;
-use crate::domain::{Desk, Fallback, Reading, Said, Scene, Subtitles};
+use super::Feed;
+use crate::domain::{Fallback, Reading, Said, Scene, Subtitles};
 
-/// Ce que la lecture laisse à dire de la scène de `desk`.
-pub(super) fn status(desk: &Desk, tape: &Tape<'_>) -> Option<String> {
-    let scene = desk.scene();
+/// Ce que la lecture laisse à dire de la scène de `feed`.
+pub(super) fn status(feed: &Feed<'_>) -> Option<String> {
+    let (scene, tape) = (feed.scene, feed.tape);
     match tape.reading {
         Reading::Preparing(None) => Some("rendu de la lecture".to_owned()),
         Reading::Preparing(Some(percent)) => Some(format!("rendu de la lecture {percent} %")),
@@ -26,7 +26,7 @@ pub(super) fn status(desk: &Desk, tape: &Tape<'_>) -> Option<String> {
             let said: Vec<String> = [
                 apart(scene, clips),
                 titled(scene, reel.texts.as_deref().unwrap_or_default()),
-                captioned(desk.subtitles(), &reel.captions),
+                captioned(feed.subtitles, &reel.captions),
             ]
             .into_iter()
             .flatten()

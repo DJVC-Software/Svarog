@@ -182,20 +182,23 @@ impl Window {
             return None;
         };
         let free = !desk.busy() && !self.hand.holding();
-        points::act(desk.scene(), &mut self.sight, mark, free).map(Ask::Write)
+        let scene = self.inside.scene().unwrap_or(desk.scene());
+        let edit = points::act(scene, &mut self.sight, mark, free);
+        self.inside.tagged(edit).map(Ask::Write)
     }
 
-    /// L'écriture que la touche de `action` demanderait.
+    /// L'écriture que la touche de `action` demanderait, sur la scène que
+    /// la timeline montre : bloc ouvert, elle écrit son contenu (SV-551).
     fn edit(&mut self, action: Action) -> Option<Ask> {
         let Phase::Attached(desk) = self.review.phase() else {
             return None;
         };
         let edit = self.hand.act(
-            desk.scene(),
+            self.inside.scene().unwrap_or(desk.scene()),
             &self.sight.stage(&std::sync::Arc::default()),
             action,
-        )?;
-        Some(Ask::Write(edit))
+        );
+        self.inside.tagged(edit).map(Ask::Write)
     }
 
     /// Tous les clips de la scène choisis, comme un rectangle qui les
@@ -204,7 +207,7 @@ impl Window {
         let Phase::Attached(desk) = self.review.phase() else {
             return;
         };
-        let lanes = desk.scene().lanes();
+        let lanes = self.inside.scene().unwrap_or(desk.scene()).lanes();
         let items = lanes.iter().flat_map(|lane| lane.clips.items());
         let clips = items.map(|block| block.id.clone()).collect();
         self.hand.swept(Swept::Picked {

@@ -16,6 +16,12 @@ impl Window {
         let Phase::Attached(desk) = self.review.phase() else {
             return;
         };
+        // Les sous-titres sont au temps du projet, pas d'un bloc ouvert
+        // (SV-551), et le serveur les y refuse.
+        if self.inside.block().is_some() {
+            self.review.serve(None);
+            return;
+        }
         let served = served(&mut self.screen.titles.overlay, desk);
         self.review.serve(served);
     }

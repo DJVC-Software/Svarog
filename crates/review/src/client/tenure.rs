@@ -29,15 +29,14 @@ use std::time::Duration;
 
 use rmcp::service::{Peer, RoleClient};
 
-use svarog_timeline::{MixThresholds, Timecode};
+use svarog_timeline::MixThresholds;
 
 use super::{
     caption, check, create, describe, export, frame, glance, held, hush, import, play, read,
     shared, still, write,
 };
 use crate::domain::{
-    Aim, Delivery, Draft, Dropped, Edit, Glance, Hush, Op, Order, Pace, ProjectPath, Said, Served,
-    Still,
+    Aim, Delivery, Draft, Dropped, Edit, Glance, Hush, Op, Order, Pace, ProjectPath, Said, Still,
 };
 
 /// Le rythme de la fenêtre sur le serveur partagé.
@@ -205,9 +204,10 @@ impl Tenure {
         }
     }
 
-    /// L'image composée de la timeline à l'instant `at`, pour le moniteur,
-    /// ouverte et refermée en attache enfant comme une lecture.
-    pub(super) async fn frame(&self, peer: &Peer<RoleClient>, at: Timecode) -> Delivery {
+    /// L'image composée de la timeline à l'instant `at`, ou du contenu du
+    /// bloc nommé (SV-551), pour le moniteur, ouverte et refermée en
+    /// attache enfant comme une lecture.
+    pub(super) async fn frame(&self, peer: &Peer<RoleClient>, at: frame::Aimed) -> Delivery {
         match self {
             Self::Own(path) => frame::own(peer, path, at).await,
             Self::Held(_) | Self::Shared(_) | Self::Served(_) => frame::shared(peer, at).await,
@@ -232,13 +232,7 @@ impl Tenure {
     /// rendent encore (SV-366, SV-454) : en attache enfant, le projet
     /// ouvert puis refermé autour de `preview`, comme une image ; sur le
     /// serveur partagé, sans rien ouvrir.
-    pub(super) async fn play(
-        &self,
-        peer: &Peer<RoleClient>,
-        from: Timecode,
-        served: Option<Served>,
-    ) -> Delivery {
-        let asked = (from, served);
+    pub(super) async fn play(&self, peer: &Peer<RoleClient>, asked: play::Asked) -> Delivery {
         match self {
             Self::Own(path) => play::own(peer, path, asked).await,
             Self::Held(_) | Self::Shared(_) | Self::Served(_) => play::shared(peer, asked).await,

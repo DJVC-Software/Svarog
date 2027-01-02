@@ -24,7 +24,7 @@ const ALL: Modifiers = Modifiers::COMMAND.plus(Modifiers::SHIFT);
 
 /// [`accepts`], le média 1 étant un bloc imbriqué prêt, dont le contenu
 /// est trois secondes de plan1.
-fn blocked(method: &str, params: &Value) -> Reply {
+pub(super) fn blocked(method: &str, params: &Value) -> Reply {
     let content = content().unwrap_or_default();
     nested(
         method,
@@ -89,7 +89,7 @@ fn content() -> Result<Value, Box<dyn std::error::Error>> {
 }
 
 /// La scène où plan2 est un bloc imbriqué.
-fn with_block() -> Result<Shown, Box<dyn std::error::Error>> {
+pub(super) fn with_block() -> Result<Shown, Box<dyn std::error::Error>> {
     let mut shown = shown(blocked)?;
     shown.until_shown("Bloc 1")?;
     Ok(shown)

@@ -194,7 +194,11 @@ pub(super) fn show(ui: &mut Ui, mut parts: Parts<'_>) -> (Option<Ask>, bool) {
     let exported = parts.exporter.show(ui.ctx(), parts.presets, parts.export);
     help::show(ui.ctx());
     let bar = bar.or(exported);
-    keys::steer(ui, desk.scene(), parts.sight);
+    keys::steer(
+        ui,
+        parts.inside.scene().unwrap_or(desk.scene()),
+        parts.sight,
+    );
     parts.hand.settle(desk.busy());
     parts.hand.recue(desk.subtitles());
     let away = panes::Away::read(ui.ctx());

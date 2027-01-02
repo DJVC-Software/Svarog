@@ -88,7 +88,8 @@ impl Sight {
     ///
     /// # Errors
     ///
-    /// `no_project` sans projet ouvert ; `media_unknown_media` pour un
+    /// `no_project` sans projet ouvert ; `not_a_block` pour un bloc qui
+    /// n'en est pas un ; `media_unknown_media` pour un
     /// média que l'index ne connaît pas ; ceux de `medium.rs` pour un
     /// média sans image ou un instant hors de sa durée ;
     /// `unknown_subtitles` si le projet n'attache rien à `language` ;
@@ -108,6 +109,16 @@ impl Sight {
                 // Les sous-titres de l'export, par le même chemin que
                 // `render_start` : la trame ne peut pas en montrer d'autres.
                 subtitles: language.map(|tag| attached(service, tag)).transpose()?,
+            }),
+            // Le contenu d'un bloc se monte comme `timeline_inspect
+            // {block}` le lit (SV-551) ; ses sous-titres seraient ceux du
+            // projet, que `params.rs` refuse à côté de lui.
+            Source::Block(id) => Ok(Self::Timeline {
+                written: serde_json::to_value(service.block_timeline(id).map_err(ToolError::from)?)
+                    .map_err(|error| unreadable(&error))?,
+                media: Box::new(service.media().index().clone()),
+                at: wanted.at,
+                subtitles: None,
             }),
             Source::Media(id) => {
                 let entry = service.media().info(id).map_err(ToolError::from)?;

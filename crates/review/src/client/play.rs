@@ -98,9 +98,10 @@ struct Shard {
     ready: bool,
 }
 
-/// Ce que la lecture demande : l'instant d'où lire, et les répliques que
-/// la fenêtre ne dessine pas.
-type Asked = (Timecode, Option<Served>);
+/// Ce que la lecture demande : l'instant d'où lire, les répliques que
+/// la fenêtre ne dessine pas, et le bloc ouvert dont le contenu se lit
+/// (SV-551).
+pub(super) type Asked = (Timecode, Option<Served>, Option<String>);
 
 /// L'op `play` depuis `from` sur le projet que le processus tient.
 pub(super) async fn shared(peer: &Peer<RoleClient>, asked: Asked) -> Delivery {
@@ -135,7 +136,7 @@ pub(super) async fn own(peer: &Peer<RoleClient>, path: &ProjectPath, asked: Aske
 }
 
 /// `preview` op `play` que `asked` demande, et ce qu'il dit.
-async fn ask(peer: &Peer<RoleClient>, (from, served): Asked) -> Result<Played, Failure> {
+async fn ask(peer: &Peer<RoleClient>, (from, served, block): Asked) -> Result<Played, Failure> {
     let from = format!("{}/{}", from.num(), from.den());
     let mut arguments = JsonObject::from_iter([
         ("op".to_owned(), Value::from("play")),
@@ -146,6 +147,9 @@ async fn ask(peer: &Peer<RoleClient>, (from, served): Asked) -> Result<Played, F
     if let Some(served) = served {
         arguments.insert("subtitle_language".to_owned(), Value::from(served.language));
         arguments.insert("subtitle_cues".to_owned(), Value::from(served.cues));
+    }
+    if let Some(block) = block {
+        arguments.insert("block".to_owned(), Value::from(block));
     }
     let request = CallToolRequestParams::new("preview").with_arguments(arguments);
     played(call::<Answer>(peer, request).await?)

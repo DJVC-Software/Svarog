@@ -54,7 +54,8 @@ impl Window {
         let Phase::Attached(desk) = self.review.phase() else {
             return;
         };
-        if let Some(at) = keys::jump(desk.scene(), self.sight.playhead, Leap::Frame(count)) {
+        let scene = self.inside.scene().unwrap_or(desk.scene());
+        if let Some(at) = keys::jump(scene, self.sight.playhead, Leap::Frame(count)) {
             self.sight.playhead = at;
         }
     }

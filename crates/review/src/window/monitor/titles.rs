@@ -30,7 +30,7 @@ use svarog_timeline::Timecode;
 
 use super::Feed;
 use super::Screen;
-use crate::domain::{Desk, ItemId, Reading, Shot};
+use crate::domain::{Reading, Shot};
 use crate::overlay::{Captioned, Drawn, Overlay, Shown, drawn_at};
 use crate::window::Window;
 
@@ -64,32 +64,25 @@ impl Window {
 /// titres (SV-470) et les sous-titres (SV-479) que le moniteur y pose.
 pub(super) fn pictured(
     ui: &mut Ui,
-    desk: &Desk,
     screen: &mut Screen,
     (inner, feed, (shot, key)): (Rect, &Feed<'_>, (&Shot, (bool, u64))),
 ) {
     super::picture(ui, screen, inner, (shot, key));
     if key.0 {
         let fitted = (super::fit(inner, shot), shot.at);
-        let shown = (desk, feed.tape.reading, feed.draft);
-        paint(ui, screen, fitted, shown);
+        paint(ui, screen, fitted, feed);
     }
 }
 
-/// Les titres de la scène de `desk` posés sur l'image de l'instant `at`,
-/// montrée dans `fitted`, si la lecture `reading` les a ôtés de ses
-/// morceaux, le texte en cours de frappe, `draft`, à la place du sien ;
+/// Les titres de la scène de `feed` posés sur l'image de l'instant `at`,
+/// montrée dans `fitted`, si sa lecture les a ôtés de ses
+/// morceaux, le texte en cours de frappe à la place du sien ;
 /// puis les sous-titres de la langue lue.
-pub(super) fn paint(
-    ui: &Ui,
-    screen: &mut Screen,
-    (fitted, at): (Rect, Timecode),
-    (desk, reading, draft): (&Desk, &Reading, Option<(&ItemId, &str)>),
-) {
-    let Reading::Rolling { reel, .. } = reading else {
+pub(super) fn paint(ui: &Ui, screen: &mut Screen, (fitted, at): (Rect, Timecode), feed: &Feed<'_>) {
+    let Reading::Rolling { reel, .. } = feed.tape.reading else {
         return;
     };
-    let scene = desk.scene();
+    let (scene, draft) = (feed.scene, feed.draft);
     let frame = scene.facts().resolution;
     let titles = &mut screen.titles;
     let mut drawn = Vec::new();
@@ -103,7 +96,7 @@ pub(super) fn paint(
         };
         drawn = drawn_at(&mut titles.overlay, &shown);
     }
-    if let Some(subtitles) = desk.subtitles() {
+    if let Some(subtitles) = feed.subtitles {
         let captioned = Captioned {
             subtitles,
             at,

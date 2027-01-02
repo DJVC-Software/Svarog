@@ -22,6 +22,7 @@
 //! ([`Review::stop`]).
 
 mod flight;
+mod inside;
 mod served;
 
 pub use self::served::Served;
@@ -191,6 +192,9 @@ pub struct Playback {
     touched: bool,
     /// Les répliques que la fenêtre ne dessine pas (SV-479).
     served: Option<Served>,
+    /// Le bloc ouvert dans la fenêtre, que la lecture et le moniteur
+    /// montrent à la place du projet (SV-551).
+    block: Option<String>,
 }
 
 impl Playback {
@@ -204,6 +208,7 @@ impl Playback {
             answered_at: None,
             touched: false,
             served: None,
+            block: None,
         }
     }
 

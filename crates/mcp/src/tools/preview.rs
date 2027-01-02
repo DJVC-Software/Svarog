@@ -116,7 +116,10 @@ const DESCRIPTION: &str = "Montre une image, op frame : la trame de la timeline 
     sous-titres que le projet attache à cette langue, comme pour render_start ; incrustés, la \
     trame les porte comme l'export, karaoké compris ; livrés à côté, elle n'en porte rien. \
     Refusé avec media_id, et par unknown_subtitles si le projet n'attache rien à cette \
-    langue.";
+    langue. Op frame ou play avec block, le media_id d'un bloc imbriqué : le contenu du bloc \
+    à la place de la timeline, depuis zéro, tel que timeline_inspect {block} le lit, et non \
+    son pré-rendu ; la réponse de frame dit block. Refusé avec media_id ou \
+    subtitle_language, et par not_a_block sur un média qui n'est pas un bloc.";
 
 /// La route du domaine `preview` : un seul outil, composé.
 ///

@@ -37,14 +37,17 @@ struct Seen {
     height: u32,
 }
 
+/// L'instant d'une image, et le bloc dont le contenu se regarde (SV-551).
+pub(super) type Aimed = (Timecode, Option<String>);
+
 /// L'image de `at`, sur le projet que le processus tient.
-pub(super) async fn shared(peer: &Peer<RoleClient>, at: Timecode) -> Delivery {
+pub(super) async fn shared(peer: &Peer<RoleClient>, at: Aimed) -> Delivery {
     framed(shoot(peer, at).await)
 }
 
 /// Le projet de `path` ouvert, l'image de `at` rendue, puis le projet
 /// refermé.
-pub(super) async fn own(peer: &Peer<RoleClient>, path: &ProjectPath, at: Timecode) -> Delivery {
+pub(super) async fn own(peer: &Peer<RoleClient>, path: &ProjectPath, at: Aimed) -> Delivery {
     match opened(peer, path).await {
         Ok(_) => {}
         // Illisible, l'ouverture a peut-être ouvert : le projet est refermé,
@@ -82,9 +85,10 @@ fn framed(shot: Result<Shot, Failure>) -> Delivery {
     }
 }
 
-/// `preview` à l'instant `at`, et son image décodée.
-async fn shoot(peer: &Peer<RoleClient>, at: Timecode) -> Result<Shot, Failure> {
-    let arguments = JsonObject::from_iter([
+/// `preview` à l'instant `at`, dans le bloc nommé s'il en est un, et son
+/// image décodée.
+async fn shoot(peer: &Peer<RoleClient>, (at, block): Aimed) -> Result<Shot, Failure> {
+    let mut arguments = JsonObject::from_iter([
         ("op".to_owned(), Value::from("frame")),
         (
             "at".to_owned(),
@@ -92,6 +96,9 @@ async fn shoot(peer: &Peer<RoleClient>, at: Timecode) -> Result<Shot, Failure> {
         ),
         ("size".to_owned(), Value::from("medium")),
     ]);
+    if let Some(block) = block {
+        arguments.insert("block".to_owned(), Value::from(block));
+    }
     shot(peer, arguments).await
 }
 

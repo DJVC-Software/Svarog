@@ -70,6 +70,9 @@
 //! Espace y lit le montage que son serveur a rendu, ses images à la suite
 //! et son son, et le relit sans rendu (`review/playing.rs`).
 //!
+//! Un bloc ouvert d'un double-clic montre au moniteur l'image de son
+//! contenu, et non celle du projet au même instant (`review/inside.rs`).
+//!
 //! Lancée sans projet, la fenêtre montre l'accueil (SV-355) : un projet
 //! qu'on y crée est écrit par son serveur et relu par une seconde session,
 //! un projet qu'on y dépose s'ouvre et sa timeline se montre, et le projet
@@ -108,6 +111,8 @@ mod capture_connectors;
 mod capture_cover;
 #[path = "review/capture_drops.rs"]
 mod capture_drops;
+#[path = "review/capture_effect_list.rs"]
+mod capture_effect_list;
 #[path = "review/capture_effects.rs"]
 mod capture_effects;
 #[path = "review/capture_extensions.rs"]
@@ -233,6 +238,8 @@ mod hand;
 mod handles;
 #[path = "review/hushing.rs"]
 mod hushing;
+#[path = "review/inside.rs"]
+mod inside;
 #[path = "review/kit.rs"]
 mod kit;
 #[path = "review/loss.rs"]

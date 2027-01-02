@@ -16,10 +16,31 @@
 //!
 //! Un bloc qui n'en est plus un, ou dont la lecture n'a pas rendu le
 //! contenu, se referme : la timeline revient au projet.
+//!
+//! **Le bloc a son temps à lui** (SV-551) : à l'ouverture, la tête de
+//! lecture et les points d'entrée et de sortie du projet sont gardés, et
+//! la tête part de zéro dans le bloc ; au retour, ils reviennent. Le
+//! moniteur, l'inspecteur et le menu Montage lisent la scène du bloc, et
+//! leurs écritures passent par [`Inside::tagged`], comme celles de la
+//! timeline.
 
 use egui::{Context, Id, Ui};
+use svarog_timeline::Timecode;
 
+use super::Window;
+use super::points::Points;
+use super::timeline::Sight;
 use crate::domain::{Edit, Facts, Op, Phase, Scene};
+
+impl Window {
+    /// Le bloc ouvert suivi sur le projet montré, et dit au modèle, dont
+    /// le moniteur et la lecture demandent alors son contenu (SV-551).
+    pub(super) fn look_inside(&mut self, ctx: &Context) {
+        self.inside
+            .follow(ctx, self.review.phase(), &mut self.sight);
+        self.review.look_inside(self.inside.block());
+    }
+}
 
 /// Ce qu'un double-clic ou le fil d'Ariane demande pendant une image.
 #[derive(Clone, Debug)]
@@ -55,12 +76,22 @@ struct Opened {
     /// qui le change la fait tirer de nouveau.
     facts: Facts,
     scene: Scene,
+    /// Ce que le projet montrait à l'ouverture.
+    kept: Kept,
+}
+
+/// La tête de lecture et les points du projet, rendus au retour.
+#[derive(Debug, Clone, Copy)]
+struct Kept {
+    playhead: Timecode,
+    points: Points,
 }
 
 impl Inside {
     /// La demande de l'image d'avant prise, et la scène du bloc suivie
-    /// sur le projet que `phase` montre.
-    pub(super) fn follow(&mut self, ctx: &Context, phase: &Phase) {
+    /// sur le projet que `phase` montre ; la tête de lecture et les points
+    /// de `sight` gardés à l'ouverture, rendus au retour.
+    pub(super) fn follow(&mut self, ctx: &Context, phase: &Phase, sight: &mut Sight) {
         let asked = ctx.data_mut(|data| {
             let asked = data.get_temp::<Asked>(key());
             data.remove::<Asked>(key());
@@ -75,8 +106,40 @@ impl Inside {
             Some(Asked::Close) => None,
             None => self.opened.as_ref().map(|opened| opened.media.clone()),
         };
+        let was = self
+            .opened
+            .as_ref()
+            .map(|opened| (opened.media.clone(), opened.kept));
         let kept = self.opened.take();
         self.opened = media.and_then(|media| reopened(kept, desk.scene(), media));
+        self.carry(was, sight);
+    }
+
+    /// Le temps du projet gardé quand un bloc s'ouvre, et rendu quand on
+    /// en revient ; `was`, le bloc ouvert avant et ce qu'il gardait.
+    fn carry(&mut self, was: Option<(String, Kept)>, sight: &mut Sight) {
+        match (&mut self.opened, was) {
+            (Some(opened), Some((media, kept))) if opened.media == media => opened.kept = kept,
+            (Some(opened), was) => {
+                let project = Kept {
+                    playhead: sight.playhead,
+                    points: sight.points,
+                };
+                opened.kept = was.map_or(project, |(_, kept)| kept);
+                sight.playhead = Timecode::ZERO;
+                sight.points = Points::default();
+            }
+            (None, Some((_, kept))) => {
+                sight.playhead = kept.playhead;
+                sight.points = kept.points;
+            }
+            (None, None) => {}
+        }
+    }
+
+    /// Le média du bloc ouvert ; `None` dans le projet.
+    pub(super) fn block(&self) -> Option<&str> {
+        self.opened.as_ref().map(|opened| opened.media.as_str())
     }
 
     /// La scène du bloc ouvert ; `None` dans le projet.
@@ -144,5 +207,10 @@ fn reopened(kept: Option<Opened>, project: &Scene, media: String) -> Option<Open
         media,
         facts: project.facts().clone(),
         scene,
+        // Posé par `carry`, qui sait ce que le projet montrait.
+        kept: Kept {
+            playhead: Timecode::ZERO,
+            points: Points::default(),
+        },
     })
 }

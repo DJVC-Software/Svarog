@@ -48,7 +48,7 @@ impl Playback {
             return None;
         }
         self.flying = true;
-        Some(Call::Play(from, self.served.clone()))
+        Some(Call::Play(from, self.served.clone(), self.block.clone()))
     }
 
     /// La réponse de l'appel en vol, rendue telle quelle, en boîte, si
@@ -94,7 +94,11 @@ impl Playback {
         }
         self.flying = true;
         self.touched = false;
-        Some(Call::Play(self.from, self.served.clone()))
+        Some(Call::Play(
+            self.from,
+            self.served.clone(),
+            self.block.clone(),
+        ))
     }
 
     /// L'instant du prochain suivi ; `None` tant qu'un appel vole, ou que

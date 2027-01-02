@@ -69,7 +69,12 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   média généré (SV-513), Transformation, Couleur, puis les effets,
   Mouvement, Stabilisation — l'état de son analyse et « Annuler » au pied,
   en alerte tant que le clip se lit tel quel (SV-522) —, puis ceux
-  qu'apportent les extensions après ceux de Svarog (SV-510). Les
+  qu'apportent les extensions après ceux de Svarog (SV-510). Leur liste
+  « Ajouter un effet » range les effets sous le nom de leur paquet, un
+  intertitre en `MUTED` de taille 11 par paquet, et prend la plus grande
+  place libre au-dessus ou au-dessous du choix ; ce qui ne tient pas
+  défile, barre pleine, et le choix que les flèches prennent s'amène dans
+  la vue (SV-550). Les
   réglages d'un paramètre d'extension, d'effet ou de générateur, sont les
   mêmes partout (`inspector/control.rs`) : curseur avec unité et champ,
   bascule, carré de couleur et `#rrggbb`, liste, champ, `Parcourir…` ; rien
@@ -293,7 +298,12 @@ changent dans la même PR.
   pistes, « Projet » en bouton qui ramène, le nom du bloc en gras. Les
   gestes de la timeline y écrivent le contenu du bloc, chacun un pas de
   l'historique commun ; le bloc se pré-rend à nouveau, et le clip du projet
-  bascule quand le fichier est prêt.
+  bascule quand le fichier est prêt. **Le reste de l'écran suit le bloc**
+  (SV-551) : le moniteur montre l'image de son contenu et la lecture le
+  joue, à sa tête de lecture à lui, qui part de zéro ; l'inspecteur règle
+  le clip choisi dans le bloc, et le menu Montage y coupe et y pose ses
+  points. La tête de lecture et les points du projet reviennent au retour.
+  Les sous-titres du projet ne s'y dessinent pas.
 - **Le formulaire d'un outil d'extension** (onglet Extensions, SV-408)
   range ses champs dans l'ordre où l'extension les déclare, jamais par
   nom, et chaque champ se nomme par son libellé ; un nombre s'y tape à la

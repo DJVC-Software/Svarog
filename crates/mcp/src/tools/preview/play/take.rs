@@ -47,8 +47,9 @@ use super::cuts::pieces;
 pub(super) use super::job::job_of;
 use super::letters::picture;
 use super::live::split;
+pub(super) use super::piece::Piece;
 use super::print::{Montage, Side, fingerprint, piece_print};
-use super::prune::{Budget, PIECES, WHOLE};
+use super::prune::{PIECES, WHOLE};
 use super::stem::{Stem, stemmed};
 
 /// La langue des répliques que la fenêtre ne dessine pas, ses
@@ -60,27 +61,6 @@ pub(super) struct Cut {
     written: Value,
     media: MediaIndex,
     dir: PathBuf,
-}
-
-/// Un fichier de la lecture : fini, et provisoire tant qu'il se rend.
-pub(super) struct Piece {
-    /// Le fichier fini.
-    pub(super) file: PathBuf,
-    /// Le fichier que le rendu écrit, renommé à sa fin.
-    pub(super) part: PathBuf,
-    /// Ce que son répertoire garde des rendus d'avant.
-    pub(super) budget: Budget,
-}
-
-impl Piece {
-    /// `<dir>/<key>.mp4`, et son provisoire, sous `budget`.
-    pub(super) fn named(dir: &Path, key: &str, budget: Budget) -> Self {
-        Self {
-            file: dir.join(format!("{key}.mp4")),
-            part: dir.join(format!("{key}.part")),
-            budget,
-        }
-    }
 }
 
 /// Un morceau de l'image : son fichier, et l'intervalle qu'il rend ;
@@ -121,16 +101,28 @@ pub(super) struct Take {
 }
 
 impl Cut {
-    /// Ce que `service` sert du projet ouvert, copié.
+    /// Ce que `service` sert du projet ouvert, ou du contenu de son bloc
+    /// `block`, copié.
     ///
     /// # Errors
     ///
-    /// `no_project` sans projet ouvert ; [`ToolFailure::Broken`] si la
-    /// timeline ne s'écrit pas.
-    pub(super) fn taken(service: &ProjectService) -> Result<Self, ToolFailure> {
-        let editor = service.editor().map_err(ToolError::from)?;
+    /// `no_project` sans projet ouvert ; `not_a_block` pour un bloc qui
+    /// n'en est pas un ; [`ToolFailure::Broken`] si la timeline ne
+    /// s'écrit pas.
+    pub(super) fn taken(
+        service: &ProjectService,
+        block: Option<MediaId>,
+    ) -> Result<Self, ToolFailure> {
+        // Le contenu d'un bloc se lit comme `timeline_inspect {block}` le
+        // montre (SV-551).
+        let written = match block {
+            Some(block) => {
+                serde_json::to_value(service.block_timeline(block).map_err(ToolError::from)?)
+            }
+            None => serde_json::to_value(service.editor().map_err(ToolError::from)?.timeline()),
+        };
         Ok(Self {
-            written: serde_json::to_value(editor.timeline()).map_err(|error| broken(&error))?,
+            written: written.map_err(|error| broken(&error))?,
             media: service.media().index().clone(),
             dir: service.playback_dir().map_err(ToolError::from)?,
         })

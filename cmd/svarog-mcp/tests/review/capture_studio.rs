@@ -1,10 +1,10 @@
 //! L'image de la carte « Effets d'extension » avec le paquet « Studio
 //! son » (SV-548) : l'exemple copié dans le dossier des données du serveur
-//! et activé, la voix choisie, la réverbération, l'écho et la voix
-//! d'appareil ajoutés depuis l'inspecteur, le mélange tapé ; chaque
-//! geste écrit par le vrai serveur, qui le juge contre le manifeste. Ce
-//! que `just capture` écrit dans `target/captures/studio-son.png` et
-//! `studio-son-1280.png`.
+//! et activé, la voix choisie, la réverbération, l'écho, la voix
+//! d'appareil et la hauteur de voix ajoutés depuis l'inspecteur, le
+//! mélange tapé ; chaque geste écrit par le vrai serveur, qui le juge
+//! contre le manifeste. Ce que `just capture` écrit dans
+//! `target/captures/studio-son.png` et `studio-son-1280.png`.
 
 use std::error::Error as StdError;
 use std::fs;
@@ -70,6 +70,8 @@ fn the_sound_studio_card_is_written_as_pictures() -> Result<(), Box<dyn StdError
         "Réverbération · Studio son",
         "Écho · Studio son",
         "Voix d'appareil · Studio son",
+        // Huitième de la liste : caché sous les sept premiers avant SV-550.
+        "Hauteur de voix · Studio son",
     ] {
         if let Err(error) = add(&mut shown, effect) {
             painter.paint(&shown.harness).save(&root.join(LARGE))?;

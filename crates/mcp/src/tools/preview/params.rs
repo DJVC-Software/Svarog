@@ -41,6 +41,11 @@ use crate::roots::Roots;
 use crate::tools::paths::{self, ToolPath};
 use crate::tools::{ids, language, time};
 
+mod block;
+mod play;
+
+pub(super) use play::PlayParams;
+
 /// Largeur de l'image `small` d'une timeline.
 const SMALL: NonZeroU32 = match NonZeroU32::new(480) {
     Some(width) => width,
@@ -77,68 +82,6 @@ pub(super) enum PreviewParams {
     Play(PlayParams),
 }
 
-/// Paramètres de l'op `play` : c'est le projet ouvert qui se lit.
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub(super) struct PlayParams {
-    /// Instant d'où la lecture part, « num/den » ou « HH:MM:SS.mmm » : le
-    /// morceau qui le contient se rend le premier, puis le son, les
-    /// morceaux qui suivent, et ceux d'avant. Absent, le début.
-    #[serde(default)]
-    pub(super) from: Option<String>,
-    /// Vrai : le son se mixe chez qui lit (SV-469). Rien du son entier ne
-    /// se rend ; la réponse donne `sources`, le son de chaque média qu'un
-    /// clip mixable lit, décodé en WAV 48 kHz stéréo, et `stem`, le son
-    /// des seuls clips qui ne se mixent pas (effets, vitesse, envers,
-    /// ducking, fondu croisé). Faux par défaut.
-    #[serde(default)]
-    pub(super) live: bool,
-    /// Vrai : les titres se dessinent chez qui lit (SV-470). Les morceaux
-    /// de l'image se rendent sans les calques texte, et changer un titre
-    /// n'en rend aucun ; la réponse donne `texts`, les calques qui restent
-    /// dans l'image, chacun avec sa raison (`typewriter`). Faux par défaut.
-    #[serde(default)]
-    pub(super) live_text: bool,
-    /// Étiquette de langue des sous-titres que qui lit dessine lui-même
-    /// (SV-479), avec `subtitle_cues`. Absent, aucun sous-titre dans
-    /// l'image.
-    #[serde(default)]
-    pub(super) subtitle_language: Option<String>,
-    /// Les rangs, à partir de 0 dans l'ordre du fichier, des répliques de
-    /// `subtitle_language` que qui lit ne sait pas dessiner : incrustées,
-    /// elles entrent dans les morceaux qu'elles touchent, et la réponse
-    /// les nomme dans `subtitles`. Vide par défaut.
-    #[serde(default)]
-    pub(super) subtitle_cues: Vec<usize>,
-}
-
-impl PlayParams {
-    /// La langue des répliques que l'image doit porter, et leurs rangs ;
-    /// `None` sans langue ou sans réplique.
-    ///
-    /// # Errors
-    ///
-    /// `invalid_language` pour une étiquette hors du sous-ensemble admis.
-    pub(super) fn served(&self) -> Result<Option<(LanguageTag, Vec<usize>)>, ToolError> {
-        let Some(written) = self.subtitle_language.as_deref() else {
-            return Ok(None);
-        };
-        let language = language::read(written, "subtitle_language")?;
-        Ok((!self.subtitle_cues.is_empty()).then(|| (language, self.subtitle_cues.clone())))
-    }
-
-    /// L'instant d'où la lecture part.
-    ///
-    /// # Errors
-    ///
-    /// `invalid_time` si `from` n'est d'aucune des formes de l'ADR 0007.
-    pub(super) fn from(&self) -> Result<Timecode, ToolError> {
-        self.from
-            .as_deref()
-            .map_or(Ok(Timecode::ZERO), |from| time::read(from, "from"))
-    }
-}
-
 /// Paramètres de l'op `frame`.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -168,6 +111,13 @@ pub(super) struct FrameParams {
     /// `exclusive_params` avec `media_id`.
     #[serde(default)]
     pub(super) subtitle_language: Option<String>,
+    /// Le bloc imbriqué dont le contenu se regarde à la place de la
+    /// timeline du projet (SV-551), forme décimale de son `media_id` : sa
+    /// trame composée à l'instant `at` de son contenu, depuis zéro, telle
+    /// que `timeline_inspect {block}` le rend, et non son pré-rendu.
+    /// Refusé avec `media_id` et `subtitle_language`.
+    #[serde(default)]
+    pub(super) block: Option<String>,
 }
 
 /// La taille d'une image ; un cadre ou une source plus petits ne sont
@@ -190,6 +140,8 @@ pub(super) enum Size {
 pub(super) enum Source {
     /// La timeline du projet ouvert, montée.
     Timeline,
+    /// Le contenu d'un bloc imbriqué du projet, monté seul (SV-551).
+    Block(MediaId),
     /// Un média de son index, seul.
     Media(MediaId),
 }
@@ -213,13 +165,20 @@ impl FrameParams {
     /// # Errors
     ///
     /// `invalid_time` si `at` n'est d'aucune des deux formes de l'ADR
-    /// 0007 ; `invalid_id` si `media_id` n'est pas la forme décimale d'un
-    /// identifiant.
+    /// 0007 ; `invalid_id` si `media_id` ou `block` n'est pas la forme
+    /// décimale d'un identifiant ; `exclusive_params` pour `block` avec
+    /// `media_id` ou `subtitle_language`.
     pub(super) fn wanted(&self) -> Result<Wanted, ToolError> {
         let at = time::read(&self.at, "at")?;
-        let source = match self.media_id.as_deref() {
-            None => Source::Timeline,
-            Some(id) => Source::Media(ids::read(id, "media_id")?),
+        let beside = [
+            ("media_id", self.media_id.is_some()),
+            ("subtitle_language", self.subtitle_language.is_some()),
+        ];
+        let block = block::read(self.block.as_deref(), &beside)?;
+        let source = match (self.media_id.as_deref(), block) {
+            (_, Some(block)) => Source::Block(block),
+            (None, None) => Source::Timeline,
+            (Some(id), None) => Source::Media(ids::read(id, "media_id")?),
         };
         Ok(Wanted {
             at,

@@ -27,6 +27,7 @@
 mod aside;
 mod block;
 mod captions;
+mod feed;
 mod handles;
 mod lettered;
 mod menu;
@@ -46,11 +47,11 @@ mod veil;
 use std::fmt;
 
 use egui::{Color32, ColorImage, Frame, Rect, TextureHandle, TextureOptions, Ui, pos2, vec2};
-use svarog_timeline::{Timecode, TrackKind};
+use svarog_timeline::TrackKind;
 
 use super::{Ask, keys, meter};
-use crate::album::Album;
-use crate::domain::{Block, Desk, Edit, ItemId, Reading, Shot, Shuttle};
+use crate::domain::{Block, Desk, Edit, Reading, Shot};
+pub(super) use feed::{Feed, Tape};
 use lettered::Lettering;
 #[cfg(test)]
 pub(in crate::window) use lettered::{BODY, CORNER};
@@ -88,39 +89,6 @@ pub(super) struct Screen {
     lettering: Lettering,
     /// Les titres que la lecture dessine elle-même (SV-470).
     titles: titles::Titles,
-}
-
-/// Ce que l'écran donne au moniteur, à côté du bureau.
-pub(super) struct Feed<'a> {
-    pub(super) tape: &'a Tape<'a>,
-    /// Le clip ou le calque choisi.
-    pub(super) chosen: Option<&'a ItemId>,
-    pub(super) playhead: Timecode,
-    /// Vrai si une écriture peut partir : aucun appel en vol, aucun geste
-    /// tenu sur la timeline.
-    pub(super) free: bool,
-    /// Les pics que le vumètre général lit (SV-413), et la tête de lecture
-    /// pendant une lecture, `None` à l'arrêt.
-    pub(super) album: &'a Album,
-    pub(super) listening: Option<Timecode>,
-    /// Le texte du calque que l'on tape, que les titres montrent (SV-470).
-    pub(super) draft: Option<(&'a ItemId, &'a str)>,
-}
-
-/// Ce que la lecture donne au moniteur.
-pub(super) struct Tape<'a> {
-    /// L'image que le lecteur montre, et son rang.
-    pub(super) still: Option<(&'a Shot, u64)>,
-    /// Où en est la lecture du modèle.
-    pub(super) reading: &'a Reading,
-    /// Ce que le dernier lancement du lecteur laisse à dire.
-    pub(super) trouble: Option<&'static str>,
-    /// Le sens et la vitesse de la lecture qui défile (SV-481).
-    pub(super) shuttle: Option<Shuttle>,
-    /// La boucle entre l'entrée et la sortie est mise.
-    pub(super) looping: bool,
-    /// L'instant du morceau en rendu que la lecture attend.
-    pub(super) waiting: Option<Timecode>,
 }
 
 // À la main : la texture d'egui n'écrit rien d'elle-même ; son rang suffit.
@@ -164,24 +132,24 @@ pub(super) fn show(ui: &mut Ui, desk: &Desk, screen: &mut Screen, feed: &Feed<'_
         .monitor()
         .shot()
         .map(|(shot, rank)| (shot, (false, rank)));
-    let pressed = transport::show(ui, strip, &clock(desk, feed, rolling.is_some()));
+    let pressed = transport::show(ui, strip, &clock(feed, rolling.is_some()));
     let whole = Rect::from_min_max(area.min, pos2(area.right(), strip.top()));
     let (room, gauge) = whole.split_left_right_at_x(whole.right() - meter::MASTER_WIDTH);
-    show_master(ui, desk, gauge.shrink2(vec2(0.0, AROUND.1)), feed);
+    show_master(ui, gauge.shrink2(vec2(0.0, AROUND.1)), feed);
     let inner = Rect::from_min_max(
         room.min + vec2(AROUND.1, AROUND.0),
         room.max - vec2(AROUND.1, AROUND.1),
     );
     if let Some(seen) = rolling.or(fixed) {
-        titles::pictured(ui, desk, screen, (inner, feed, seen));
+        titles::pictured(ui, screen, (inner, feed, seen));
     }
     let menu = menu::offered(ui, inner);
     if let Some(press) = pressed {
-        return asked(desk, feed, press);
+        return asked(feed, press);
     }
     let armed = super::dropper::armed(ui.ctx());
     let edit = if let (Some(clip), Some((shot, _))) = (armed.as_ref(), rolling.or(fixed)) {
-        pick::show(ui, desk.scene(), (inner, shot), clip)
+        pick::show(ui, feed.scene, (inner, shot), clip)
     } else if on {
         None
     } else {
@@ -193,17 +161,17 @@ pub(super) fn show(ui: &mut Ui, desk: &Desk, screen: &mut Screen, feed: &Feed<'_
 
 /// L'horloge de la barre : la tête de lecture, la durée, et ce que la
 /// lecture fait ; `rolling` si une image de lecture est montrée.
-fn clock<'a>(desk: &Desk, feed: &'a Feed<'_>, rolling: bool) -> Clock<'a> {
+fn clock<'a>(feed: &'a Feed<'_>, rolling: bool) -> Clock<'a> {
     let tape = feed.tape;
     Clock {
         playhead: feed.playhead,
-        duration: desk.scene().facts().duration,
+        duration: feed.scene.facts().duration,
         on: matches!(
             tape.reading,
             Reading::Preparing(_) | Reading::Rolling { .. }
         ),
         kind: if rolling { PLAYING } else { COMPOSED },
-        status: status(desk, tape),
+        status: status(feed),
         shuttle: tape.shuttle,
         looping: tape.looping,
     }
@@ -211,8 +179,8 @@ fn clock<'a>(desk: &Desk, feed: &'a Feed<'_>, rolling: bool) -> Clock<'a> {
 
 /// Le vumètre général dans `gauge` : le mélange des pistes qu'on entend,
 /// à la tête de lecture pendant une lecture (SV-413).
-fn show_master(ui: &Ui, desk: &Desk, gauge: Rect, feed: &Feed<'_>) {
-    let scene = desk.scene();
+fn show_master(ui: &Ui, gauge: Rect, feed: &Feed<'_>) {
+    let scene = feed.scene;
     let sides = feed.listening.map(|at| {
         let lanes = scene.lanes().iter();
         let heard: Vec<_> = lanes
@@ -225,11 +193,11 @@ fn show_master(ui: &Ui, desk: &Desk, gauge: Rect, feed: &Feed<'_>) {
 
 /// Ce qu'un bouton de la barre demande : la lecture, ou la tête de
 /// lecture menée où sa touche la mènerait.
-fn asked(desk: &Desk, feed: &Feed<'_>, press: Press) -> Option<Ask> {
+fn asked(feed: &Feed<'_>, press: Press) -> Option<Ask> {
     match press {
         Press::Toggle => Some(Ask::Play),
         Press::Loop => Some(Ask::Loop),
-        Press::Leap(leap) => keys::jump(desk.scene(), feed.playhead, leap).map(Ask::Seek),
+        Press::Leap(leap) => keys::jump(feed.scene, feed.playhead, leap).map(Ask::Seek),
     }
 }
 
@@ -255,7 +223,7 @@ fn framed(
     screen: &mut Screen,
     ((room, inner), feed): ((Rect, Rect), &Feed<'_>),
 ) -> Option<Edit> {
-    let scene = desk.scene();
+    let scene = feed.scene;
     let (locked, block) = scene
         .lanes()
         .iter()

@@ -26,7 +26,7 @@ fn an_image_whose_opening_does_not_read_closes_and_answers_the_monitor() -> Test
         }
     }
     let mut bench = Bench::ready(unreadable)?;
-    let delivered = bench.ask(Call::Frame(Timecode::ZERO))?;
+    let delivered = bench.ask(Call::Frame(Timecode::ZERO, None))?;
     assert_eq!(delivered, Delivery::Framed(Err(Said::Unexpected)));
     assert_eq!(bench.asked(), ["project_open", "project_close"]);
     Ok(())

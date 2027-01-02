@@ -15,7 +15,7 @@ use super::{Shown, TestResult};
 
 /// Le menu « Fusion » ouvert, amené dans la vue, puis le mode `title`
 /// choisi.
-fn choose(shown: &mut Shown, title: &str) -> TestResult {
+pub(super) fn choose(shown: &mut Shown, title: &str) -> TestResult {
     let menu = |shown: &Shown| {
         shown
             .harness

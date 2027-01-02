@@ -787,6 +787,17 @@ Le contenu se lit et s'écrit sans désimbriquer, par le `media_id` du bloc
 - Refusé : un média qui n'est pas un bloc (`command`, source
   `not_a_block`) ; un contenu laissé vide (`nest_empty`), ou qui porterait
   une transition (`nest_transition`) ou un calque (`nest_wrong_kind`).
+- `preview {block}` (SV-551) montre ce contenu : `frame` sa trame composée
+  à l'instant `at` du bloc, `play` ses morceaux sur sa durée à lui. C'est
+  le contenu qui se compose, pas le pré-rendu : l'image suit un geste
+  fait dans le bloc sans attendre le fichier de `nested/`. La réponse de
+  `frame` dit `block`. Refusé avec `media_id` ou `subtitle_language`
+  (`exclusive_params`), et sur un média qui n'est pas un bloc
+  (`not_a_block`).
+
+```json
+{"name": "preview", "arguments": {"op": "frame", "at": "1/2", "block": "17"}}
+```
 
 ## Ce qu'il ne faut plus faire
 

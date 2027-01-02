@@ -272,7 +272,7 @@ pub(super) fn found(
     screen: &mut Screen,
     (inner, feed): (Rect, &Feed<'_>),
 ) -> Option<Edit> {
-    let scene = desk.scene();
+    let scene = feed.scene;
     let (locked, block) = scene
         .lanes()
         .iter()

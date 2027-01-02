@@ -44,6 +44,7 @@ mod job;
 mod letters;
 mod live;
 mod order;
+mod piece;
 mod print;
 mod prune;
 mod sound;
@@ -105,6 +106,7 @@ impl SvarogServer {
     pub(super) async fn play(&self, params: &PlayParams) -> Result<CallToolResult, ToolFailure> {
         let from = params.from()?;
         let served = params.served()?;
+        let block = params.block()?;
         let (cut, served) = {
             let service = self.project()?;
             let served = served
@@ -114,7 +116,7 @@ impl SvarogServer {
                 .transpose()?;
             // Un clip stabilisé se lit stabilisé dès que son analyse est
             // là, tel quel avant (SV-522).
-            let cut = Cut::taken(&service)?.with_media(self.steadied(&service, false));
+            let cut = Cut::taken(&service, block)?.with_media(self.steadied(&service, false));
             (cut, served)
         };
         let queue = self.renders().queue().await.map_err(ToolError::from)?;

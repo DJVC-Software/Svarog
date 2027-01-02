@@ -46,7 +46,7 @@ const IMPORT: Duration = Duration::from_secs(30 + 120 + 60);
 /// `attach` à tout appel.
 pub(super) fn of(call: &Call, attach: Duration) -> Duration {
     match call {
-        Call::Frame(_)
+        Call::Frame(..)
         | Call::Glance(_)
         | Call::Hush(_)
         | Call::Export(_)
