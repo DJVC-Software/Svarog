@@ -168,6 +168,8 @@ mod capture_sound;
 mod capture_steady;
 #[path = "review/capture_subject.rs"]
 mod capture_subject;
+#[path = "review/capture_subject_package.rs"]
+mod capture_subject_package;
 #[path = "review/capture_tabs.rs"]
 mod capture_tabs;
 #[path = "review/capture_text.rs"]
@@ -305,6 +307,10 @@ mod shelf_folder;
 mod shown;
 #[path = "review/site.rs"]
 mod site;
+#[path = "review/subject_package.rs"]
+mod subject_package;
+#[path = "review/subjects.rs"]
+mod subjects;
 #[path = "review/takes.rs"]
 mod takes;
 #[path = "review/unsaved.rs"]

@@ -129,6 +129,20 @@
       ]
     },
     {
+      "name": "suivi",
+      "title": "Suivi de mouvement",
+      "description": "Suit un visage ou un objet, recadre le clip sur lui, écarte les textes ou y accroche un clip. Demande OpenCV.",
+      "category": "montage",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 221276,
+      "sha256": "5ac799a6c8076f123a31bdeb0abcaa7159292d19f08c32c28cb0f64f508a386e",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-suivi-0.1.0/suivi-0.1.0.tar.gz",
+      "provides": [
+        "tools"
+      ]
+    },
+    {
       "name": "titres",
       "title": "Titres animés",
       "description": "Un bandeau bas, un titre d'ouverture, un compteur qui monte, un appel à s'abonner ; sur fond transparent. Demande Python 3 et pycairo.",

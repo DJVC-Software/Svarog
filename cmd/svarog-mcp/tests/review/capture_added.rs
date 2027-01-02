@@ -174,9 +174,12 @@ pub(super) fn typed(shown: &mut Shown, label: &str, text: &str) -> Result<(), Bo
 }
 
 /// L'inspecteur défilé jusqu'à la carte, qu'un écran de 720 points ne
-/// montre pas entière sous les autres.
+/// montre pas entière sous les autres. La molette tourne sur l'en-tête
+/// « Clip », en haut : celui de la carte est sous le bas de l'écran, où
+/// elle ne ferait rien défiler. Le défilement fait passer les curseurs
+/// de la carte sous le pointeur, qui n'en règlent aucun (SV-544).
 pub(super) fn unrolled(shown: &mut Shown) {
-    if let Some(head) = shown.harness.query_by_label("Effets d'extension") {
+    if let Some(head) = shown.harness.query_by_label("Clip") {
         head.hover();
     }
     shown.harness.event(egui::Event::MouseWheel {

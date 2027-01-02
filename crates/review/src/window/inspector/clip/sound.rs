@@ -7,7 +7,7 @@ use egui::{RichText, Sense, Ui, vec2};
 use svarog_timeline::{ClipSound, Edge, Pan, Timecode, Volume};
 
 use super::super::super::rack::{
-    PAN, PAN_WIDTH, VOLUME_WIDTH, pan_knob, read_decibels, volume_knob,
+    Grip, PAN, PAN_WIDTH, VOLUME_WIDTH, pan_knob, read_decibels, volume_knob,
 };
 use super::super::super::style::MUTED;
 use super::super::column;
@@ -82,7 +82,7 @@ fn pan(ui: &mut Ui, clip: &Clip<'_>, open: bool) -> Option<i32> {
     let (place, _) = ui.allocate_exact_size(vec2(PAN_WIDTH, 20.0), Sense::hover());
     let id = field_id(&clip.block.id, PAN);
     let value = clip.block.sound.unwrap_or_default().pan;
-    let asked = pan_knob(ui, (place, id), value, open);
+    let asked = pan_knob(ui, (place, id), value, Grip::held(open));
     ui.end_row();
     asked
 }
@@ -96,7 +96,12 @@ fn volume(ui: &mut Ui, clip: &Clip<'_>, typed: &mut String, open: bool) -> (Opti
     let asked = ui.horizontal(|ui| {
         let (place, _) = ui.allocate_exact_size(vec2(VOLUME_WIDTH, 20.0), Sense::hover());
         let value = clip.block.sound.unwrap_or_default().volume;
-        let dragged = volume_knob(ui, (place, field_id(id, VOLUME), VOLUME), value, open);
+        let dragged = volume_knob(
+            ui,
+            (place, field_id(id, VOLUME), VOLUME),
+            value,
+            Grip::held(open),
+        );
         let entered = gauge::entry(ui, (field_id(id, DECIBELS), DECIBELS), typed, open);
         ui.label(RichText::new("dB").color(MUTED));
         (dragged, entered)

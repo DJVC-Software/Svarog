@@ -72,7 +72,7 @@ fn carrying(method: &str, params: &Value, effects: &Value) -> Reply {
 }
 
 /// Le clip 7 portant le grain puis l'écho de Rétro.
-fn both(method: &str, params: &Value) -> Reply {
+pub(super) fn both(method: &str, params: &Value) -> Reply {
     carrying(method, params, &two())
 }
 

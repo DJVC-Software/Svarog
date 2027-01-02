@@ -1,0 +1,9 @@
+# Le paquet Suivi de mouvement (SV-545) : un visage ou un objet suivi par
+# OpenCV dans le clip choisi, le fichier de suivi écrit dans le dossier
+# `suivi/` du projet, puis branché sur le recadrage, l'évitement des textes
+# ou un second clip qui suit le sujet.
+name = "suivi"
+title = "Suivi de mouvement"
+version = "0.1.0"
+description = "Suit un visage ou un objet, recadre le clip sur lui, écarte les textes ou y accroche un clip. Demande OpenCV."
+command = ["python3", "main.py"]

@@ -8,10 +8,20 @@
 //! scène, et le relâchement ne demande rien. Le double-clic demande la
 //! valeur neutre.
 //!
-//! **La molette règle aussi**, un pas par cran ; la molette n'ayant pas de
-//! relâchement, la valeur part quand elle s'est tue [`QUIET`] secondes. La
-//! molette sur le réglage ne fait pas défiler la bande des pistes : le
-//! réglage la prend (`input.rs` la lit après lui).
+//! **Dans la colonne des pistes, la molette règle aussi**, un pas par
+//! cran ; la molette n'ayant pas de relâchement, la valeur part quand elle
+//! s'est tue [`QUIET`] secondes. La molette sur le réglage ne fait pas
+//! défiler la bande des pistes : le réglage la prend (`input.rs` la lit
+//! après lui).
+//!
+//! **Dans l'inspecteur, jamais** ([`Grip::Held`], SV-544) : la molette y
+//! fait défiler les cartes, et le défilement amène un réglage sous le
+//! pointeur. S'il la prenait, il mangerait la suite du défilement et
+//! réglerait le clip sans qu'on l'ait voulu.
+//!
+//! **Un réglage qui n'est plus tenu montre la valeur de la scène.** Un
+//! glissé dont la fenêtre n'a pas vu le relâchement (le réglage replié ou
+//! sorti de la vue sous le bouton) ne laisse rien de gardé.
 
 use egui::{Align2, Color32, FontId, Id, Key, Rect, Response, Sense, Stroke, Ui, Vec2, WidgetInfo};
 
@@ -32,8 +42,32 @@ pub(in crate::window) struct Fader<'a> {
     pub(in crate::window) neutral: i32,
     /// Combien d'unités un point glissé ajoute, et un cran de molette.
     pub(in crate::window) steps: (f32, f32),
-    /// Vrai s'il prend le pointeur.
-    pub(in crate::window) enabled: bool,
+    /// Ce qu'il prend du pointeur.
+    pub(in crate::window) grip: Grip,
+}
+
+/// Ce qu'un réglage prend du pointeur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::window) enum Grip {
+    /// Rien : il se lit seulement.
+    Off,
+    /// Le glissé et le double-clic, pas la molette : l'inspecteur, qui
+    /// défile sous elle (SV-544).
+    Held,
+    /// Le glissé, le double-clic et la molette : la colonne des pistes.
+    Wheeled,
+}
+
+impl Grip {
+    /// [`Grip::Held`] si `enabled`, sinon [`Grip::Off`].
+    pub(in crate::window) const fn held(enabled: bool) -> Self {
+        if enabled { Self::Held } else { Self::Off }
+    }
+
+    /// [`Grip::Wheeled`] si `enabled`, sinon [`Grip::Off`].
+    pub(in crate::window) const fn wheeled(enabled: bool) -> Self {
+        if enabled { Self::Wheeled } else { Self::Off }
+    }
 }
 
 /// Ce que le réglage montre d'une valeur : son texte, la place de son
@@ -63,10 +97,10 @@ impl Fader<'_> {
         place: Rect,
         (value, face): (i32, &dyn Fn(i32) -> Face),
     ) -> Option<i32> {
-        let sense = if self.enabled {
-            Sense::click_and_drag()
-        } else {
+        let sense = if self.grip == Grip::Off {
             Sense::hover()
+        } else {
+            Sense::click_and_drag()
         };
         let response = ui.interact(place, self.id, sense);
         let before: Option<Hold> = ui.ctx().data(|data| data.get_temp(self.id));
@@ -116,7 +150,10 @@ impl Fader<'_> {
                 .map(|hold| self.whole(hold.value));
             return (None, asked);
         }
-        if response.hovered() && self.enabled {
+        if !response.dragged() {
+            hold = hold.filter(|hold| hold.wheeled.is_some());
+        }
+        if response.hovered() && self.grip == Grip::Wheeled {
             hold = self.wheel(ui, hold.unwrap_or(start)).or(hold);
         }
         self.settled(ui, hold)
@@ -211,8 +248,13 @@ impl Fader<'_> {
             FontId::proportional(11.0),
             text,
         );
+        let how = if self.grip == Grip::Wheeled {
+            "glisser ou molette pour régler"
+        } else {
+            "glisser pour régler"
+        };
         let _ = response.clone().on_hover_text(format!(
-            "{} : glisser ou molette pour régler, double-clic pour la valeur neutre, Échap annule",
+            "{} : {how}, double-clic pour la valeur neutre, Échap annule",
             self.label
         ));
     }

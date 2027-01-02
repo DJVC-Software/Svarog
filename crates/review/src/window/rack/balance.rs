@@ -1,11 +1,12 @@
 //! Le panoramique d'une piste ou d'un clip (SV-413), réglé comme le volume
-//! (`fader.rs`) : glissé, à la molette, le double-clic au centre. Il se lit
+//! (`fader.rs`) : glissé, à la molette dans la colonne des pistes, le
+//! double-clic au centre. Il se lit
 //! « C » au centre, « G 40 » à gauche, « D 40 » à droite, comme sur une
 //! console française.
 
 use egui::{Id, Rect, Ui};
 
-use super::fader::{Face, Fader};
+use super::fader::{Face, Fader, Grip};
 
 /// Le libellé du réglage.
 pub(in crate::window) const PAN: &str = "Panoramique";
@@ -15,12 +16,12 @@ pub(in crate::window) const WIDTH: f32 = 44.0;
 const STEPS: (f32, f32) = (1.0, 5.0);
 
 /// Le réglage du panoramique `value` dans `place`, sous l'identifiant
-/// `id`, actif si `enabled` ; le panoramique que le geste fini demande.
+/// `id`, qui prend du pointeur ce que dit `grip` ; le panoramique que le geste fini demande.
 pub(in crate::window) fn knob(
     ui: &Ui,
     (place, id): (Rect, Id),
     value: i32,
-    enabled: bool,
+    grip: Grip,
 ) -> Option<i32> {
     let fader = Fader {
         id,
@@ -28,7 +29,7 @@ pub(in crate::window) fn knob(
         range: (-100, 100),
         neutral: 0,
         steps: STEPS,
-        enabled,
+        grip,
     };
     fader.show(ui, place, (value, &face))
 }

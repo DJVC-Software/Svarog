@@ -1,5 +1,6 @@
 //! Le volume d'une piste (SV-378) ou d'un clip (SV-391), réglé comme sur
-//! une console (SV-413) : glissé, à la molette, le double-clic à 100 %, et
+//! une console (SV-413) : glissé, à la molette dans la colonne des pistes
+//! (pas dans l'inspecteur, SV-544), le double-clic à 100 %, et
 //! lu en pour cent **et** en décibels, « 70 % · −3,1 dB ».
 //!
 //! Le geste est celui de tout réglage glissé (`fader.rs`) : un seul
@@ -9,7 +10,7 @@
 
 use egui::{Id, Rect, Ui};
 
-use super::fader::{Face, Fader};
+use super::fader::{Face, Fader, Grip};
 
 /// Le libellé du réglage d'une piste, que le survol montre aussi.
 const VOLUME: &str = "Volume";
@@ -21,25 +22,20 @@ const MAX: u16 = 400;
 const STEPS: (f32, f32) = (2.0, 5.0);
 
 /// Le réglage du volume `value` de la piste d'identifiant `track` dans
-/// `place`, actif si `enabled` ; le volume que le geste fini demande.
-pub(super) fn show(
-    ui: &Ui,
-    place: Rect,
-    (track, value): (&str, u16),
-    enabled: bool,
-) -> Option<u16> {
+/// `place`, qui prend du pointeur ce que dit `grip` ; le volume que le geste fini demande.
+pub(super) fn show(ui: &Ui, place: Rect, (track, value): (&str, u16), grip: Grip) -> Option<u16> {
     let id = ui.id().with((VOLUME, track));
-    knob(ui, (place, id, VOLUME), value, enabled)
+    knob(ui, (place, id, VOLUME), value, grip)
 }
 
 /// Le réglage d'un volume `value` dans `place`, sous l'identifiant `id`
-/// et le libellé `label`, actif si `enabled` ; le volume que le geste fini
+/// et le libellé `label`, qui prend du pointeur ce que dit `grip` ; le volume que le geste fini
 /// demande. Celui d'une piste, et celui d'un clip dans l'inspecteur.
 pub(in crate::window) fn knob(
     ui: &Ui,
     (place, id, label): (Rect, Id, &str),
     value: u16,
-    enabled: bool,
+    grip: Grip,
 ) -> Option<u16> {
     let fader = Fader {
         id,
@@ -47,7 +43,7 @@ pub(in crate::window) fn knob(
         range: (0, i32::from(MAX)),
         neutral: 100,
         steps: STEPS,
-        enabled,
+        grip,
     };
     let asked = fader.show(ui, place, (i32::from(value), &face))?;
     u16::try_from(asked).ok()

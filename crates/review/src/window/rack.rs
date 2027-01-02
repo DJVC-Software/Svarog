@@ -54,7 +54,7 @@ pub(super) const REMOVE: &str = "Retirer la piste";
 pub(super) const ADD: &str = "+ Piste";
 pub(super) use balance::WIDTH as PAN_WIDTH;
 pub(super) use balance::{PAN, knob as pan_knob};
-pub(super) use fader::{Face, Fader};
+pub(super) use fader::{Face, Fader, Grip};
 #[cfg(test)]
 pub(super) use guide::GUIDE;
 pub(super) use guide::{TINT as GUIDE_TINT, WIDTH as GUIDE_WIDTH};
@@ -127,7 +127,7 @@ pub(super) fn volume(
     free: bool,
 ) -> Option<Edit> {
     let held = (lane.track_id.0.as_str(), lane.volume);
-    let asked = volume::show(ui, place, held, free && !lane.locked)?;
+    let asked = volume::show(ui, place, held, Grip::wheeled(free && !lane.locked))?;
     Edit::set_track(scene, &lane.track_id, TrackSetting::Volume(asked))
 }
 
@@ -140,7 +140,12 @@ pub(super) fn pan(
     free: bool,
 ) -> Option<Edit> {
     let id = ui.id().with((PAN, &lane.track_id.0));
-    let asked = balance::knob(ui, (place, id), lane.pan, free && !lane.locked)?;
+    let asked = balance::knob(
+        ui,
+        (place, id),
+        lane.pan,
+        Grip::wheeled(free && !lane.locked),
+    )?;
     Edit::set_track(scene, &lane.track_id, TrackSetting::Pan(asked))
 }
 

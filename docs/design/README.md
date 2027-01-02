@@ -257,6 +257,10 @@ changent dans la même PR.
 - Un réglage numérique **se glisse** horizontalement sur sa valeur, se tape
   après un double-clic, et revient à sa valeur neutre par double-clic ou par
   « Réinitialiser ».
+- **La molette fait défiler l'inspecteur, jamais un réglage** (SV-544) :
+  un curseur qu'elle croise ou survole garde sa valeur. Seuls le volume et
+  le panoramique de la colonne des pistes se règlent à la molette, comme
+  sur une console.
 - Une valeur exacte de l'inspecteur (vitesse, fondus, durées, volume d'un
   clip, opacité) est un **curseur avec unité** : le curseur, sa plage et
   son pas, compté en pas entiers (pour cent, images), puis un champ à côté

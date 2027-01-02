@@ -3,9 +3,10 @@
 //! l'image figée se glissent comme un volume, et se tapent à côté.
 //!
 //! **Un curseur, un champ, une unité.** Le curseur est le réglage glissé
-//! de la console (`rack/fader.rs`) : sa plage, son pas par point et par
-//! cran de molette, le double-clic pour la valeur par défaut, Échap qui
-//! annule, et un seul appel au relâchement. Il compte en pas entiers —
+//! de la console (`rack/fader.rs`) : sa plage, son pas par point, le
+//! double-clic pour la valeur par défaut, Échap qui annule, et un seul
+//! appel au relâchement. Pas la molette, qui fait défiler l'inspecteur
+//! (SV-544). Il compte en pas entiers —
 //! pour cent, trames — et sa valeur lâchée se dit au domaine dans sa
 //! forme exacte. Le champ, lui, garde la saisie exacte de toujours :
 //! `1/3` reste un tiers, `0,5` une demi-seconde (`domain/edit/speed.rs`),
@@ -14,7 +15,7 @@
 use egui::{Id, Response, RichText, Sense, TextEdit, Ui, vec2};
 use svarog_timeline::{FrameRate, Timecode};
 
-use super::super::rack::{Face, Fader};
+use super::super::rack::{Face, Fader, Grip};
 use super::super::style::MUTED;
 use super::column;
 use super::sheet::ENTER;
@@ -43,7 +44,8 @@ pub(super) struct Gauge<'a> {
     pub(super) range: (i32, i32),
     /// La valeur par défaut, que le double-clic demande.
     pub(super) neutral: i32,
-    /// Combien de pas un point glissé ajoute, et un cran de molette.
+    /// Combien de pas un point glissé ajoute, et un cran de molette
+    /// (que l'inspecteur ne lit pas, SV-544).
     pub(super) steps: (f32, f32),
     /// Vrai si une écriture peut partir.
     pub(super) open: bool,
@@ -93,7 +95,7 @@ impl Gauge<'_> {
             range: self.range,
             neutral: self.neutral,
             steps: self.steps,
-            enabled: self.open,
+            grip: Grip::held(self.open),
         };
         let (low, high) = self.range;
         let span = f64::from(high - low).max(1.0);
