@@ -243,7 +243,7 @@ fn sources(ui: &mut Ui, desk: &Desk, parts: &mut Parts<'_>) -> Option<Ask> {
         return lettering::kept::panel(ui, desk, parts);
     }
     if *parts.shaped {
-        shapes::show(ui);
+        shapes::show(ui, parts.offers);
         return None;
     }
     if parts.checks.open {

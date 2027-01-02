@@ -25,15 +25,15 @@ use crate::error::{ToolError, text, tool_error};
 use crate::tools::timeline::items;
 
 use super::params::{Edit, Op, Seen, Times};
-use super::{added, batch};
+use super::{added, batch, passage};
 use crate::error::ToolFailure;
 use crate::server::SvarogServer;
 use svarog_project::ProjectService;
 
 impl SvarogServer {
     /// `edit` jugé contre la timeline de `service`, ou contre le contenu
-    /// de `block` qu'il écrit (SV-526) : les effets d'extension contre
-    /// leur manifeste (`added.rs`), puis la garde de `seen` (`stale.rs`).
+    /// de `block` qu'il écrit (SV-526) : les effets et les transitions
+    /// d'extension contre leur manifeste (`added.rs`, `passage.rs`), puis la garde de `seen` (`stale.rs`).
     pub(super) fn judged(
         &self,
         service: &ProjectService,
@@ -49,6 +49,7 @@ impl SvarogServer {
             None => service.editor().map_err(ToolError::from)?.timeline(),
         };
         added::checked(edit, timeline, self.effects())?;
+        passage::checked(edit, timeline, self.effects())?;
         match edit {
             Edit::One(op) => check(timeline, op)?,
             Edit::Batch(ops) => batch::check(timeline, ops)?,

@@ -197,6 +197,7 @@ fn shaped<'a>(inspected: &Inspected<'a>) -> Option<shape::Shaped<'a>> {
         lane,
         fade: lane.fade(at)?,
         free: inspected.free,
+        offers: inspected.offers,
     })
 }
 

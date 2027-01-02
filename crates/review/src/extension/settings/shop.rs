@@ -220,6 +220,7 @@ fn provides(words: &[String]) -> String {
             "panel" => "onglet ou carte",
             "generator" => "générateurs de médias",
             "effect" => "effets",
+            "transition" => "transitions",
             other => other,
         })
         .collect();

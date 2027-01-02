@@ -47,6 +47,7 @@ mod marking;
 mod mixing;
 mod moving;
 mod naming;
+mod passing;
 mod picturing;
 mod placing;
 mod refusals;

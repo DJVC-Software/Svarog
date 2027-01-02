@@ -2,7 +2,8 @@
 //! que la carte « Effets d'extension » de l'inspecteur les propose : le nom
 //! et le titre de leur extension, et leur définition jugée. Et leurs
 //! générateurs de médias (SV-513), que « Nouveau média généré… » propose
-//! et dont la carte « Généré par … » dessine les paramètres.
+//! et dont la carte « Généré par … » dessine les paramètres. Et leurs
+//! transitions (SV-552, `offers/passages.rs`).
 //!
 //! Le serveur tient le même livre de son côté (`cmd/svarog-mcp/src/
 //! effects.rs`), lu des mêmes dossiers ; c'est lui qui juge et qui rend.
@@ -14,6 +15,10 @@ use svarog_render::EffectDef;
 use svarog_timeline::{EffectToken, ExtensionEffect};
 
 use super::catalog::Found;
+
+mod passages;
+
+pub use passages::Passage;
 
 /// Un effet offert.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,10 +48,12 @@ pub struct Maker {
 pub struct Offers {
     effects: Vec<Offer>,
     makers: Vec<Maker>,
+    transitions: Vec<Passage>,
 }
 
 impl Offers {
-    /// Les effets et les générateurs des extensions valides de `actives`.
+    /// Les effets, les générateurs et les transitions des extensions
+    /// valides de `actives`.
     #[must_use]
     pub fn of(actives: &[Found]) -> Self {
         let manifests = || {
@@ -74,7 +81,11 @@ impl Offers {
                 })
             })
             .collect();
-        Self { effects, makers }
+        Self {
+            effects,
+            makers,
+            transitions: passages::of(manifests()),
+        }
     }
 
     /// Tous les effets offerts.

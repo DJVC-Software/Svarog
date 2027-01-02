@@ -13,13 +13,19 @@
 //! étaient coupées par le volet qui passait dessus. La vignette prend la
 //! largeur de sa colonne, pour que la seconde ne passe pas sous la barre
 //! de défilement.
+//!
+//! **Un nom trop long s'abrège avec « … »** (principe 5 du guide) : celui
+//! d'une transition d'extension (SV-552) n'est pas écrit pour la vignette ;
+//! son survol le donne entier (`shapes.rs`).
 
+use egui::text::{LayoutJob, TextWrapping};
 use egui::{
     Align2, Color32, CornerRadius, FontId, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui,
     WidgetInfo, WidgetType, vec2,
 };
 use svarog_timeline::{TrackKind, TransitionKind};
 
+use super::resemble::{Look, corner};
 use super::sweep::sweep;
 use crate::look::{ACCENT, ACCENT_DEEP};
 use crate::window::style::{HOVER_EDGE, IDLE_EDGE, MUTED};
@@ -46,14 +52,9 @@ const GRID: (u16, u16) = (8, 5);
 /// Une lettre à poser : ce qu'on voit de son plan, et vrai pour l'entrant.
 pub(super) type Letter = (Rect, bool);
 
-/// La vignette de `kind`, nommée `name`, large de `width`, qui se glisse ;
-/// animée au survol.
-pub(in crate::window) fn show(
-    ui: &mut Ui,
-    kind: TransitionKind,
-    name: &str,
-    width: f32,
-) -> Response {
+/// La vignette de ce que `look` dessine, nommée `name`, large de
+/// `width`, qui se glisse ; animée au survol.
+pub(in crate::window) fn show(ui: &mut Ui, look: &Look, name: &str, width: f32) -> Response {
     let size = vec2(width, width * TILE[1] / TILE[0]);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
     response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, ui.is_enabled(), name));
@@ -70,14 +71,17 @@ pub(in crate::window) fn show(
     );
     let screen = Rect::from_min_max(rect.min, rect.max - vec2(0.0, UNDER)).shrink(4.0);
     let inside = painter.with_clip_rect(screen);
-    let letters = picture(&inside, screen, kind, progress(ui, hovered));
+    let letters = picture(&inside, screen, look, progress(ui, hovered));
     for (seen, incoming) in letters {
         letter(&inside, seen.intersect(screen), incoming);
     }
     let ink = if hovered { ACCENT } else { MUTED };
     let under = Rect::from_min_max(rect.left_bottom() - vec2(0.0, UNDER), rect.right_bottom());
-    let font = FontId::proportional(NAMED);
-    painter.text(under.center(), Align2::CENTER_CENTER, name, font, ink);
+    let mut job = LayoutJob::simple_singleline(name.to_owned(), FontId::proportional(NAMED), ink);
+    job.wrap = TextWrapping::truncate_at_width(under.width() - 6.0);
+    let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
+    let at = Align2::CENTER_CENTER.anchor_size(under.center(), galley.size());
+    painter.galley(at.min, galley, ink);
     response
 }
 
@@ -111,12 +115,22 @@ fn letter(painter: &Painter, seen: Rect, incoming: bool) {
     );
 }
 
-/// Les deux plans, à la progression `p` de `kind`, dans `screen` ; et les
-/// lettres à poser dessus.
-fn picture(painter: &Painter, screen: Rect, kind: TransitionKind, p: f32) -> Vec<Letter> {
+/// Les deux plans, à la progression `p` de `look`, dans `screen` ; et
+/// les lettres à poser dessus.
+fn picture(painter: &Painter, screen: Rect, look: &Look, p: f32) -> Vec<Letter> {
+    match look {
+        Look::Core(kind) => core(painter, screen, kind, p),
+        Look::Diagonal(from) => corner(painter, screen, (*from, true), p),
+        Look::Corner(from) => corner(painter, screen, (*from, false), p),
+    }
+}
+
+/// Les deux plans d'une forme du cœur ; une forme d'extension n'y vient
+/// que par [`Look`], et se montre en fondu si elle y arrivait.
+fn core(painter: &Painter, screen: Rect, kind: &TransitionKind, p: f32) -> Vec<Letter> {
     use TransitionKind as K;
     match kind {
-        K::CrossFade | K::Blur | K::ZoomIn => blend(painter, screen, kind, p),
+        K::CrossFade | K::Blur | K::ZoomIn | K::Extension(_) => blend(painter, screen, kind, p),
         K::DipToBlack => dip(painter, screen, Color32::BLACK, p),
         K::DipToWhite => dip(painter, screen, Color32::WHITE, p),
         K::Dissolve | K::Pixelize => cells(painter, screen, kind, p),
@@ -152,7 +166,7 @@ pub(super) fn plan(painter: &Painter, rect: Rect, incoming: bool, alpha: f32) {
 /// Les fondus qui mêlent les deux plans : enchaîné, flou (le sortant
 /// dédoublé), zoom (le sortant grossi). Une lettre, celle du plan qui
 /// domine : deux lettres mêlées n'en font aucune.
-fn blend(painter: &Painter, screen: Rect, kind: TransitionKind, p: f32) -> Vec<Letter> {
+fn blend(painter: &Painter, screen: Rect, kind: &TransitionKind, p: f32) -> Vec<Letter> {
     plan(painter, screen, true, 1.0);
     match kind {
         TransitionKind::Blur => {
@@ -193,14 +207,14 @@ fn dip(painter: &Painter, screen: Rect, through: Color32, p: f32) -> Vec<Letter>
 
 /// Les cases : la dissolution gagne case par case dans un ordre mêlé ;
 /// les pixels grossissent jusqu'au milieu, puis rapetissent sur l'entrant.
-fn cells(painter: &Painter, screen: Rect, kind: TransitionKind, p: f32) -> Vec<Letter> {
+fn cells(painter: &Painter, screen: Rect, kind: &TransitionKind, p: f32) -> Vec<Letter> {
     let (columns, rows) = GRID;
     let count = columns * rows;
     let size = vec2(
         screen.width() / f32::from(columns),
         screen.height() / f32::from(rows),
     );
-    let pixelated = kind == TransitionKind::Pixelize;
+    let pixelated = *kind == TransitionKind::Pixelize;
     plan(painter, screen, pixelated && p >= 0.5, 1.0);
     let coarse = 1.0 - (2.0 * p - 1.0).abs();
     for index in 0..count {
@@ -221,8 +235,8 @@ fn cells(painter: &Painter, screen: Rect, kind: TransitionKind, p: f32) -> Vec<L
 /// Le cercle : l'entrant dans un disque qui grandit, ou le sortant dans un
 /// disque qui se resserre. La lettre du milieu est celle du disque, s'il
 /// est assez grand pour elle.
-fn circle(painter: &Painter, screen: Rect, kind: TransitionKind, p: f32) -> Vec<Letter> {
-    let opening = kind == TransitionKind::CircleOpen;
+fn circle(painter: &Painter, screen: Rect, kind: &TransitionKind, p: f32) -> Vec<Letter> {
+    let opening = *kind == TransitionKind::CircleOpen;
     plan(painter, screen, !opening, 1.0);
     let reach = screen.size().length() / 2.0;
     let radius = if opening {

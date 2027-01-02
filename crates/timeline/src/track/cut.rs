@@ -137,7 +137,7 @@ mod tests {
             kind: TransitionKind::DipToWhite,
             duration: Timecode::new(1, 4)?,
         };
-        assert_eq!(track.set_transition(cut, dip)?, Some(fade(1, 2)?));
+        assert_eq!(track.set_transition(cut, dip.clone())?, Some(fade(1, 2)?));
         assert_eq!(track.transition_at(cut), Some(&dip));
         assert_eq!(track.transitions.len(), 1, "une coupe, une transition");
         Ok(())

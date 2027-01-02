@@ -110,7 +110,7 @@ fn items(
             let range = clip.timeline_range().map_err(time)?;
             placed.push(Placed {
                 range,
-                transition: track.transition_at(range.start()).copied(),
+                transition: track.transition_at(range.start()).cloned(),
                 item: media_clip(clip, ctx)?,
             });
         }
@@ -225,18 +225,20 @@ fn transition(
     let after = reach.end().checked_sub(at).map_err(time)?;
     let in_offset = RationalTime::exact(before, ctx.grid).map_err(time)?;
     let out_offset = RationalTime::exact(after, ctx.grid).map_err(time)?;
+    let kind = match transition.kind {
+        TransitionKind::CrossFade => "SMPTE_Dissolve",
+        // OTIO ne nomme que le fondu enchaîné : toute autre forme part
+        // sous le nom générique, et sa métadonnée la dit (SV-444) ; celle
+        // d'une extension, sa référence (SV-552).
+        _ => "Custom_Transition",
+    };
     Ok(Item::Transition(Transition {
         schema: Transition::SCHEMA,
         metadata: metadata(TransitionMeta {
             kind: transition.kind,
         })?,
         name: "",
-        kind: match transition.kind {
-            TransitionKind::CrossFade => "SMPTE_Dissolve",
-            // OTIO ne nomme que le fondu enchaîné : toute autre forme part
-            // sous le nom générique, et sa métadonnée la dit (SV-444).
-            _ => "Custom_Transition",
-        },
+        kind,
         in_offset,
         out_offset,
     }))

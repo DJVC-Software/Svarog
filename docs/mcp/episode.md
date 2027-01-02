@@ -136,7 +136,12 @@ voix, `[6]` la musique. L'étape 3 en a besoin.
   `dip_to_black`, `dip_to_white`, `wipe_from_*`, `slide_from_*`,
   `push_from_*` (`left`, `right`, `top`, `bottom`), `zoom_in`,
   `circle_open`, `circle_close`, `dissolve`, `blur`, `pixelize`,
-  `curtain_horizontal`, `curtain_vertical`.
+  `curtain_horizontal`, `curtain_vertical`. Une extension active en
+  ajoute (SV-552) : `kind` est alors sa référence,
+  `{"extension": "transitions-plus", "transition": "vent-droite"}`, et
+  `timeline_inspect` la rend sous la même forme
+  (`docs/extensions/transitions.md`). Son paquet désinstallé, elle reste
+  au projet et se rend en fondu enchaîné.
 - Un fichier sans `duration` se joue en entier : les voix et le rendu
   n'en ont pas.
 - **`snap: "frame"` arrondit à la trame la plus proche** chaque temps hors

@@ -65,7 +65,7 @@ pub use generator::{Demand, Host, HostError, Offered, RunError, generate};
 pub(crate) use install::Limits;
 pub use install::{Fetch, Git, InstallError, Installed, Installer, Origin, Source};
 pub use manifest::{Manifest, ManifestError};
-pub use offers::{Maker, Offer, Offers};
+pub use offers::{Maker, Offer, Offers, Passage};
 pub use outlet::Outlets;
 #[cfg(any(test, feature = "fixtures"))]
 pub use packages::Served;

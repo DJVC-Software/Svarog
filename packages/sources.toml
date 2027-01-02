@@ -56,3 +56,7 @@ svarog = "0.0.0"
 [studio-son]
 category = "son"
 svarog = "0.0.0"
+
+[transitions-plus]
+category = "montage"
+svarog = "0.0.0"

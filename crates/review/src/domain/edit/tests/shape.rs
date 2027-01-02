@@ -88,7 +88,7 @@ fn a_page_with_a_library_shape_reads_it() -> TestResult {
         .find(|lane| lane.track_id == track("4"));
     let fade = lane.and_then(|lane| lane.fade(at(6, 1).ok()?));
     assert_eq!(
-        fade.map(|fade| fade.kind),
+        fade.map(|fade| fade.kind.clone()),
         Some(TransitionKind::PushFromBottom)
     );
     Ok(())

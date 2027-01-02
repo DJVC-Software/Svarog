@@ -257,7 +257,7 @@ fn move_clip_drops_the_transitions_of_the_clip_it_moves_and_keeps_the_others() -
     let fourth = seconds_at(&mut timeline, 8, 1)?;
     timeline.add_clip(track, fourth)?;
     let fade = fade(1, 2)?;
-    track_mut(&mut timeline, track)?.set_transition(seconds(8)?, fade)?;
+    track_mut(&mut timeline, track)?.set_transition(seconds(8)?, fade.clone())?;
     timeline.move_clip(middle.id, to(track, 9)?, &media)?;
     let placed = track_of(&timeline, track)?;
     assert_eq!(placed.transition_at(seconds(2)?), None, "sa coupe d'entrée");

@@ -85,7 +85,7 @@ fn clip(place: &Place) -> Result<(svarog_timeline::TimeRange, Ratio), Box<dyn St
 /// Le fondu.
 fn fade(place: &Place) -> Result<Transition, Box<dyn StdError>> {
     match place {
-        Place::Transition(transition) => Ok(*transition),
+        Place::Transition(transition) => Ok(transition.clone()),
         other => Err(format!("{other:?} au lieu d'une transition").into()),
     }
 }

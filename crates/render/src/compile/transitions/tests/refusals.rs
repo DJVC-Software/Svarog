@@ -158,7 +158,7 @@ fn a_snapped_reach_can_leave_an_unguarded_timeline() -> TestResult {
     let timeline = shifted_cut()?;
     let cut = at(101, 100)?;
     let track = timeline.tracks().first().ok_or("aucune piste")?;
-    let transition = *track.transitions().get(&cut).ok_or("fondu absent")?;
+    let transition = track.transitions().get(&cut).ok_or("fondu absent")?.clone();
     let whole = TimeRange::new(at(0, 1)?, timeline.duration())?;
     assert!(
         covers(whole, transition.footprint(cut)?),

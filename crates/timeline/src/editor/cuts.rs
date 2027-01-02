@@ -30,12 +30,13 @@ impl Command for SetTransition {
         let track = timeline
             .track_mut(self.track)
             .ok_or(Error::UnknownTrack { track: self.track })?;
-        let previous = track.set_transition(self.at, self.transition)?;
-        let inverse = match previous {
-            Some(replaced) if replaced == self.transition => None,
+        let previous = track.set_transition(self.at, self.transition.clone())?;
+        let inverse = match &previous {
+            Some(replaced) if *replaced == self.transition => None,
             Some(replaced) => Some(silent(Self {
-                transition: replaced,
-                ..*self
+                track: self.track,
+                at: self.at,
+                transition: replaced.clone(),
             })),
             None => Some(silent(RemoveTransition {
                 track: self.track,
@@ -60,7 +61,7 @@ impl Command for RemoveTransition {
         let removed = timeline
             .track_mut(self.track)
             .and_then(|track| track.remove_transition(self.at));
-        let inverse = removed.map(|transition| {
+        let inverse = removed.clone().map(|transition| {
             silent(SetTransition {
                 track: self.track,
                 at: self.at,

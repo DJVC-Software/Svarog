@@ -61,7 +61,7 @@ impl Command for SetSpeed {
 
     fn apply(&self, timeline: &mut Timeline) -> Result<Applied<()>, Error> {
         let Retimed { speed, dropped } = timeline.set_speed(self.clip, self.speed)?;
-        if let Some((cut, transition)) = self.restored {
+        if let Some((cut, transition)) = self.restored.clone() {
             // Un inverse s'applique à l'état que l'aller a laissé : la fin
             // revient sur la coupe qu'elle avait quittée, où la transition
             // tenait. La poser ne refuse donc pas après la vitesse écrite.

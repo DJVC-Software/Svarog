@@ -83,7 +83,7 @@ pub(crate) fn dress_cuts(
         return Ok(());
     };
     for (at, duration, kind) in planned {
-        let kind = FADES[kind % FADES.len()];
+        let kind = FADES[kind % FADES.len()].clone();
         handle.set_transition(at, Transition { kind, duration })?;
     }
     Ok(())

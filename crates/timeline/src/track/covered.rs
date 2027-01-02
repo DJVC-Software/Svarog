@@ -66,7 +66,7 @@ impl Track {
             Some(transition) if max < transition.duration => {
                 Err(Error::TransitionTooLong { at: cut, max })
             }
-            Some(transition) => Ok(Some((cut, *transition))),
+            Some(transition) => Ok(Some((cut, transition.clone()))),
             None => Ok(None),
         }
     }

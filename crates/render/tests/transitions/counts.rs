@@ -134,7 +134,7 @@ fn counted(
 fn across_a_cut(
     index: &MediaIndex,
     media: MediaId,
-    montage: (&[&[(bool, i64)]], Transition),
+    montage: (&[&[(bool, i64)]], &Transition),
 ) -> Result<Timeline, Box<dyn std::error::Error>> {
     let settings = TimelineSettings::new(48_000.try_into()?, FrameRate::FPS_25, RESOLUTION)?;
     let mut timeline = Timeline::new(settings);
@@ -160,7 +160,7 @@ fn across_a_cut(
     }
     let track = timeline.track_mut(track).ok_or("piste absente")?;
     for cut in cuts {
-        track.set_transition(cut, montage.1)?;
+        track.set_transition(cut, montage.1.clone())?;
     }
     timeline.check_invariants()?;
     Ok(timeline)
@@ -209,7 +209,7 @@ fn a_one_frame_piece_inside_a_faded_run_renders_every_frame() -> TestResult {
         &[(true, 1), (false, 12), (true, 1), (false, 12)],
         &[(false, 24)],
     ];
-    let timeline = across_a_cut(&index, first, (&runs, cross(2, 25)?))?;
+    let timeline = across_a_cut(&index, first, (&runs, &cross(2, 25)?))?;
     assert_eq!(timeline.duration(), at(2, 1)?, "le montage occupe 2 s");
     let (frames, video) = image_of(&binaries, &index, &timeline, "one-frame-fade")?;
     assert_eq!(frames, 50, "26 avant SV-283");
@@ -242,7 +242,7 @@ fn a_one_frame_piece_before_a_fade_does_not_lengthen_the_montage() -> TestResult
     let dir = common::temp_dir("transitions-one-frame-before")?;
     let (index, first, _) = media(&binaries, &dir, COLOURS, FrameRate::FPS_25)?;
     let runs: [&[(bool, i64)]; 2] = [&[(true, 1), (false, 12)], &[(false, 12)]];
-    let timeline = across_a_cut(&index, first, (&runs, cross(1, 5)?))?;
+    let timeline = across_a_cut(&index, first, (&runs, &cross(1, 5)?))?;
     assert_eq!(timeline.duration(), at(1, 1)?, "le montage occupe 1 s");
     let (frames, video) = image_of(&binaries, &index, &timeline, "one-frame-before")?;
     assert_eq!(frames, 25, "26 avant SV-283");

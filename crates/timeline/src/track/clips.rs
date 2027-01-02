@@ -196,7 +196,7 @@ mod tests {
             duration: Timecode::new(1, 2)?,
         };
         for at in [1, 2, 3] {
-            track.set_transition(Timecode::new(at, 1)?, fade)?;
+            track.set_transition(Timecode::new(at, 1)?, fade.clone())?;
         }
         assert_eq!(
             track.remove_clip_at(clips[1].position),
@@ -224,8 +224,8 @@ mod tests {
             kind: TransitionKind::DipToBlack,
             duration: Timecode::new(1, 4)?,
         };
-        track.set_transition(Timecode::new(1, 1)?, fade)?;
-        track.set_transition(Timecode::new(2, 1)?, fade)?;
+        track.set_transition(Timecode::new(1, 1)?, fade.clone())?;
+        track.set_transition(Timecode::new(2, 1)?, fade.clone())?;
         assert!(track.remove_clip_at(clips[0].position).is_some());
         assert_eq!(track.transition_at(Timecode::new(1, 1)?), None);
         assert_eq!(track.transition_at(Timecode::new(2, 1)?), Some(&fade));

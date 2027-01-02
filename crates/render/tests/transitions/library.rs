@@ -63,7 +63,7 @@ fn every_kind_of_the_library_renders_through_xfade() -> TestResult {
     // dernière 2,96 s, toutes deux hors de l'emprise `[1,8 ; 2,2)`.
     let window = TimeRange::new(at(1, 1)?, at(2, 1)?)?;
     for kind in TransitionKind::ALL {
-        let timeline = timeline(&index, (first, second), shaped(kind)?)?;
+        let timeline = timeline(&index, (first, second), shaped(kind.clone())?)?;
         let graph = graph_of(&timeline, &index, Some(window))?;
         let name = format!("{kind:?}");
         let file = common::render_lossless(&binaries, &graph, &dir, &name)?;

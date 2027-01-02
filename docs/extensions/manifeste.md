@@ -19,12 +19,13 @@ command = ["python3", "main.py"]
 | `title` | oui | non vide, 200 caractères au plus | le nom montré dans Réglages et l'onglet Extensions |
 | `version` | oui | non vide, 200 caractères au plus | montrée après le titre, telle que l'auteur l'écrit |
 | `description` | non | 1 000 caractères au plus | la phrase sous le titre dans Réglages |
-| `command` | oui, sauf pour une extension qui n'apporte que des effets | de 1 à 32 arguments, chacun non vide, sans caractère nul, 200 caractères au plus | le programme, puis ses arguments |
-| `provides` | non | non vide, parmi `tools`, `connector`, `panel`, `generator` et `effect` ; absent, `["tools"]` ; `generator` ne se mêle ni à `tools`, ni à `connector`, ni à `panel` | ce que l'extension fournit : des outils au montage, un connecteur de publication, un onglet ou une carte, des générateurs de médias, des effets pour les clips |
+| `command` | oui, sauf pour une extension qui n'apporte que des effets ou des transitions | de 1 à 32 arguments, chacun non vide, sans caractère nul, 200 caractères au plus | le programme, puis ses arguments |
+| `provides` | non | non vide, parmi `tools`, `connector`, `panel`, `generator`, `effect` et `transition` ; absent, `["tools"]` ; `generator` ne se mêle ni à `tools`, ni à `connector`, ni à `panel` | ce que l'extension fournit : des outils au montage, un connecteur de publication, un onglet ou une carte, des générateurs de médias, des effets pour les clips, des transitions pour les coupes |
 | `[connector]` | si `provides` dit `connector` | voir [`connecteur.md`](connecteur.md) | la fiche du connecteur : nom, logo, page des clés, capacités |
 | `[panel]` | si `provides` dit `panel` | voir [`blocs.md`](blocs.md) | l'onglet ou la carte : titre, pastille, emplacement |
 | `[[generator]]` | si `provides` dit `generator`, au moins une | voir [`generateurs.md`](generateurs.md) | chaque générateur : sortie, durée, cadence, taille, paramètres typés |
 | `[[effects]]` | si `provides` dit `effect` | de 1 à 32, voir [`effets.md`](effets.md) | chaque effet : identifiant, titre, nature, paramètres, chaîne de filtres |
+| `[[transitions]]` | si `provides` dit `transition` | de 1 à 64, voir [`transitions.md`](transitions.md) | chaque transition : identifiant, titre, forme d'`xfade` de la liste blanche |
 
 ## La commande
 

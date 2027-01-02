@@ -164,9 +164,9 @@ mod tests {
             kind: TransitionKind::CrossFade,
             duration: Timecode::new(1, 1)?,
         };
-        track.set_transition(cut, fade)?;
+        track.set_transition(cut, fade.clone())?;
         fade.duration = Timecode::new(2, 1)?;
-        track.transitions.insert(cut, fade);
+        track.transitions.insert(cut, fade.clone());
         assert_eq!(
             track.check_invariants(),
             Err(Error::TransitionTooLong {
@@ -175,7 +175,7 @@ mod tests {
             })
         );
         fade.duration = Timecode::new(0, 1)?;
-        track.transitions.insert(cut, fade);
+        track.transitions.insert(cut, fade.clone());
         assert_eq!(
             track.check_invariants(),
             Err(Error::EmptyRange {

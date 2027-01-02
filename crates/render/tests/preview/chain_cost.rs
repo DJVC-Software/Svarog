@@ -108,7 +108,7 @@ fn faded(timeline: &mut Timeline, track: TrackId, shape: Shape) -> TestResult {
     let piste = timeline.track_mut(track).ok_or("piste absente")?;
     let mut cut = shape.every;
     while cut < shape.clips {
-        piste.set_transition(Timecode::new(cut, 1)?, fade)?;
+        piste.set_transition(Timecode::new(cut, 1)?, fade.clone())?;
         cut += shape.every;
     }
     Ok(())

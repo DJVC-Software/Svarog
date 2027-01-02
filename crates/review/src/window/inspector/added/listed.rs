@@ -32,7 +32,10 @@ pub(super) fn grouped<'a>(
             owner = Some(&offer.owner);
         }
         let named = format!("{} · {}", offer.effect.title, offer.owner);
-        if choices.add_named(ui, &offer.effect.title, &named).clicked() {
+        if choices
+            .add_named(ui, false, (&offer.effect.title, &named))
+            .clicked()
+        {
             chosen = Some(*offer);
         }
     }

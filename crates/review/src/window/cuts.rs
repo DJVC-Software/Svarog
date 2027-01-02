@@ -55,7 +55,7 @@ pub(super) fn show(ui: &Ui, strip: &Strip<'_>, visible: TimeRange, band: Rangef)
         let joint = Joint {
             track: lane.track_id.clone(),
             at,
-            kind: fade.map(|fade| fade.kind),
+            kind: fade.map(|fade| fade.kind.clone()),
             clips: (outgoing.id.clone(), incoming.id.clone()),
             x,
         };

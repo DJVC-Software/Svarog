@@ -72,7 +72,7 @@ impl Track {
         let transitions = self
             .transitions
             .range((Excluded(at), Unbounded))
-            .map(|(cut, transition)| Ok((cut.checked_add(delta)?, *transition)))
+            .map(|(cut, transition)| Ok((cut.checked_add(delta)?, transition.clone())))
             .collect::<Result<_, Error>>()?;
         let layers = self
             .layers
@@ -208,8 +208,8 @@ mod tests {
             kind: TransitionKind::CrossFade,
             duration: Timecode::new(1, 2)?,
         };
-        track.set_transition(seconds(1)?, fade)?;
-        track.set_transition(seconds(2)?, fade)?;
+        track.set_transition(seconds(1)?, fade.clone())?;
+        track.set_transition(seconds(2)?, fade.clone())?;
         let shift = track.plan_shift(seconds(1)?, Timecode::new(1, 2)?)?;
         track.apply_shift(shift);
         assert_eq!(

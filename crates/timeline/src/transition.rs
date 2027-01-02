@@ -35,7 +35,7 @@ use crate::timecode::Timecode;
 
 mod kind;
 
-pub use kind::TransitionKind;
+pub use kind::{ExtensionTransition, TransitionKind};
 
 /// Fondu posé sur une coupe : `duration` secondes de mélange entre le clip
 /// sortant et le clip entrant.
@@ -90,7 +90,7 @@ pub use kind::TransitionKind;
 ///     kind: TransitionKind::CrossFade,
 ///     duration: Timecode::new(1, 2)?,
 /// };
-/// track.set_transition(cut, fade)?;
+/// track.set_transition(cut, fade.clone())?;
 /// assert_eq!(track.transition_at(cut), Some(&fade));
 /// // Le mélange est à cheval sur la coupe : un quart de seconde de chaque côté.
 /// let reach = TimeRange::new(Timecode::new(7, 4)?, Timecode::new(1, 2)?)?;
@@ -106,7 +106,7 @@ pub use kind::TransitionKind;
 /// # Ok(())
 /// # }
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Transition {

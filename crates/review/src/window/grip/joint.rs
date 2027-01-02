@@ -25,12 +25,12 @@ pub(super) enum Pick {
 
 /// Le menu du clic droit sur la coupe que `response` a dessinée, qui porte
 /// `kind` ; ce que demande l'entrée qu'on vient de cliquer.
-pub(super) fn show(response: &Response, kind: Option<TransitionKind>) -> Option<Pick> {
+pub(super) fn show(response: &Response, kind: Option<&TransitionKind>) -> Option<Pick> {
     let mut chosen = None;
     response.context_menu(|ui| {
         for shape in COMMON {
             if ui
-                .add(Button::selectable(kind == Some(shape), name(shape)))
+                .add(Button::selectable(kind == Some(&shape), name(&shape)))
                 .clicked()
             {
                 chosen = Some(Pick::Shape(shape));

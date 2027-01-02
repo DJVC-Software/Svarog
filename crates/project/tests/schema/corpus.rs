@@ -340,7 +340,22 @@ fn styled() -> R<String> {
     Ok(Project::from_json(&text)?.to_json()?)
 }
 
-/// Les douze fichiers, chacun sous son nom.
+/// Le fondu de [`fixtures::with_transition`] devenu une transition
+/// d'extension (SV-552) : le seul projet qui atteint
+/// `ExtensionTransition`.
+fn passage() -> R<String> {
+    let mut timeline = serde_json::to_value(&fixtures::with_transition()?)?;
+    let fades = timeline
+        .pointer_mut("/tracks/0/transitions")
+        .and_then(Value::as_object_mut)
+        .ok_or("aucune transition à changer")?;
+    for fade in fades.values_mut() {
+        fade["kind"] = json!({"extension": "transitions-plus", "transition": "vent-droite"});
+    }
+    bare("Transition d'extension", serde_json::from_value(timeline)?)
+}
+
+/// Les treize fichiers, chacun sous son nom.
 ///
 /// # Errors
 ///
@@ -366,5 +381,6 @@ pub fn files() -> R<Vec<(&'static str, String)>> {
         ("styled", styled()?),
         ("nesting", nesting()?),
         ("reference", Project::from_json(REFERENCE)?.to_json()?),
+        ("passage", passage()?),
     ])
 }

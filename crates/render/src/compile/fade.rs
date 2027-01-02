@@ -165,7 +165,10 @@ impl Builder<'_> {
         self.graph.nodes.push(FilterNode::new(
             "xfade",
             [
-                ("transition", named(fade.kind).to_owned()),
+                (
+                    "transition",
+                    named(&fade.kind, self.assets.effects).to_owned(),
+                ),
                 ("duration", seconds(fade.duration)?),
                 ("offset", seconds(fade.offset)?),
             ],

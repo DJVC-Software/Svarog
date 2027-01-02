@@ -3027,6 +3027,25 @@ expression: "serde_json::to_string_pretty(&tools)?"
           },
           "type": "object"
         },
+        "ExtensionShapeParams": {
+          "additionalProperties": false,
+          "description": "Une transition d'extension : son extension et son identifiant.",
+          "properties": {
+            "extension": {
+              "description": "Le nom de l'extension, celui de son manifeste : `a-z`, `0-9`, `-`.",
+              "type": "string"
+            },
+            "transition": {
+              "description": "L'identifiant de la transition dans ce manifeste.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "extension",
+            "transition"
+          ],
+          "type": "object"
+        },
         "FollowParams": {
           "additionalProperties": false,
           "description": "Le recadrage qui suit un sujet.",
@@ -4111,8 +4130,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
           "type": "object"
         },
         "TransitionKindParams": {
-          "description": "Forme d'une transition : un fondu, ou une forme de la bibliothèque\n(SV-444). Le sens d'un volet, d'un glissement ou d'une poussée est le\nbord d'où l'entrant arrive.",
-          "oneOf": [
+          "anyOf": [
             {
               "const": "cross_fade",
               "description": "Fondu enchaîné : le sortant s'efface pendant que l'entrant\napparaît.",
@@ -4227,8 +4245,13 @@ expression: "serde_json::to_string_pretty(&tools)?"
               "const": "curtain_vertical",
               "description": "Rideau vertical : une bande verticale s'ouvre depuis le milieu.",
               "type": "string"
+            },
+            {
+              "$ref": "#/$defs/ExtensionShapeParams",
+              "description": "Une transition qu'une extension active apporte (SV-552)."
             }
-          ]
+          ],
+          "description": "Forme d'une transition : un fondu, ou une forme de la bibliothèque\n(SV-444). Le sens d'un volet, d'un glissement ou d'une poussée est le\nbord d'où l'entrant arrive."
         },
         "TrimModeParams": {
           "description": "Ce que le rognage fait du reste de la piste.",
@@ -4866,7 +4889,7 @@ expression: "serde_json::to_string_pretty(&tools)?"
             },
             "kind": {
               "$ref": "#/$defs/TransitionKindParams",
-              "description": "Forme de la transition : `cross_fade`, `dip_to_black`,\n`dip_to_white`, ou une forme de la bibliothèque (volets,\nglissements, poussées, zoom, cercles, dissolution, flou, pixels,\nrideaux)."
+              "description": "Forme de la transition : `cross_fade`, `dip_to_black`,\n`dip_to_white`, une forme de la bibliothèque (volets,\nglissements, poussées, zoom, cercles, dissolution, flou, pixels,\nrideaux), ou celle d'une extension active,\n`{\"extension\": \"transitions-plus\", \"transition\": \"vent-droite\"}` ;\nune transition qu'aucune extension active n'apporte est refusée en\n`unknown_transition_shape`."
             },
             "op": {
               "const": "set_transition",

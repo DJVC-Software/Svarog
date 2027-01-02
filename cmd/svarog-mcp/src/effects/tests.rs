@@ -14,6 +14,8 @@ type TestResult = Result<(), Box<dyn StdError>>;
 
 /// Le manifeste de l'exemple Rétro, celui que le dépôt livre.
 const RETRO: &str = include_str!("../../../../examples/extensions/retro/extension.toml");
+/// Le manifeste du paquet Transitions+ (SV-552).
+const PLUS: &str = include_str!("../../../../examples/extensions/transitions-plus/extension.toml");
 
 /// Un répertoire de données qui porte l'extension Rétro.
 fn data(name: &str) -> Result<PathBuf, Box<dyn StdError>> {
@@ -120,5 +122,29 @@ fn the_voice_package_reads_its_models_in_its_own_folder() -> TestResult {
     }
     assert_eq!(options.len(), 3);
     fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn an_active_package_of_transitions_puts_them_in_the_book() -> TestResult {
+    let dir = std::env::temp_dir().join(format!("svarog-effets-passages-{}", std::process::id()));
+    // Absent au premier passage : rien à retirer n'est pas un échec.
+    let _ = fs::remove_dir_all(&dir);
+    let folder = dir.join(DIR).join("transitions-plus");
+    fs::create_dir_all(&folder)?;
+    fs::write(folder.join("extension.toml"), PLUS)?;
+    let placed = svarog_timeline::ExtensionTransition {
+        extension: EffectToken::new("transitions-plus")?,
+        transition: EffectToken::new("diagonale-haut-gauche")?,
+    };
+    assert!(book(&dir).transition(&placed).is_none(), "jamais activé");
+    let mut trust = Trust::default();
+    for found in scan(&dir.join(DIR)) {
+        trust.set(&found, true);
+    }
+    fs::write(dir.join(TRUST), trust.write()?)?;
+    let found = book(&dir).transition(&placed).map(|def| def.xfade);
+    fs::remove_dir_all(&dir)?;
+    assert_eq!(found, Some("diagbr"));
     Ok(())
 }

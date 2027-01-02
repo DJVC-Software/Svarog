@@ -96,7 +96,7 @@ impl Track {
                 continue;
             };
             let max = longest_transition(outgoing, incoming);
-            let mut placed = *transition;
+            let mut placed = transition.clone();
             if max < placed.duration {
                 placed.duration = max;
                 done.push(Repair::TransitionShortened {

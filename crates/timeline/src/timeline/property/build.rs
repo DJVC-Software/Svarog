@@ -90,7 +90,7 @@ fn fade_cuts(timeline: &mut Timeline, track: TrackId, cuts: &[Timecode]) -> Resu
         .track_mut(track)
         .ok_or(Error::UnknownTrack { track })?;
     for &cut in cuts {
-        match track.set_transition(cut, fade) {
+        match track.set_transition(cut, fade.clone()) {
             // Une seconde de source à vitesse 24000/1001 dure 1001/24000 s :
             // le fondu n'y tient pas, la coupe reste sèche.
             Ok(_) | Err(Error::TransitionTooLong { .. }) => {}

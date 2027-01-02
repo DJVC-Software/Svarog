@@ -142,7 +142,7 @@ mod tests {
             duration: Timecode::new(1, 2)?,
         };
         for at in [1, 2, 3] {
-            track.set_transition(seconds(at)?, fade)?;
+            track.set_transition(seconds(at)?, fade.clone())?;
         }
         assert_eq!(track.remove_clip_at(seconds(1)?), Some(clips[1].clone()));
         let closing = track.plan_close(span(1, 2)?)?;

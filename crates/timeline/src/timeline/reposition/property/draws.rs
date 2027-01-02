@@ -120,7 +120,7 @@ fn build(
         duration: Timecode::new(1, 4)?,
     };
     for cut in cuts {
-        match track_mut(timeline, track)?.set_transition(cut, fade) {
+        match track_mut(timeline, track)?.set_transition(cut, fade.clone()) {
             // Une seconde de source à vitesse 24000/1001 dure 1001/24000 s :
             // le fondu n'y tient pas, la coupe reste sèche.
             Ok(_) | Err(Error::TransitionTooLong { .. }) => {}

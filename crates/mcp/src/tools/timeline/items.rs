@@ -10,12 +10,14 @@
 use serde_json::{Map, Value, json};
 use svarog_timeline::{
     Animated, Clip, LinkGroupId, Marker, MarkerColor, Mask, Motion, TextLayer, Timecode, TrackId,
-    TrackKind, Transform, Transition, TransitionKind, VideoEffects,
+    TrackKind, Transform, Transition, VideoEffects,
 };
 
 use crate::error::{ToolError, text};
 use crate::tools::text_layer::placed_style;
 use crate::tools::time;
+
+mod shape;
 
 /// Un clip : ce que le ticket nomme — identifiant, média, source, position,
 /// durée — et la fin de l'intervalle qu'il occupe, que l'ADR 0007 ajoute ;
@@ -222,7 +224,7 @@ pub(super) fn transition(track: TrackId, at: Timecode, transition: &Transition) 
     let mut fields = Map::new();
     fields.insert("track_id".to_owned(), text(track));
     time::write(&mut fields, "at", at);
-    fields.insert("kind".to_owned(), json!(fade(transition.kind)));
+    fields.insert("kind".to_owned(), shape::written(&transition.kind));
     time::write(&mut fields, "duration", transition.duration);
     Value::Object(fields)
 }
@@ -246,35 +248,6 @@ pub(super) fn kind(kind: TrackKind) -> &'static str {
         TrackKind::Audio => "audio",
         TrackKind::Subtitle => "subtitle",
         TrackKind::Text => "text",
-    }
-}
-
-/// La forme d'une transition, en `snake_case`.
-const fn fade(kind: TransitionKind) -> &'static str {
-    match kind {
-        TransitionKind::CrossFade => "cross_fade",
-        TransitionKind::DipToBlack => "dip_to_black",
-        TransitionKind::DipToWhite => "dip_to_white",
-        TransitionKind::WipeFromLeft => "wipe_from_left",
-        TransitionKind::WipeFromRight => "wipe_from_right",
-        TransitionKind::WipeFromTop => "wipe_from_top",
-        TransitionKind::WipeFromBottom => "wipe_from_bottom",
-        TransitionKind::SlideFromLeft => "slide_from_left",
-        TransitionKind::SlideFromRight => "slide_from_right",
-        TransitionKind::SlideFromTop => "slide_from_top",
-        TransitionKind::SlideFromBottom => "slide_from_bottom",
-        TransitionKind::PushFromLeft => "push_from_left",
-        TransitionKind::PushFromRight => "push_from_right",
-        TransitionKind::PushFromTop => "push_from_top",
-        TransitionKind::PushFromBottom => "push_from_bottom",
-        TransitionKind::ZoomIn => "zoom_in",
-        TransitionKind::CircleOpen => "circle_open",
-        TransitionKind::CircleClose => "circle_close",
-        TransitionKind::Dissolve => "dissolve",
-        TransitionKind::Blur => "blur",
-        TransitionKind::Pixelize => "pixelize",
-        TransitionKind::CurtainHorizontal => "curtain_horizontal",
-        TransitionKind::CurtainVertical => "curtain_vertical",
     }
 }
 

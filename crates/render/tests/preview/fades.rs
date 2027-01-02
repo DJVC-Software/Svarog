@@ -98,7 +98,7 @@ fn at(k: i64) -> Result<Timecode, Box<dyn StdError>> {
 fn every_other_cut(
     index: &MediaIndex,
     medias: (MediaId, MediaId),
-    fade: Transition,
+    fade: &Transition,
 ) -> Result<Timeline, Box<dyn StdError>> {
     let settings = TimelineSettings::new(48_000.try_into()?, FrameRate::FPS_25, RESOLUTION)?;
     let mut timeline = Timeline::new(settings);
@@ -117,7 +117,7 @@ fn every_other_cut(
     }
     let track = timeline.track_mut(track).ok_or("piste absente")?;
     for cut in FADED_CUTS {
-        track.set_transition(Timecode::new(cut, 1)?, fade)?;
+        track.set_transition(Timecode::new(cut, 1)?, fade.clone())?;
     }
     timeline.check_invariants()?;
     Ok(timeline)
@@ -158,7 +158,7 @@ fn a_frame_of_a_fade_is_the_whole_render_byte_for_byte() -> TestResult {
                 kind: TransitionKind::CrossFade,
                 duration: Timecode::new(num, den)?,
             };
-            let timeline = every_other_cut(&index, (first, second), fade)?;
+            let timeline = every_other_cut(&index, (first, second), &fade)?;
             compared(&lab, (&timeline, &index), (cadence, (num, den)))?;
         }
     }

@@ -143,7 +143,7 @@ impl Spanned for Block {
 
 /// Un fondu : la coupe qui le nomme, sa forme, et l'emprise de son
 /// mélange.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fade {
     /// La coupe qui le nomme : un fondu n'a pas d'identifiant, et une
     /// coupe n'en porte qu'un, qu'un fondu posé sur elle remplace.

@@ -68,6 +68,8 @@ mod counts;
 mod dips;
 #[path = "transitions/library.rs"]
 mod library;
+#[path = "transitions/package.rs"]
+mod package;
 #[path = "transitions/sound.rs"]
 mod sound;
 

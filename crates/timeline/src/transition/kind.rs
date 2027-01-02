@@ -10,14 +10,24 @@
 //!
 //! **Les noms sérialisés sont les noms Rust, et ceux d'origine ne
 //! changent pas** : un projet écrit avant SV-444 se relit à l'identique.
+//!
+//! **Une transition d'extension est une référence** (SV-552) : le nom de
+//! son extension et son identifiant dans le manifeste, comme un effet
+//! d'extension (`clip/extension_effects.rs`). Le domaine ne connaît ni le
+//! paquet ni la forme qu'il rend ; elle s'écrit
+//! `{"extension": "…", "transition": "…"}` là où une forme du cœur
+//! s'écrit `"CrossFade"`.
 
 use serde::{Deserialize, Serialize};
+
+use crate::clip::EffectToken;
 
 /// Forme d'une transition.
 ///
 /// Chacune est une forme que `xfade` rend directement ; l'audio fait un
-/// `acrossfade` dans tous les cas.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+/// `acrossfade` dans tous les cas. Une transition d'extension n'est pas
+/// `Copy` : elle porte deux mots.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub enum TransitionKind {
     /// Fondu enchaîné : le sortant s'efface pendant que l'entrant apparaît.
@@ -70,11 +80,44 @@ pub enum TransitionKind {
     CurtainHorizontal,
     /// Rideau vertical : une bande verticale s'ouvre depuis le milieu.
     CurtainVertical,
+    /// Une transition qu'une extension apporte (SV-552).
+    #[serde(untagged)]
+    Extension(ExtensionTransition),
+}
+
+/// Une transition d'extension : l'extension qui l'apporte et son
+/// identifiant dans ce manifeste.
+///
+/// ```
+/// use svarog_timeline::{Transition, TransitionKind};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let read: Transition = serde_json::from_str(
+///     r#"{"kind": {"extension": "transitions-plus", "transition": "vent-droite"},
+///         "duration": "1/2"}"#,
+/// )?;
+/// assert!(matches!(read.kind, TransitionKind::Extension(_)));
+/// // Un mot qui pourrait couper le graphe de filtres ne se lit pas.
+/// assert!(serde_json::from_str::<Transition>(
+///     r#"{"kind": {"extension": "x", "transition": "a;b"}, "duration": "1/2"}"#,
+/// )
+/// .is_err());
+/// # Ok(())
+/// # }
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct ExtensionTransition {
+    /// Le nom de l'extension qui l'apporte, celui de son manifeste.
+    pub extension: EffectToken,
+    /// L'identifiant de la transition dans ce manifeste.
+    pub transition: EffectToken,
 }
 
 impl TransitionKind {
-    /// Toutes les formes, dans l'ordre où une bibliothèque les montre :
-    /// les fondus, puis chaque famille avec ses quatre sens.
+    /// Toutes les formes du cœur, dans l'ordre où une bibliothèque les
+    /// montre : les fondus, puis chaque famille avec ses quatre sens.
     pub const ALL: [Self; 23] = [
         Self::CrossFade,
         Self::DipToBlack,
@@ -139,6 +182,28 @@ mod tests {
             assert_eq!(serde_json::from_str::<TransitionKind>(json)?, kind);
         }
         Ok(())
+    }
+
+    #[test]
+    fn an_extension_transition_is_written_as_its_reference() -> TestResult {
+        let kind = TransitionKind::Extension(ExtensionTransition {
+            extension: EffectToken::new("transitions-plus")?,
+            transition: EffectToken::new("vent-droite")?,
+        });
+        let json = serde_json::to_string(&kind)?;
+        assert_eq!(
+            json,
+            r#"{"extension":"transitions-plus","transition":"vent-droite"}"#
+        );
+        assert_eq!(serde_json::from_str::<TransitionKind>(&json)?, kind);
+        Ok(())
+    }
+
+    #[test]
+    fn an_unknown_core_name_is_not_read_as_an_extension() {
+        assert!(serde_json::from_str::<TransitionKind>("\"Diagonal\"").is_err());
+        let extra = r#"{"extension":"a","transition":"b","xfade":"custom"}"#;
+        assert!(serde_json::from_str::<TransitionKind>(extra).is_err());
     }
 
     #[test]

@@ -38,7 +38,7 @@ fn each_kind_reaches_the_xfade_of_the_compiled_graph() -> TestResult {
         (TransitionKind::DipToBlack, "fadeblack"),
         (TransitionKind::DipToWhite, "fadewhite"),
     ] {
-        let timeline = shaped(kind)?;
+        let timeline = shaped(kind.clone())?;
         let files = Files::of(&timeline)?;
         let graph = compile(&timeline, files.assets(), None, None)?;
         graph.validate()?;

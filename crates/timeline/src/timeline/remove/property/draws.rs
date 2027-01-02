@@ -112,7 +112,7 @@ fn build(
         clip.speed = Ratio::new(num, den)?;
         timeline.add_clip(track, clip.clone())?;
         if gap == 0 && fades {
-            match track_mut(timeline, track)?.set_transition(clip.position, fade) {
+            match track_mut(timeline, track)?.set_transition(clip.position, fade.clone()) {
                 Ok(_) | Err(Error::NoCutAt { .. } | Error::TransitionTooLong { .. }) => {}
                 Err(other) => return Err(other),
             }

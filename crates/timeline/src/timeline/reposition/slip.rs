@@ -152,7 +152,7 @@ fn transitions_of(track: &Track, whole: &Clip) -> Vec<(Timecode, Transition)> {
         .filter_map(|cut| {
             track
                 .transition_at(cut)
-                .map(|transition| (cut, *transition))
+                .map(|transition| (cut, transition.clone()))
         })
         .collect()
 }

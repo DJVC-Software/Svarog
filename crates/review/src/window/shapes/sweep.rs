@@ -9,7 +9,7 @@ use super::thumb::{Letter, plan};
 /// Les plans de `kind` à la progression `p` dans `screen`, et leurs
 /// lettres : l'entrant sur ce qu'il couvre, le sortant sur le reste ; la
 /// bande d'un rideau ne laisse de place qu'à l'entrant.
-pub(super) fn sweep(painter: &Painter, screen: Rect, kind: TransitionKind, p: f32) -> Vec<Letter> {
+pub(super) fn sweep(painter: &Painter, screen: Rect, kind: &TransitionKind, p: f32) -> Vec<Letter> {
     let Some((family, from)) = bearing(kind) else {
         return Vec::new();
     };
@@ -67,7 +67,7 @@ enum Family {
 /// La famille de `kind`, et le bord d'où l'entrant arrive en unités de
 /// l'image ; pour un rideau, l'axe sur lequel la bande s'ouvre ; `None`
 /// pour une forme qui n'entre par aucun bord.
-fn bearing(kind: TransitionKind) -> Option<(Family, Vec2)> {
+fn bearing(kind: &TransitionKind) -> Option<(Family, Vec2)> {
     use TransitionKind as K;
     let (left, right, top, bottom) = (
         vec2(-1.0, 0.0),

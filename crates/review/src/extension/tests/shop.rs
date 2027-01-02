@@ -47,12 +47,18 @@ fn the_catalogue_is_read_only_when_its_tab_opens() -> TestResult {
             "rayon {shown} absent"
         );
     }
-    assert_eq!(harness.query_all_by_label("Installer").count(), 13);
+    assert_eq!(harness.query_all_by_label("Installer").count(), 14);
     assert_eq!(
         harness
             .query_all_by_label_contains(" Ko · Fournit : ")
             .count(),
-        13
+        14
+    );
+    // Le genre du paquet Transitions+ se dit en français (SV-552).
+    assert!(
+        harness
+            .query_by_label_contains("Fournit : transitions")
+            .is_some()
     );
     Ok(())
 }

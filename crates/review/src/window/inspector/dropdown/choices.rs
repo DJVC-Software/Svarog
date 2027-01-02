@@ -75,15 +75,19 @@ impl Choices {
         self.posed(ui, response, title)
     }
 
-    /// Le choix `title`, qui se dit `named` à un lecteur d'écran : le nom
-    /// entier d'un effet rangé sous l'intertitre de son paquet.
+    /// Le choix `title`, allumé s'il est `on`, qui se dit `named` à un
+    /// lecteur d'écran : le nom entier d'un effet ou d'une transition
+    /// rangé sous l'intertitre de son paquet (SV-550, SV-552).
     pub(in crate::window::inspector) fn add_named(
         &mut self,
         ui: &mut Ui,
-        title: &str,
-        named: &str,
+        on: bool,
+        (title, named): (&str, &str),
     ) -> Response {
-        let response = ui.add(Button::selectable(false, title));
+        let response = ui.add(Button::selectable(on, title));
+        if on {
+            self.current = Some(response.id);
+        }
         response.widget_info(|| WidgetInfo::labeled(WidgetType::SelectableLabel, true, named));
         self.posed(ui, response, title)
     }

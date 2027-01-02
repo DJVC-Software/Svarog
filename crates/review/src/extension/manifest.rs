@@ -14,13 +14,17 @@
 use serde::Deserialize;
 use std::path::Path;
 
-use svarog_render::{EffectDef, FileError};
+use svarog_render::{EffectDef, FileError, TransitionDef};
 
 use svarog_media::generated::{GeneratorSpec, WrittenGenerator};
 
 use super::generator;
 use super::pane::{self, Pane};
 use super::socket::{self, Socket};
+
+use self::sections::{judge_effects, judge_transitions, section};
+
+mod sections;
 
 /// Le plus long nom admis.
 const NAME_MAX: usize = 40;
@@ -62,6 +66,9 @@ pub struct Manifest {
     /// Les effets qu'elle apporte aux clips (SV-510), si `provides` le
     /// dit ; aucun sinon.
     pub effects: Vec<EffectDef>,
+    /// Les transitions qu'elle apporte aux coupes (SV-552), si
+    /// `provides` le dit ; aucune sinon.
+    pub transitions: Vec<TransitionDef>,
 }
 
 /// Ce que le fichier porte, avant jugement.
@@ -83,12 +90,18 @@ struct Written {
     #[serde(default)]
     generator: Vec<WrittenGenerator>,
     effects: Option<Vec<EffectDef>>,
+    transitions: Option<Vec<TransitionDef>>,
 }
 
 /// Ce qu'une extension peut fournir, par son nom au manifeste.
-const PROVIDES: [&str; 5] = ["tools", "connector", "panel", "generator", "effect"];
-/// Le plus d'effets qu'une extension apporte.
-const EFFECTS_MAX: usize = 32;
+const PROVIDES: [&str; 6] = [
+    "tools",
+    "connector",
+    "panel",
+    "generator",
+    "effect",
+    "transition",
+];
 
 /// Pourquoi un manifeste est refusé : ce que Réglages montre.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -118,12 +131,16 @@ pub enum ManifestError {
     /// ou rien ; ou la section `[connector]` ou `[panel]` manque à qui le
     /// fournit, ou est là sans lui.
     #[error(
-        "provides : « tools », « connector », « panel », « generator », « effect », chacun des quatre derniers avec sa section"
+        "provides : « tools », « connector », « panel », « generator », « effect », « transition », chacun des cinq derniers avec sa section"
     )]
     Provides,
     /// `[[effects]]` vide, trop long, ou deux effets du même identifiant.
     #[error("effets : de 1 à 32, aux identifiants distincts")]
     Effects,
+    /// `[[transitions]]` vide, trop long, ou deux transitions du même
+    /// identifiant (SV-552).
+    #[error("transitions : de 1 à 64, aux identifiants distincts")]
+    Transitions,
     /// Un fichier du paquet qu'un effet nomme, absent ou hors du dossier
     /// de l'extension (SV-541).
     #[error("effet « {effect} » : {source}")]
@@ -157,14 +174,7 @@ impl Manifest {
         }
         let provides = provided(written.provides)?;
         let wants = |name: &str| provides.iter().any(|given| given == name);
-        // Des effets seuls ne lancent aucun processus : leur extension
-        // peut n'avoir aucune commande (SV-510).
-        let runs = ["tools", "connector", "panel", "generator"]
-            .into_iter()
-            .any(wants);
-        if runs || !written.command.is_empty() {
-            judge_command(&written.command)?;
-        }
+        judge_running(&provides, &written.command)?;
         let connector = section(
             wants("connector"),
             written.connector,
@@ -173,6 +183,8 @@ impl Manifest {
         let pane = section(wants("panel"), written.panel, pane::Written::judge)?;
         let generators = generator::judged(&provides, written.generator)?;
         let effects = section(wants("effect"), written.effects, judge_effects)?.unwrap_or_default();
+        let transitions = section(wants("transition"), written.transitions, judge_transitions)?
+            .unwrap_or_default();
         Ok(Self {
             name: written.name,
             title: written.title,
@@ -184,6 +196,7 @@ impl Manifest {
             pane,
             generators,
             effects,
+            transitions,
         })
     }
 }
@@ -247,6 +260,19 @@ fn field(name: &'static str, value: &str, max: usize) -> Result<(), ManifestErro
     Ok(())
 }
 
+/// La commande de ce que `provides` lance, jugée ; des effets ou des
+/// transitions seuls ne lancent aucun processus : leur extension peut
+/// n'avoir aucune commande (SV-510, SV-552).
+fn judge_running(provides: &[String], command: &[String]) -> Result<(), ManifestError> {
+    let runs = ["tools", "connector", "panel", "generator"]
+        .into_iter()
+        .any(|name| provides.iter().any(|given| given == name));
+    if runs || !command.is_empty() {
+        judge_command(command)?;
+    }
+    Ok(())
+}
+
 /// La commande, si elle a de 1 à 32 arguments non vides, sans nul.
 fn judge_command(command: &[String]) -> Result<(), ManifestError> {
     let fine =
@@ -255,30 +281,4 @@ fn judge_command(command: &[String]) -> Result<(), ManifestError> {
         return Err(ManifestError::Command);
     }
     Ok(())
-}
-
-/// Les effets, s'ils sont de 1 à 32 aux identifiants distincts ; chacun
-/// est déjà jugé à la lecture (`svarog_render::EffectDef`).
-fn judge_effects(effects: Vec<EffectDef>) -> Result<Vec<EffectDef>, ManifestError> {
-    let mut ids: Vec<&str> = effects.iter().map(|effect| effect.id.as_str()).collect();
-    ids.sort_unstable();
-    ids.dedup();
-    if effects.is_empty() || effects.len() > EFFECTS_MAX || ids.len() != effects.len() {
-        return Err(ManifestError::Effects);
-    }
-    Ok(effects)
-}
-
-/// La section d'un `provides` : jugée si `provides` la promet, refusée
-/// si elle manque alors, ou si elle est là sans lui.
-fn section<W, T>(
-    wanted: bool,
-    written: Option<W>,
-    judge: fn(W) -> Result<T, ManifestError>,
-) -> Result<Option<T>, ManifestError> {
-    match (wanted, written) {
-        (true, Some(written)) => judge(written).map(Some),
-        (false, None) => Ok(None),
-        (true, None) | (false, Some(_)) => Err(ManifestError::Provides),
-    }
 }

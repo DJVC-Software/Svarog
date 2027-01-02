@@ -39,7 +39,7 @@ fn fade(num: i64, den: u32) -> Result<Transition, Box<dyn StdError>> {
 ///
 /// Chaque clip lit sa source **depuis 1 s** : le fondu a ses poignées des
 /// deux côtés, ce que le domaine vérifie en le posant.
-fn montage(clips: i64, cuts: &[i64], fade: Transition) -> Result<Timeline, Box<dyn StdError>> {
+fn montage(clips: i64, cuts: &[i64], fade: &Transition) -> Result<Timeline, Box<dyn StdError>> {
     let media: MediaId = IdGen::new().fresh()?;
     let media_index = index(&[(media, "a.mp4", 2)])?;
     let reference = media_index.media_ref(media).ok_or("média absent")?;
@@ -55,7 +55,7 @@ fn montage(clips: i64, cuts: &[i64], fade: Transition) -> Result<Timeline, Box<d
         timeline
             .track_mut(track)
             .ok_or("piste absente")?
-            .set_transition(tc(cut, 1)?, fade)?;
+            .set_transition(tc(cut, 1)?, fade.clone())?;
     }
     timeline.check_invariants()?;
     Ok(timeline)
@@ -69,7 +69,7 @@ fn window(timeline: &Timeline, num: i64, den: u32) -> Result<String, Box<dyn Std
 
 /// Ajoute à `timeline` une piste **audio** de `clips` clips d'une
 /// seconde, et un fondu de `fade` sur chacune de ses coupes.
-fn sound_faded(timeline: &mut Timeline, clips: i64, fade: Transition) -> TestResult {
+fn sound_faded(timeline: &mut Timeline, clips: i64, fade: &Transition) -> TestResult {
     let media: MediaId = IdGen::new().fresh()?;
     let media_index = index(&[(media, "b.mp4", 2)])?;
     let reference = media_index.media_ref(media).ok_or("média absent")?;
@@ -83,7 +83,7 @@ fn sound_faded(timeline: &mut Timeline, clips: i64, fade: Transition) -> TestRes
         timeline
             .track_mut(track)
             .ok_or("piste absente")?
-            .set_transition(tc(cut, 1)?, fade)?;
+            .set_transition(tc(cut, 1)?, fade.clone())?;
     }
     timeline.check_invariants()?;
     Ok(())
@@ -103,7 +103,7 @@ fn sound_faded(timeline: &mut Timeline, clips: i64, fade: Transition) -> TestRes
 /// (`[0 ; 8)`), ou s'arrêter au segment (`[3 ; 4)`).
 #[test]
 fn the_window_is_the_block_between_two_cuts_without_a_fade() -> TestResult {
-    let timeline = montage(8, &[1, 3, 5, 7], fade(1, 2)?)?;
+    let timeline = montage(8, &[1, 3, 5, 7], &fade(1, 2)?)?;
     assert_eq!(window(&timeline, 7, 2)?, "[2/1, 4/1)");
     Ok(())
 }
@@ -117,7 +117,7 @@ fn the_window_is_the_block_between_two_cuts_without_a_fade() -> TestResult {
 /// vérifiant qu'aucune emprise ne dépasse du bloc.
 #[test]
 fn a_fully_faded_montage_takes_the_whole_montage() -> TestResult {
-    let timeline = montage(6, &[1, 2, 3, 4, 5], fade(1, 2)?)?;
+    let timeline = montage(6, &[1, 2, 3, 4, 5], &fade(1, 2)?)?;
     assert_eq!(window(&timeline, 7, 2)?, "[0/1, 6/1)");
     Ok(())
 }
@@ -135,7 +135,7 @@ fn a_fully_faded_montage_takes_the_whole_montage() -> TestResult {
 /// borne au milieu de la pièce `[3 ; 4)`. Les deux assertions tombent.
 #[test]
 fn the_window_never_stops_inside_a_reach() -> TestResult {
-    let timeline = montage(8, &[1, 3, 5, 7], fade(1, 2)?)?;
+    let timeline = montage(8, &[1, 3, 5, 7], &fade(1, 2)?)?;
     let chain = Chain::of(&timeline, &timeline.segments()?)?;
     for instant in [tc(5, 2)?, tc(7, 2)?] {
         let single = at(&timeline, instant)?;
@@ -167,7 +167,7 @@ fn the_window_never_stops_inside_a_reach() -> TestResult {
 /// ne faut pas écrire.
 #[test]
 fn two_overlapping_reaches_push_both_bounds_further() -> TestResult {
-    let timeline = montage(6, &[2, 3], fade(1, 1)?)?;
+    let timeline = montage(6, &[2, 3], &fade(1, 1)?)?;
     assert_eq!(window(&timeline, 7, 2)?, "[1/1, 4/1)");
     Ok(())
 }
@@ -186,7 +186,7 @@ fn a_segment_no_reach_touches_is_still_the_whole_segment() -> TestResult {
     assert_eq!(window(&timeline, 3, 1)?, "[2/1, 5/1)");
     // Et avec un fondu **ailleurs** : huit clips, fondu sur la seule
     // coupe de 7 s ; le segment `[2 ; 3)` n'en sait rien.
-    let timeline = montage(8, &[7], fade(1, 2)?)?;
+    let timeline = montage(8, &[7], &fade(1, 2)?)?;
     assert_eq!(window(&timeline, 5, 2)?, "[2/1, 3/1)");
     Ok(())
 }
@@ -210,13 +210,13 @@ fn a_segment_no_reach_touches_is_still_the_whole_segment() -> TestResult {
 /// `TrackKind::Video` dans [`Chain::of`].
 #[test]
 fn a_sound_fade_on_every_cut_widens_the_picture_block() -> TestResult {
-    let mut timeline = montage(8, &[], fade(1, 2)?)?;
+    let mut timeline = montage(8, &[], &fade(1, 2)?)?;
     assert_eq!(
         window(&timeline, 7, 2)?,
         "[3/1, 4/1)",
         "sans fondu, le bloc est le segment"
     );
-    sound_faded(&mut timeline, 8, fade(1, 2)?)?;
+    sound_faded(&mut timeline, 8, &fade(1, 2)?)?;
     assert_eq!(
         window(&timeline, 7, 2)?,
         "[0/1, 8/1)",
@@ -231,7 +231,7 @@ fn a_sound_fade_on_every_cut_widens_the_picture_block() -> TestResult {
 /// décalage ici, et la trame rendue serait celle d'une autre seconde.
 #[test]
 fn the_index_counts_from_the_block_start() -> TestResult {
-    let timeline = montage(8, &[1, 3, 5, 7], fade(1, 2)?)?;
+    let timeline = montage(8, &[1, 3, 5, 7], &fade(1, 2)?)?;
     let single = at(&timeline, tc(7, 2)?)?;
     assert_eq!(single.window.start(), tc(2, 1)?);
     // 3,5 s n'est pas sur la grille de 25 i/s : la trame qui le contient

@@ -14,6 +14,12 @@
 //!
 //! `Stream` n'est pas ici : ses variantes sont des structures, pas des chaînes,
 //! et le schéma les publie en enveloppes objet et non en `const`.
+//!
+//! `TransitionKind` a depuis SV-552 une variante `untagged`, la référence
+//! d'une transition d'extension : `serde` ne liste plus ses variantes en
+//! refusant un nom inconnu. Son oracle est ce que `serde` écrit de chacune
+//! des formes de `TransitionKind::ALL`, encore le type lui-même ; et le
+//! schéma les publie sous `anyOf`, à côté de la référence.
 
 use std::error::Error as StdError;
 
@@ -61,7 +67,7 @@ fn published_variants(schema: &Value, def: &str) -> Vec<String> {
     schema
         .get("$defs")
         .and_then(|defs| defs.get(def))
-        .and_then(|node| node.get("oneOf"))
+        .and_then(|node| node.get("oneOf").or_else(|| node.get("anyOf")))
         .and_then(Value::as_array)
         .map(|branches| {
             branches
@@ -83,8 +89,47 @@ fn enums() -> Vec<(&'static str, Vec<String>)> {
         ("MarkerColor", serde_variants::<MarkerColor>()),
         ("RegionKind", serde_variants::<RegionKind>()),
         ("TrackKind", serde_variants::<TrackKind>()),
-        ("TransitionKind", serde_variants::<TransitionKind>()),
+        ("TransitionKind", core_transitions()),
     ]
+}
+
+/// Les noms que `serde` écrit des formes du cœur, dans l'ordre de leur
+/// déclaration : celui que le schéma suit.
+fn core_transitions() -> Vec<String> {
+    let mut named: Vec<(usize, String)> = TransitionKind::ALL
+        .iter()
+        .filter_map(|kind| serde_json::to_value(kind).ok())
+        .filter_map(|value| value.as_str().map(str::to_owned))
+        .map(|name| (declared(&name), name))
+        .collect();
+    named.sort();
+    named.into_iter().map(|(_, name)| name).collect()
+}
+
+/// Le rang de `name` dans la déclaration de `TransitionKind`, lu au
+/// schéma commité : l'ordre seul en vient, les noms viennent du type.
+fn declared(name: &str) -> usize {
+    let schema: Value = serde_json::from_str(crate::PUBLISHED).unwrap_or_default();
+    published_variants(&schema, "TransitionKind")
+        .iter()
+        .position(|published| published == name)
+        .unwrap_or(usize::MAX)
+}
+
+/// Le schéma publie la référence d'une transition d'extension parmi les
+/// formes d'une transition (SV-552).
+#[test]
+fn le_schema_publie_la_transition_d_extension() -> R<()> {
+    let schema: Value = serde_json::from_str(crate::PUBLISHED)?;
+    let branches = schema["$defs"]["TransitionKind"]["anyOf"]
+        .as_array()
+        .ok_or("TransitionKind sans anyOf")?;
+    let referenced = branches
+        .iter()
+        .any(|branch| branch["$ref"] == "#/$defs/ExtensionTransition");
+    assert!(referenced, "{branches:?}");
+    assert!(schema["$defs"]["ExtensionTransition"]["properties"]["transition"].is_object());
+    Ok(())
 }
 
 /// T10 — le schéma énumère exactement les variantes que `serde` énumère.

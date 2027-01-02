@@ -11,6 +11,11 @@
 //! chaîne de filtres ffmpeg d'une liste blanche (`effect_book/filters.rs`),
 //! dont les options sont des gabarits jugés (`effect_book/template.rs`)
 //! que remplissent des valeurs typées (`effect_book/values.rs`).
+//!
+//! Le livre range aussi les transitions des extensions (SV-552,
+//! `effect_book/passage.rs`) : une référence du projet vers la forme
+//! d'`xfade` qui la rend, prise dans une liste fermée
+//! (`effect_book/xfade.rs`).
 
 use std::collections::BTreeMap;
 
@@ -21,12 +26,15 @@ mod file;
 mod filters;
 mod listed;
 mod param;
+mod passage;
 mod template;
 mod values;
+mod xfade;
 
 pub use self::definition::{DefinitionError, EffectDef, EffectKind};
 pub use self::file::{FileChoice, FileError};
 pub use self::param::{Choice, Param, ParamError, Shape};
+pub use self::passage::{TransitionDef, TransitionError};
 pub use self::template::TemplateError;
 pub use self::values::ValueError;
 pub(crate) use self::values::Written;
@@ -34,10 +42,12 @@ pub(crate) use self::values::Written;
 /// Le livre vide, celui d'un appelant sans extension.
 static NONE: EffectBook = EffectBook::new();
 
-/// Les effets connus, par extension puis par identifiant.
+/// Les effets connus, par extension puis par identifiant ; et les
+/// transitions, de même.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EffectBook {
     effects: BTreeMap<(EffectToken, EffectToken), EffectDef>,
+    transitions: BTreeMap<(EffectToken, EffectToken), TransitionDef>,
 }
 
 /// Pourquoi un effet posé est refusé à l'écriture.
@@ -67,6 +77,7 @@ impl EffectBook {
     pub const fn new() -> Self {
         Self {
             effects: BTreeMap::new(),
+            transitions: BTreeMap::new(),
         }
     }
 

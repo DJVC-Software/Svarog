@@ -48,7 +48,7 @@ fn rational(time: Timecode) -> serde_json::Value {
 fn the_otio_offsets_are_the_two_halves_of_the_footprint() -> TestResult {
     let timeline = fixtures::with_transition()?;
     let cut = Timecode::new(2, 1)?;
-    let fade = *timeline.tracks()[0]
+    let fade = timeline.tracks()[0]
         .transition_at(cut)
         .ok_or("aucune transition sur la coupe")?;
     let reach = fade.footprint(cut)?;
@@ -83,7 +83,7 @@ fn every_shape_but_the_cross_fade_is_a_custom_transition_named_in_the_metadata()
         let mut timeline = fixtures::simple_cut()?;
         let video = timeline.tracks()[0].id();
         let shaped = Transition {
-            kind,
+            kind: kind.clone(),
             duration: Timecode::new(2, 25)?,
         };
         timeline

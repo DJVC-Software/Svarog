@@ -243,7 +243,7 @@ pub use timeline::{
     Unvalidated,
 };
 pub use track::{Track, TrackKind};
-pub use transition::{Transition, TransitionKind};
+pub use transition::{ExtensionTransition, Transition, TransitionKind};
 pub use trim::Edge;
 pub use violation::{Violation, ViolationKind};
 pub use volume::{Volume, VolumeError};

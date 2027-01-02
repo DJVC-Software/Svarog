@@ -122,7 +122,7 @@ fn overwrite_keeps_a_transition_on_the_cut_that_stays_if_it_still_fits() -> Test
     timeline
         .track_mut(track)
         .ok_or(Error::UnknownTrack { track })?
-        .set_transition(cut, kept)?;
+        .set_transition(cut, kept.clone())?;
     let written = seconds_at(&mut timeline, 0, 1)?;
     let at = Timecode::new(3, 1)?;
     timeline.overwrite(track, at, written)?;

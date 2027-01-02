@@ -2,7 +2,8 @@
 
 Une extension ajoute des outils à la page Montage de la fenêtre Svarog, un
 onglet ou une carte fait de blocs, un connecteur de publication à
-Diffusion, ou des effets vidéo et audio pour les clips. C'est
+Diffusion, des effets vidéo et audio pour les clips, ou des transitions
+pour les coupes. C'est
 un programme que vous installez, qui parle [MCP](https://modelcontextprotocol.io)
 sur son entrée et sa sortie standard. La décision et ses raisons sont dans
 l'[ADR 0019](../adr/0019-extensions.md).
@@ -20,6 +21,7 @@ l'[ADR 0019](../adr/0019-extensions.md).
 | [`connecteur.md`](connecteur.md) | un connecteur de publication pour Diffusion, et l'exemple Carnet |
 | [`effets.md`](effets.md) | des effets vidéo et audio pour les clips, décrits en données, et l'exemple Rétro |
 | [`generateurs.md`](generateurs.md) | des médias générés par une recette réglable, et l'exemple Graphes |
+| [`transitions.md`](transitions.md) | des transitions pour les coupes, nommées dans une liste blanche d'`xfade`, et le paquet Transitions+ |
 
 ## 1. Créer le squelette
 

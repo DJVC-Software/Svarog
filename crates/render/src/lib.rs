@@ -130,7 +130,7 @@ pub use domain::{
 };
 pub use effect_book::{
     Choice, DefinitionError, EffectBook, EffectDef, EffectKind, EffectRefusal, FileChoice,
-    FileError, Param, ParamError, Shape, TemplateError, ValueError,
+    FileError, Param, ParamError, Shape, TemplateError, TransitionDef, TransitionError, ValueError,
 };
 pub use ffmpeg::{FfmpegFrameEncoder, FfmpegRenderer};
 pub use fonts::FontIndex;

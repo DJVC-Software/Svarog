@@ -45,9 +45,10 @@
 
 use rmcp::schemars;
 use serde::Deserialize;
-use svarog_timeline::{Transition, TransitionKind};
+use svarog_timeline::{EffectToken, ExtensionTransition, Transition, TransitionKind};
 
-use crate::error::ToolError;
+use crate::error::adapter::INVALID_PARAMS;
+use crate::error::{ToolError, tool_error};
 use crate::tools::time;
 use crate::tools::tracks::{TRACK, TrackRef};
 
@@ -68,9 +69,12 @@ pub(in crate::tools::timeline::edit) struct SetTransitionParams {
     /// commencer. `"num/den"` (`"2/1"`) ou `"HH:MM:SS.mmm"`.
     at: String,
     /// Forme de la transition : `cross_fade`, `dip_to_black`,
-    /// `dip_to_white`, ou une forme de la bibliothèque (volets,
+    /// `dip_to_white`, une forme de la bibliothèque (volets,
     /// glissements, poussées, zoom, cercles, dissolution, flou, pixels,
-    /// rideaux).
+    /// rideaux), ou celle d'une extension active,
+    /// `{"extension": "transitions-plus", "transition": "vent-droite"}` ;
+    /// une transition qu'aucune extension active n'apporte est refusée en
+    /// `unknown_transition_shape`.
     kind: TransitionKindParams,
     /// Durée du mélange, strictement positive, dans les mêmes deux formes
     /// que l'instant ; au plus la durée timeline du plus court des deux
@@ -158,6 +162,19 @@ pub(in crate::tools) enum TransitionKindParams {
     CurtainHorizontal,
     /// Rideau vertical : une bande verticale s'ouvre depuis le milieu.
     CurtainVertical,
+    /// Une transition qu'une extension active apporte (SV-552).
+    #[serde(untagged)]
+    Extension(ExtensionShapeParams),
+}
+
+/// Une transition d'extension : son extension et son identifiant.
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(in crate::tools) struct ExtensionShapeParams {
+    /// Le nom de l'extension, celui de son manifeste : `a-z`, `0-9`, `-`.
+    extension: String,
+    /// L'identifiant de la transition dans ce manifeste.
+    transition: String,
 }
 
 impl SetTransitionParams {
@@ -174,7 +191,7 @@ impl SetTransitionParams {
             at: time::read(&self.at, "at")?,
         };
         let transition = Transition {
-            kind: self.kind.kind(),
+            kind: self.kind.kind()?,
             duration: time::read(&self.duration, "duration")?,
         };
         Ok(Op::SetTransition(cut, transition))
@@ -197,8 +214,14 @@ impl RemoveTransitionParams {
 
 impl TransitionKindParams {
     /// La forme du domaine.
-    const fn kind(&self) -> TransitionKind {
-        match self {
+    ///
+    /// # Errors
+    ///
+    /// `invalid_params` pour un nom d'extension ou de transition qui
+    /// n'est pas un mot court.
+    fn kind(self) -> Result<TransitionKind, ToolError> {
+        Ok(match self {
+            Self::Extension(given) => TransitionKind::Extension(given.read()?),
             Self::CrossFade => TransitionKind::CrossFade,
             Self::DipToBlack => TransitionKind::DipToBlack,
             Self::DipToWhite => TransitionKind::DipToWhite,
@@ -222,6 +245,20 @@ impl TransitionKindParams {
             Self::Pixelize => TransitionKind::Pixelize,
             Self::CurtainHorizontal => TransitionKind::CurtainHorizontal,
             Self::CurtainVertical => TransitionKind::CurtainVertical,
-        }
+        })
+    }
+}
+
+impl ExtensionShapeParams {
+    /// La référence du domaine, ses deux mots jugés.
+    fn read(self) -> Result<ExtensionTransition, ToolError> {
+        let word = |text: &str| {
+            EffectToken::new(text)
+                .map_err(|why| tool_error(INVALID_PARAMS, format!("kind : {why}")))
+        };
+        Ok(ExtensionTransition {
+            extension: word(&self.extension)?,
+            transition: word(&self.transition)?,
+        })
     }
 }

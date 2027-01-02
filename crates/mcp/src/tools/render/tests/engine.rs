@@ -220,7 +220,7 @@ fn received(launch: &Launch) -> Received {
                 track.transitions().iter().map(|(&at, transition)| Fade {
                     track: track.name.clone(),
                     at,
-                    kind: transition.kind,
+                    kind: transition.kind.clone(),
                     duration: transition.duration,
                 })
             })

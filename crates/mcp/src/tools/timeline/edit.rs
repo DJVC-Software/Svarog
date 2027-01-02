@@ -67,6 +67,7 @@ mod lut;
 mod marker;
 mod nest;
 mod params;
+mod passage;
 mod place;
 mod report;
 mod scrap;

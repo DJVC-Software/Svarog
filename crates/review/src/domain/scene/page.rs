@@ -247,7 +247,7 @@ impl TryFrom<FadeWire> for FadeEntry {
     /// fois (`svarog_timeline::Transition::footprint`).
     fn try_from(wire: FadeWire) -> Result<Self, Error> {
         let fade = Transition {
-            kind: wire.kind,
+            kind: wire.kind.clone(),
             duration: wire.duration,
         };
         Ok(Self {

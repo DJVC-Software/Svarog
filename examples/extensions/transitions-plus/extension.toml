@@ -1,0 +1,186 @@
+# Transitions+ : les trente-cinq formes d'xfade que le cœur de Svarog ne
+# montre pas (SV-552). Aucune commande : une extension qui n'apporte que
+# des transitions ne lance aucun programme, Svarog lit ces données et les
+# rend par le filtre xfade de ffmpeg. Chaque `xfade` est pris dans la
+# liste blanche de Svarog ; le titre dit ce que l'on voit, mesuré sur
+# l'image : le sens est le bord d'où le plan entrant arrive.
+name = "transitions-plus"
+title = "Transitions+"
+version = "0.1.0"
+description = "Diagonales, angles, volets doux, tranches, vent, sorties, rideaux qui se ferment, écrasements, balayage radial et fondus en plus."
+provides = ["transition"]
+
+[[transitions]]
+id = "diagonale-haut-gauche"
+title = "Diagonale haut gauche"
+xfade = "diagbr"
+
+[[transitions]]
+id = "diagonale-haut-droite"
+title = "Diagonale haut droite"
+xfade = "diagbl"
+
+[[transitions]]
+id = "diagonale-bas-gauche"
+title = "Diagonale bas gauche"
+xfade = "diagtr"
+
+[[transitions]]
+id = "diagonale-bas-droite"
+title = "Diagonale bas droite"
+xfade = "diagtl"
+
+[[transitions]]
+id = "angle-haut-gauche"
+title = "Angle haut gauche"
+xfade = "wipebr"
+
+[[transitions]]
+id = "angle-haut-droite"
+title = "Angle haut droit"
+xfade = "wipebl"
+
+[[transitions]]
+id = "angle-bas-gauche"
+title = "Angle bas gauche"
+xfade = "wipetr"
+
+[[transitions]]
+id = "angle-bas-droite"
+title = "Angle bas droit"
+xfade = "wipetl"
+
+[[transitions]]
+id = "volet-doux-gauche"
+title = "Volet doux gauche"
+xfade = "smoothright"
+
+[[transitions]]
+id = "volet-doux-droite"
+title = "Volet doux droit"
+xfade = "smoothleft"
+
+[[transitions]]
+id = "volet-doux-haut"
+title = "Volet doux haut"
+xfade = "smoothdown"
+
+[[transitions]]
+id = "volet-doux-bas"
+title = "Volet doux bas"
+xfade = "smoothup"
+
+[[transitions]]
+id = "tranches-gauche"
+title = "Tranches gauche"
+xfade = "hrslice"
+
+[[transitions]]
+id = "tranches-droite"
+title = "Tranches droite"
+xfade = "hlslice"
+
+[[transitions]]
+id = "tranches-haut"
+title = "Tranches haut"
+xfade = "vdslice"
+
+[[transitions]]
+id = "tranches-bas"
+title = "Tranches bas"
+xfade = "vuslice"
+
+[[transitions]]
+id = "vent-gauche"
+title = "Vent gauche"
+xfade = "hrwind"
+
+[[transitions]]
+id = "vent-droite"
+title = "Vent droit"
+xfade = "hlwind"
+
+[[transitions]]
+id = "vent-haut"
+title = "Vent haut"
+xfade = "vdwind"
+
+[[transitions]]
+id = "vent-bas"
+title = "Vent bas"
+xfade = "vuwind"
+
+[[transitions]]
+id = "sortie-gauche"
+title = "Sortie gauche"
+xfade = "revealleft"
+
+[[transitions]]
+id = "sortie-droite"
+title = "Sortie droite"
+xfade = "revealright"
+
+[[transitions]]
+id = "sortie-haut"
+title = "Sortie haut"
+xfade = "revealup"
+
+[[transitions]]
+id = "sortie-bas"
+title = "Sortie bas"
+xfade = "revealdown"
+
+[[transitions]]
+id = "rideau-horizontal-fermant"
+title = "Rideau horizontal fermant"
+xfade = "horzclose"
+
+[[transitions]]
+id = "rideau-vertical-fermant"
+title = "Rideau vertical fermant"
+xfade = "vertclose"
+
+[[transitions]]
+id = "ecrasement-horizontal"
+title = "Écrasement horizontal"
+xfade = "squeezeh"
+
+[[transitions]]
+id = "ecrasement-vertical"
+title = "Écrasement vertical"
+xfade = "squeezev"
+
+[[transitions]]
+id = "balayage-radial"
+title = "Balayage radial"
+xfade = "radial"
+
+[[transitions]]
+id = "cercle-par-le-noir"
+title = "Cercle par le noir"
+xfade = "circlecrop"
+
+[[transitions]]
+id = "rectangle-par-le-noir"
+title = "Rectangle par le noir"
+xfade = "rectcrop"
+
+[[transitions]]
+id = "fondu-en-gris"
+title = "Fondu en gris"
+xfade = "fadegrays"
+
+[[transitions]]
+id = "fondu-rapide"
+title = "Fondu rapide"
+xfade = "fadefast"
+
+[[transitions]]
+id = "fondu-lent"
+title = "Fondu lent"
+xfade = "fadeslow"
+
+[[transitions]]
+id = "fondu-par-distance"
+title = "Fondu par distance"
+xfade = "distance"

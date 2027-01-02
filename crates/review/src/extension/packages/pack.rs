@@ -169,6 +169,7 @@ fn provides(manifest: &Manifest) -> Vec<String> {
         (manifest.pane.is_some(), "panel"),
         (!manifest.generators.is_empty(), "generator"),
         (!manifest.effects.is_empty(), "effect"),
+        (!manifest.transitions.is_empty(), "transition"),
     ];
     said.iter()
         .filter(|(yes, _)| *yes)

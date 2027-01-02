@@ -104,7 +104,7 @@ fn build(
         duration: Timecode::new(1, 4)?,
     };
     for cut in cuts {
-        match track_mut(timeline, track)?.set_transition(cut, fade) {
+        match track_mut(timeline, track)?.set_transition(cut, fade.clone()) {
             Ok(_) | Err(Error::NoCutAt { .. } | Error::TransitionTooLong { .. }) => {}
             Err(other) => return Err(other),
         }

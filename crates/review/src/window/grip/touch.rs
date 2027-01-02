@@ -77,7 +77,7 @@ impl Touch {
     /// change sa forme.
     pub(in crate::window) fn of_cut(response: &Response, joint: &Joint) -> Self {
         let (track, at) = (&joint.track, joint.at);
-        let shaped = joint::show(response, joint.kind);
+        let shaped = joint::show(response, joint.kind.as_ref());
         let mut touch = Self {
             cut: shaped.map(|pick| {
                 let kind = match pick {

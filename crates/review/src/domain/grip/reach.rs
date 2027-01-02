@@ -166,7 +166,7 @@ pub(super) fn faded(cut: &Cut, pull: &Pull) -> Result<Option<Proposal>, Error> {
     let half = pull.magnet.snap(reach, &[])?.max(pull.frame);
     let duration = half.checked_mul(2)?;
     let fade = Transition {
-        kind: cut.kind,
+        kind: cut.kind.clone(),
         duration,
     };
     let preview = Preview::Fade {
@@ -178,7 +178,7 @@ pub(super) fn faded(cut: &Cut, pull: &Pull) -> Result<Option<Proposal>, Error> {
         track: cut.track.clone(),
         at: cut.at,
         duration,
-        kind: cut.kind,
+        kind: cut.kind.clone(),
     };
     let guard = vec![cut.outgoing.clone(), cut.incoming.clone()];
     Ok(Some(proposal(op, guard, preview)))

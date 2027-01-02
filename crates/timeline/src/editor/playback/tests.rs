@@ -120,7 +120,7 @@ fn a_speed_that_leaves_a_faded_cut_undoes_with_the_fade_back_on_it() -> TestResu
         editor
             .timeline()
             .track(track)
-            .and_then(|placed| placed.transition_at(cut).copied())
+            .and_then(|placed| placed.transition_at(cut).cloned())
     };
     assert_eq!(fade_at_two(&editor), None, "la coupe en 2 s n'est plus");
     editor.undo()?;

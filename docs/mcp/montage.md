@@ -36,9 +36,10 @@ montent rien :
   "cuts": ["4", "9.5"], "default_transition": {"shape": "cross_fade",
   "duration": "0.5"}}`. Chaque coupe reçoit la transition dans le même
   pas d'historique que la pose : un `timeline_undo` défait plans et
-  transitions. `shape` est l'une des 23 formes de `set_transition` ; une
-  autre est refusée en `unknown_transition_shape`, avec
-  `details.available`. `duration` s'écrit comme tout temps (`"1/2"`,
+  transitions. `shape` est l'une des 23 formes du cœur de
+  `set_transition` ; une autre est refusée en `unknown_transition_shape`,
+  avec `details.available`. Une transition d'extension (SV-552) se pose
+  par `set_transition`, pas ici. `duration` s'écrit comme tout temps (`"1/2"`,
   `"0.5"`). **Plus longue que la moitié du plus court des deux plans
   voisins, elle est ramenée à cette moitié** sur cette coupe, sans refus :
   la réponse dit `transitions_set` (combien sont posées) et

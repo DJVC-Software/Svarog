@@ -54,7 +54,11 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   pour qu'aucun ne reste seul sous les autres. Rien ne défile : un onglet
   hors de la vue ne se trouve pas. Le panneau ne descend pas sous
   200 points, où « Bibliothèque » tient entier ; un titre d'extension plus
-  large s'abrège avec « … ». Une extension peut y
+  large s'abrège avec « … ». L'onglet Transitions montre les formes de
+  Svarog, puis celles de chaque paquet sous son nom, un intertitre en
+  `MUTED` de taille 11 (SV-552), comme la liste « Ajouter un effet » ; le
+  nom d'une vignette trop long s'abrège avec « … », son survol le donne
+  entier. Une extension peut y
   ajouter son onglet, ou une carte dans Extensions (SV-498) : la fenêtre
   y dessine ses blocs (texte, tableau, graphique, boutons, vignettes)
   avec les tailles, les teintes et le graphique de ce guide, sa pastille
@@ -85,7 +89,10 @@ apparence** : aucun logo, aucune icône, aucune mise en page copiés.
   les libellés, jusqu'à 200 points, où un titre d'effet ou une réplique
   abrégée tiennent entiers. Un choix plus long s'abrège avec « … » et se
   lit au survol. Les flèches suivent l'ordre de la liste : la première,
-  depuis le bouton, mène au choix en cours, ou au premier. Les
+  depuis le bouton, mène au choix en cours, ou au premier. La liste
+  « Forme » montre les formes de Svarog, puis celles des paquets sous
+  leur nom ; celle d'un paquet absent se dit « Manquante », en `TOLD`
+  (SV-552). Les
   réglages d'un paramètre d'extension, d'effet ou de générateur, sont les
   mêmes partout (`inspector/control.rs`) : curseur avec unité et champ,
   bascule, carré de couleur et `#rrggbb`, liste, champ, `Parcourir…` ; rien

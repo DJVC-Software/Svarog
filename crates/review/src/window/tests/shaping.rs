@@ -45,7 +45,7 @@ const NAMES: [&str; 23] = [
 ];
 
 /// La coupe de 3 s de V1, telle que sa prise se nomme.
-const CUT: &str = "Coupe de V1 à 00:00:03.000";
+pub(super) const CUT: &str = "Coupe de V1 à 00:00:03.000";
 
 /// La fenêtre large, ses pistes montrées.
 fn wide() -> Result<Shown, Box<dyn std::error::Error>> {
@@ -66,7 +66,7 @@ fn opened() -> Result<Shown, Box<dyn std::error::Error>> {
 }
 
 /// La vignette `name` portée jusqu'en `to`, sans relâcher.
-fn carry(shown: &mut Shown, name: &str, to: Pos2) {
+pub(super) fn carry(shown: &mut Shown, name: &str, to: Pos2) {
     let from = shown
         .harness
         .get_by_role_and_label(Role::Button, name)

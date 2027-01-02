@@ -43,7 +43,7 @@ use crate::transition::Transition;
 mod tests;
 
 /// Ce qu'un changement de vitesse a remplacé : de quoi le défaire.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Retimed {
     /// La vitesse d'avant.
     pub(crate) speed: Ratio,
@@ -118,7 +118,7 @@ impl Timeline {
         let track = &self.tracks[rank];
         [whole.position, stored_range(whole).end()]
             .into_iter()
-            .filter_map(|cut| track.transition_at(cut).map(|fade| (cut, *fade)))
+            .filter_map(|cut| track.transition_at(cut).map(|fade| (cut, fade.clone())))
             .collect()
     }
 
@@ -167,7 +167,7 @@ impl Timeline {
             return Err(Error::Collision { clip, with });
         }
         let kept = track.transition_kept(whole.position, played.duration())?;
-        retimed.dropped = track.transition_at(end).map(|fade| (end, *fade));
+        retimed.dropped = track.transition_at(end).map(|fade| (end, fade.clone()));
         self.repose(rank, changed, kept.into_iter().collect())?;
         Ok(retimed)
     }

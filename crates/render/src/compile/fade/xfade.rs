@@ -8,12 +8,24 @@
 //! bougent : la poussée) et de `cover*` (l'entrant seul bouge : le
 //! glissement). `up` est la frontière qui monte, l'entrant venant du bas.
 //! `render/tests/transitions/library.rs` le garde sur l'image.
+//!
+//! **Une transition d'extension prend la forme que son manifeste nomme**
+//! (SV-552), lue dans le livre des extensions actives ; un paquet absent
+//! la rend en fondu enchaîné : la durée, l'emprise et le mélange du son
+//! restent ceux que le montage a posés, seule la forme de l'image change
+//! (`docs/extensions/transitions.md`).
 
 use svarog_timeline::TransitionKind;
 
-/// Le nom de `kind` dans l'option `transition` de `xfade`.
-pub(in crate::compile) const fn named(kind: TransitionKind) -> &'static str {
+use crate::effect_book::EffectBook;
+
+/// Le nom de `kind` dans l'option `transition` de `xfade`, une
+/// transition d'extension lue dans `book`.
+pub(in crate::compile) fn named(kind: &TransitionKind, book: &EffectBook) -> &'static str {
     match kind {
+        TransitionKind::Extension(placed) => {
+            book.transition(placed).map_or("fade", |def| def.xfade)
+        }
         TransitionKind::CrossFade => "fade",
         TransitionKind::DipToBlack => "fadeblack",
         TransitionKind::DipToWhite => "fadewhite",
@@ -44,19 +56,34 @@ pub(in crate::compile) const fn named(kind: TransitionKind) -> &'static str {
 mod tests {
     use std::collections::HashSet;
 
+    use svarog_timeline::{EffectToken, ExtensionTransition};
+
     use super::*;
+
+    type TestResult = Result<(), Box<dyn std::error::Error>>;
 
     #[test]
     fn each_kind_names_its_own_xfade_transition() {
+        let named = |kind: TransitionKind| named(&kind, EffectBook::none());
         assert_eq!(named(TransitionKind::CrossFade), "fade");
         assert_eq!(named(TransitionKind::DipToBlack), "fadeblack");
         assert_eq!(named(TransitionKind::DipToWhite), "fadewhite");
         assert_eq!(named(TransitionKind::WipeFromLeft), "wiperight");
-        let names: HashSet<_> = TransitionKind::ALL.into_iter().map(named).collect();
+        let listed: HashSet<_> = TransitionKind::ALL.into_iter().map(named).collect();
         assert_eq!(
-            names.len(),
+            listed.len(),
             TransitionKind::ALL.len(),
             "deux formes, un nom"
         );
+    }
+
+    #[test]
+    fn an_extension_transition_without_its_package_is_a_cross_fade() -> TestResult {
+        let placed = TransitionKind::Extension(ExtensionTransition {
+            extension: EffectToken::new("transitions-plus")?,
+            transition: EffectToken::new("vent-droite")?,
+        });
+        assert_eq!(named(&placed, EffectBook::none()), "fade");
+        Ok(())
     }
 }

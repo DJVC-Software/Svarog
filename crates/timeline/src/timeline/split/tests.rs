@@ -113,8 +113,8 @@ fn split_keeps_the_transitions_on_the_original_cuts_and_none_on_the_new_one() ->
     let placed = timeline
         .track_mut(track)
         .ok_or(Error::UnknownTrack { track })?;
-    placed.set_transition(cut(2)?, cross)?;
-    placed.set_transition(cut(4)?, dip)?;
+    placed.set_transition(cut(2)?, cross.clone())?;
+    placed.set_transition(cut(4)?, dip.clone())?;
     split_and_read(&mut timeline, (track, middle), cut(3)?)?;
     let placed = track_of(&timeline, track)?;
     assert_eq!(placed.transition_at(cut(2)?), Some(&cross), "à son début");
@@ -134,7 +134,7 @@ fn split_that_would_leave_a_transition_longer_than_its_half_is_refused() -> Test
     timeline
         .track_mut(track)
         .ok_or(Error::UnknownTrack { track })?
-        .set_transition(cut, cross)?;
+        .set_transition(cut, cross.clone())?;
     let too_long = Err(Error::TransitionTooLong {
         at: cut,
         max: Timecode::new(1, 1)?,

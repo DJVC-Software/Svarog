@@ -184,13 +184,16 @@ fn unknown(shape: &str) -> ToolError {
     }))
 }
 
-/// Les formes que `set_transition` accepte, lues du schéma qu'il publie :
-/// une seule écriture, l'énumération.
+/// Les formes du cœur que `set_transition` accepte, lues du schéma qu'il
+/// publie : une seule écriture, l'énumération. Depuis la référence d'une
+/// extension (SV-552), ce schéma est un `anyOf` : ses noms du cœur sont
+/// les seules variantes qui portent un `const`.
 fn shapes() -> Vec<String> {
     let schema = schemars::schema_for!(TransitionKindParams);
+    let schema = schema.as_value();
     schema
-        .as_value()
         .get("oneOf")
+        .or_else(|| schema.get("anyOf"))
         .and_then(Value::as_array)
         .map(|variants| {
             variants

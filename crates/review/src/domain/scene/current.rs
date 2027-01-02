@@ -117,7 +117,7 @@ fn lane(
     let fades = track.transitions().iter().map(|(at, fade)| {
         Ok(Fade {
             at: *at,
-            kind: fade.kind,
+            kind: fade.kind.clone(),
             footprint: fade.footprint(*at)?,
         })
     });

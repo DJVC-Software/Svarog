@@ -787,6 +787,25 @@
       ],
       "type": "object"
     },
+    "ExtensionTransition": {
+      "additionalProperties": false,
+      "description": "Une transition d'extension : l'extension qui l'apporte et son\nidentifiant dans ce manifeste.",
+      "properties": {
+        "extension": {
+          "$ref": "#/$defs/EffectToken",
+          "description": "Le nom de l'extension qui l'apporte, celui de son manifeste."
+        },
+        "transition": {
+          "$ref": "#/$defs/EffectToken",
+          "description": "L'identifiant de la transition dans ce manifeste."
+        }
+      },
+      "required": [
+        "extension",
+        "transition"
+      ],
+      "type": "object"
+    },
     "Finish": {
       "additionalProperties": false,
       "description": "Gras, ombre, interligne et marge du fond d'un calque texte.",
@@ -2629,8 +2648,7 @@
       "type": "object"
     },
     "TransitionKind": {
-      "description": "Forme d'une transition.\n\nChacune est une forme que `xfade` rend directement ; l'audio fait un\n`acrossfade` dans tous les cas.",
-      "oneOf": [
+      "anyOf": [
         {
           "const": "CrossFade",
           "description": "Fondu enchaîné : le sortant s'efface pendant que l'entrant apparaît.",
@@ -2745,8 +2763,13 @@
           "const": "CurtainVertical",
           "description": "Rideau vertical : une bande verticale s'ouvre depuis le milieu.",
           "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ExtensionTransition",
+          "description": "Une transition qu'une extension apporte (SV-552)."
         }
-      ]
+      ],
+      "description": "Forme d'une transition.\n\nChacune est une forme que `xfade` rend directement ; l'audio fait un\n`acrossfade` dans tous les cas. Une transition d'extension n'est pas\n`Copy` : elle porte deux mots."
     },
     "VideoEffects": {
       "additionalProperties": false,

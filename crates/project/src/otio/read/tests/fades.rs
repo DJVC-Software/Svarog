@@ -75,7 +75,7 @@ fn read(children: &[String]) -> Result<(Timeline, Vec<Dropped>), Box<dyn StdErro
 /// La transition posée sur la coupe `at` de la seule piste du montage.
 fn on_cut(timeline: &Timeline, at: Timecode) -> Option<Transition> {
     let track = timeline.tracks().first()?;
-    track.transition_at(at).copied()
+    track.transition_at(at).cloned()
 }
 
 /// Un fondu d'entrée depuis le noir : la transition ouvre la piste, aucun clip

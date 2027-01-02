@@ -107,7 +107,7 @@ impl Cut {
             at,
             outgoing: placed(lane, outgoing),
             incoming: placed(lane, incoming),
-            kind: posed.map_or(TransitionKind::CrossFade, |fade| fade.kind),
+            kind: posed.map_or(TransitionKind::CrossFade, |fade| fade.kind.clone()),
         })
     }
 }

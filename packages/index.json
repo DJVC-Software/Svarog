@@ -171,6 +171,20 @@
       ]
     },
     {
+      "name": "transitions-plus",
+      "title": "Transitions+",
+      "description": "Diagonales, angles, volets doux, tranches, vent, sorties, rideaux qui se ferment, écrasements, balayage radial et fondus en plus.",
+      "category": "montage",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 2327,
+      "sha256": "62d6326a4fdbece64ba55b46be3f3c503138c882aacbcd8d51aee8b5fc7e735c",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-transitions-plus-0.1.0/transitions-plus-0.1.0.tar.gz",
+      "provides": [
+        "transition"
+      ]
+    },
+    {
       "name": "voix-nette",
       "title": "Voix nette",
       "description": "Débruitage neuronal (RNNoise), voix radio, souffle et bourdonnement secteur, réglables clip par clip.",

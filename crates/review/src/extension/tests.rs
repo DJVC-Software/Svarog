@@ -16,6 +16,7 @@ pub(crate) mod managing;
 mod manifest;
 pub(crate) mod memory;
 pub(crate) mod packages;
+mod passages;
 mod providing;
 mod reloading;
 mod removing;

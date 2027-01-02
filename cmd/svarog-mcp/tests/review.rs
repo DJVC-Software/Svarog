@@ -153,6 +153,8 @@ mod capture_nest;
 mod capture_networks;
 #[path = "review/capture_outlet.rs"]
 mod capture_outlet;
+#[path = "review/capture_passages.rs"]
+mod capture_passages;
 #[path = "review/capture_plans.rs"]
 mod capture_plans;
 #[path = "review/capture_providers.rs"]

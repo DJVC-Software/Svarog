@@ -179,7 +179,7 @@ fn fade(op: &Op) -> Option<JsonObject> {
         ("op", text("set_transition")),
         ("track_id", text(&track.0)),
         ("at", time(*at)),
-        ("kind", setting::shape(*kind)),
+        ("kind", setting::shape(kind.clone())),
         ("duration", time(*duration)),
     ]))
 }

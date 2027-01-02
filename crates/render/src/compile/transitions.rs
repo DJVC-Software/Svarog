@@ -103,7 +103,7 @@ pub(in crate::compile) mod handles;
 
 /// Un fondu retenu : sa coupe, sa forme, sa durée, les deux poignées que
 /// son emprise réclame, et l'instant de la sortie où le mélange commence.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(super) struct Fade {
     /// Instant de timeline où les deux clips se touchent.
     pub(super) cut: Timecode,
@@ -249,7 +249,7 @@ fn retained(
         .map_err(overflow)?;
     Ok(Some(Fade {
         cut,
-        kind: transition.kind,
+        kind: transition.kind.clone(),
         duration: reach.duration(),
         head: handles.head,
         tail: handles.tail,

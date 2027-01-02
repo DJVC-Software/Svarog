@@ -43,7 +43,7 @@ pub(super) fn show(ui: &Ui, scene: &Scene, canvas: &Canvas) -> Option<Ask> {
         return None;
     }
     let lifted = DragAndDrop::take_payload::<Lifted>(ui.ctx())?;
-    Edit::shape(scene, track, cut, lifted.0).map(Ask::Write)
+    Edit::shape(scene, track, cut, lifted.0.clone()).map(Ask::Write)
 }
 
 /// La coupe de la piste vidéo `lane` la plus proche de l'abscisse `x`, à

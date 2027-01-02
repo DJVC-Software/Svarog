@@ -63,7 +63,7 @@ impl Edit {
             return None;
         }
         let cut = Cut::take(scene, track, at)?;
-        Some(set(cut, duration, posed.kind))
+        Some(set(cut, duration, posed.kind.clone()))
     }
 
     /// La transition de la coupe `at` de la piste `track` retirée ; `None`
