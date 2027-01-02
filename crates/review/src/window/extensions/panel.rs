@@ -133,7 +133,7 @@ fn status(ui: &mut Ui, lab: &Lab, index: usize, standing: &Standing) {
 }
 
 fn sheet(tool: &ToolSpec) -> Sheet {
-    let fields = form::fields(&tool.schema);
+    let fields = form::fields(&tool.schema, &tool.order);
     Sheet {
         values: form::initial(&fields),
         fields,

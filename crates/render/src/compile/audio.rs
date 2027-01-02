@@ -213,7 +213,7 @@ impl Builder<'_> {
     }
 
     /// `[label]` à la forme de la sortie audio : 48 kHz stéréo.
-    fn fit_audio(&mut self, label: AudioLabel) -> AudioLabel {
+    pub(super) fn fit_audio(&mut self, label: AudioLabel) -> AudioLabel {
         self.audio_node(
             "aresample",
             [("sample_rate", "48000"), ("out_chlayout", "stereo")],

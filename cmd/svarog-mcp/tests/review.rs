@@ -166,6 +166,8 @@ mod capture_shuttle;
 mod capture_sound;
 #[path = "review/capture_steady.rs"]
 mod capture_steady;
+#[path = "review/capture_studio.rs"]
+mod capture_studio;
 #[path = "review/capture_subject.rs"]
 mod capture_subject;
 #[path = "review/capture_subject_package.rs"]
@@ -182,6 +184,8 @@ mod capture_timing;
 mod capture_title;
 #[path = "review/capture_titles.rs"]
 mod capture_titles;
+#[path = "review/capture_tool_form.rs"]
+mod capture_tool_form;
 #[path = "review/capture_tracks.rs"]
 mod capture_tracks;
 #[path = "review/capture_transform.rs"]

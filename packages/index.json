@@ -129,6 +129,20 @@
       ]
     },
     {
+      "name": "studio-son",
+      "title": "Studio son",
+      "description": "Réverbération, écho, chœur, doublage, flanger, phaser, voix de téléphone ou de talkie-walkie, voix grave ou aiguë, trémolo et vibrato.",
+      "category": "son",
+      "version": "0.1.0",
+      "svarog": "0.0.0",
+      "size": 4166,
+      "sha256": "48d38d1908e03eed2c80817277a070e1a5534af9b06627ed31ddf11a00b8c641",
+      "url": "https://github.com/DJVC-Software/Svarog/releases/download/paquet-studio-son-0.1.0/studio-son-0.1.0.tar.gz",
+      "provides": [
+        "effect"
+      ]
+    },
+    {
       "name": "suivi",
       "title": "Suivi de mouvement",
       "description": "Suit un visage ou un objet, recadre le clip sur lui, écarte les textes ou y accroche un clip. Demande OpenCV.",

@@ -2,13 +2,20 @@
 //! d'options qu'il peut leur donner.
 //!
 //! **Une liste blanche, par nature du flux.** Chaque filtre retenu prend
-//! une image et en rend une de même durée, ou un son et en rend un de
-//! même durée, sans ouvrir aucun fichier ni aucune connexion : `movie`,
+//! une image et en rend une à la même heure, ou un son et en rend un,
+//! sans ouvrir aucun fichier ni aucune connexion : `movie`,
 //! `amovie`, `sendcmd`, `zmq`, `azmq`, `lut3d`, `subtitles`, `drawtext`
 //! (`textfile`), `curves` (`psfile`, `plot`), `frei0r` et `ladspa` (qui
-//! chargent une bibliothèque) n'y sont pas, ni ce qui change la durée
-//! (`atempo`, `setpts`, `trim`). Une option dont le nom dit `file` est
+//! chargent une bibliothèque) n'y sont pas, ni ce qui coupe ou déplace
+//! l'image (`setpts`, `trim`). Une option dont le nom dit `file` est
 //! refusée même sur un filtre admis : la liste est une garde de plus.
+//!
+//! **Le son peut changer de hauteur** (SV-548) : `asetrate` (un entier,
+//! la fréquence annoncée) et `atempo` (un réel, la cadence) ne lisent,
+//! n'écrivent ni n'exécutent rien. Ils changent la durée du son, comme la
+//! queue d'`aecho` ou de `chorus` : le compilateur rend au son sa forme et
+//! la longueur de son clip après les effets d'extension
+//! (`compile/added.rs`).
 //!
 //! **Une exception, tenue court** (SV-541) : `arnndn` lit un modèle, son
 //! option `model`. Il n'est admis que si cette option est remplie par un
@@ -60,6 +67,8 @@ const AUDIO: &[&str] = &[
     "anlmdn",
     "aphaser",
     "arnndn",
+    "asetrate",
+    "atempo",
     "bandpass",
     "bandreject",
     "bass",
@@ -144,6 +153,18 @@ mod tests {
         assert!(allowed(EffectKind::Audio, "aecho"));
         assert!(!allowed(EffectKind::Video, "aecho"));
         assert!(!allowed(EffectKind::Video, "arnndn"));
+    }
+
+    #[test]
+    fn the_pitch_filters_are_admitted_on_sound_only() {
+        for name in ["asetrate", "atempo"] {
+            assert!(allowed(EffectKind::Audio, name), "{name}");
+            assert!(!allowed(EffectKind::Video, name), "{name}");
+            assert!(filed(name).is_none(), "{name} ne lit aucun fichier");
+        }
+        for name in ["rubberband", "aresample", "asetpts", "atrim", "aloop"] {
+            assert!(!allowed(EffectKind::Audio, name), "{name}");
+        }
     }
 
     #[test]

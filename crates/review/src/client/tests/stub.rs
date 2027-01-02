@@ -57,6 +57,10 @@ pub enum Reply {
     /// Cette réponse, retenue ce temps-là au lieu de [`HOLD`] : un serveur
     /// vivant, qui travaille longtemps avant de répondre.
     Late(Duration, Box<Reply>),
+    /// Ce résultat écrit tel quel, en texte JSON : l'ordre de ses clés
+    /// arrive comme l'épreuve l'a écrit, ce qu'une `Value` ne garde pas
+    /// (SV-549).
+    Text(&'static str),
 }
 
 /// Comment le bouchon se conduit autour de la poignée de main.
@@ -258,6 +262,12 @@ fn line(id: &Value, reply: Reply) -> Option<String> {
         }),
         Reply::Rejected(error) => json!({ "jsonrpc": "2.0", "id": id, "error": error }),
         Reply::Late(_, reply) => return line(id, *reply),
+        Reply::Text(result) => {
+            // Un message est une ligne : l'épreuve peut écrire le sien sur
+            // plusieurs.
+            let result = result.replace('\n', " ");
+            return Some(format!(r#"{{"jsonrpc":"2.0","id":{id},"result":{result}}}"#) + "\n");
+        }
         Reply::Silent => return None,
     };
     Some(format!("{message}\n"))

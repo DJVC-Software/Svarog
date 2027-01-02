@@ -121,7 +121,7 @@ sans fichier ni réseau :
   `vibrance`, `vignette` ;
 - son : `acompressor`, `acrusher`, `aecho`, `alimiter`, `anlmdn`,
   `aphaser`, `arnndn` (son modèle par un paramètre `file` seulement),
-  `bandpass`, `bandreject`, `bass`, `chorus`, `crystalizer`, `deesser`,
+  `asetrate`, `atempo`, `bandpass`, `bandreject`, `bass`, `chorus`, `crystalizer`, `deesser`,
   `dynaudnorm`, `equalizer`, `extrastereo`, `flanger`, `highpass`,
   `lowpass`, `stereowiden`, `treble`, `tremolo`, `vibrato`, `volume`.
 
@@ -129,6 +129,20 @@ Un effet `video` n'emploie que des filtres d'image, un effet `audio` que des
 filtres de son. Tout autre filtre est refusé, et notamment ceux qui ouvrent
 un fichier ou une connexion (`movie`, `amovie`, `sendcmd`, `zmq`, `curves`
 et son `psfile`…).
+
+**Un effet de son reçoit du 48 kHz stéréo, et sa sortie garde la longueur
+du clip** (SV-548) : après ses effets d'extension, Svarog remet le son en
+48 kHz stéréo, le complète de silence et le coupe à la durée du clip. La
+queue d'un `aecho` s'arrête donc à la fin du clip, et un changement de
+hauteur s'écrit `asetrate` à `48000*k` puis `atempo` à `1/k`, la durée
+rendue par le second.
+
+**Les listes d'`aecho` et de `chorus`** (`delays`, `decays`, `speeds`,
+`depths`) sont du texte que le filtre lit tel quel, pas des expressions :
+`{delay}*2` n'y calcule rien. Une liste entière vient d'un choix, dont
+chaque option écrit la sienne. Les gains, les fréquences et la plupart des
+réglages numériques sont, eux, des expressions ffmpeg : `0.25/{mix}` ou
+`if(eq({device},1),300,500)` s'y évaluent.
 
 **Un gabarit** est le texte d'une option : des caractères fixes, et des
 emplacements `{nom}` qui nomment un paramètre de l'effet. Les caractères

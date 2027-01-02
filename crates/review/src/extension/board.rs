@@ -20,6 +20,9 @@ pub struct ToolSpec {
     pub description: String,
     /// Le schéma JSON de ses arguments.
     pub schema: Map<String, Value>,
+    /// Les noms de ses paramètres dans l'ordre où l'extension les déclare
+    /// (SV-549) : `schema` les range par nom.
+    pub order: Vec<String>,
 }
 
 /// Où en est une extension.

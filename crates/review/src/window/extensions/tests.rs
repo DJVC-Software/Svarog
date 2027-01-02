@@ -164,7 +164,7 @@ fn schema() -> Map<String, Value> {
 /// chaque champ dans son type, une option comprise.
 #[test]
 fn the_form_reads_typed_fields_and_leaves_svarog_to_the_window() -> TestResult {
-    let fields = form::fields(&schema());
+    let fields = form::fields(&schema(), &[]);
     let values: Values = [("count".into(), "3".into()), ("ratio".into(), "0.5".into())].into();
     let arguments = form::arguments(&fields, &values)?;
     assert_eq!(
@@ -179,7 +179,7 @@ fn the_form_reads_typed_fields_and_leaves_svarog_to_the_window() -> TestResult {
 /// l'appel en le nommant ; un champ facultatif vide n'est pas envoyé.
 #[test]
 fn a_missing_or_unreadable_field_is_named_and_an_empty_option_is_left_out() {
-    let fields = form::fields(&schema());
+    let fields = form::fields(&schema(), &[]);
     let empty = form::initial(&fields);
     assert_eq!(
         form::arguments(&fields, &empty),
@@ -196,4 +196,5 @@ fn a_missing_or_unreadable_field_is_named_and_an_empty_option_is_left_out() {
 }
 
 mod frames;
+mod ordered;
 mod pages;

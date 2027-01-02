@@ -5,7 +5,8 @@
 //! premiers dixièmes de seconde : un grain d'extension doit changer la
 //! trame, un écho doit faire sonner le silence qui suit. Le même effet
 //! éteint, ou nommé par une extension que le livre ignore, ne change
-//! rien : la trame est celle du clip nu, octet pour octet.
+//! rien : la trame est celle du clip nu, octet pour octet. Un clip à écho
+//! garde sa longueur : le clip qui le suit sonne à son heure (SV-548).
 
 // Les mesures se disent au lecteur du journal.
 #![allow(clippy::print_stderr)]
@@ -103,6 +104,16 @@ fn rendered(
     name: &str,
     effects: Vec<ExtensionEffect>,
 ) -> Result<PathBuf, Box<dyn StdError>> {
+    rendered_clips(binaries, (dir, name), vec![effects])
+}
+
+/// Le rendu sans perte de clips bout à bout, chacun la première seconde
+/// de la mire sous ses effets, le `n`-ième à la `n`-ième seconde.
+fn rendered_clips(
+    binaries: &FfmpegBinaries,
+    (dir, name): (&Path, &str),
+    clips: Vec<Vec<ExtensionEffect>>,
+) -> Result<PathBuf, Box<dyn StdError>> {
     let prober = FfprobeProber::new(binaries.ffprobe().to_path_buf(), Duration::from_secs(30));
     let (mut index, mut ids) = (MediaIndex::default(), IdGen::new());
     let media = index.import(&prober, &mut ids, &media(binaries, dir)?)?;
@@ -112,9 +123,11 @@ fn rendered(
     let video = timeline.add_track(TrackKind::Video, "V1")?;
     let media = index.media_ref(media).ok_or("média absent")?;
     let source = TimeRange::new(Timecode::ZERO, Timecode::new(1, 1)?)?;
-    let mut clip = Clip::new(timeline.fresh()?, &media, source, Timecode::ZERO)?;
-    clip.extension_effects = effects;
-    timeline.add_clip(video, clip)?;
+    for (at, effects) in (0_i64..).zip(clips) {
+        let mut clip = Clip::new(timeline.fresh()?, &media, source, Timecode::new(at, 1)?)?;
+        clip.extension_effects = effects;
+        timeline.add_clip(video, clip)?;
+    }
     let (fonts, effects) = (FontIndex::default(), book()?);
     let assets = Assets {
         media: &index,
@@ -151,11 +164,22 @@ fn frame(binaries: &FfmpegBinaries, file: &Path) -> Result<Vec<u8>, Box<dyn StdE
 /// Le niveau moyen, en dB, de `[0,6 s, 0,8 s)` du son de `file` : après
 /// le son bref, là où seul un écho sonne.
 fn tail_level(binaries: &FfmpegBinaries, file: &Path) -> Result<f64, Box<dyn StdError>> {
+    level(binaries, file, (0.6, 0.8))
+}
+
+/// Le niveau moyen, en dB, du son de `file` dans `[start, end)`. Le son
+/// hors de la fenêtre est mis à zéro : `aselect` laisse tout passer dans
+/// le ffmpeg 8.0.1 d'Ubuntu (SV-547).
+fn level(
+    binaries: &FfmpegBinaries,
+    file: &Path,
+    (start, end): (f64, f64),
+) -> Result<f64, Box<dyn StdError>> {
     let mut command = Command::new(binaries.ffmpeg());
     command.args(["-hide_banner", "-nostdin", "-v", "info", "-nostats", "-i"]);
     command.arg(file);
-    command.args(["-map", "0:a", "-af", "atrim=start=0.6:end=0.8,volumedetect"]);
-    command.args(["-f", "null", "-"]);
+    let window = format!("aeval='val(ch)*gte(t\\,{start})*lt(t\\,{end})':c=same,volumedetect");
+    command.args(["-map", "0:a", "-af", &window, "-f", "null", "-"]);
     let measured = command.stdin(Stdio::null()).output()?;
     let report = String::from_utf8_lossy(&measured.stderr).into_owned();
     let value = report
@@ -216,5 +240,23 @@ fn an_extension_echo_sounds_after_the_sound_has_stopped() -> TestResult {
     eprintln!("écho : {plain:.1} dB sans, {echoed:.1} dB avec");
     assert!(plain < -80.0, "sans écho, le silence : {plain:.1} dB");
     assert!(echoed > -40.0, "l'écho sonne : {echoed:.1} dB");
+    Ok(())
+}
+
+#[test]
+fn an_echoed_clip_keeps_its_length_and_the_next_clip_sounds_on_time() -> TestResult {
+    let Some(binaries) = common::ffmpeg("longueur d'un clip à écho")? else {
+        return Ok(());
+    };
+    let dir = temp_dir("extension-longueur")?;
+    let echo = vec![applied("retro", "echo", true)?];
+    let file = rendered_clips(&binaries, (&dir, "deux"), vec![echo, Vec::new()])?;
+    // Le second clip sonne de 1 à 1,2 s ; la queue de 500 ms de l'écho du
+    // premier, mise bout à bout, le décalait à 1,5 s.
+    let on_time = level(&binaries, &file, (1.02, 1.18))?;
+    let late = level(&binaries, &file, (1.52, 1.68))?;
+    eprintln!("second clip : {on_time:.1} dB à son heure, {late:.1} dB 500 ms après");
+    assert!(on_time > -30.0, "le second clip sonne à son heure");
+    assert!(late < -80.0, "et pas 500 ms plus tard");
     Ok(())
 }

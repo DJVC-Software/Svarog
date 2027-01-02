@@ -8,7 +8,8 @@
 //! - `trust.rs` retient ce que Réglages a activé, sous cette empreinte.
 //! - `start.rs` lance une extension, sans shell, depuis son dossier ;
 //!   `runner.rs` et `call.rs` la mènent, aux bornes de l'ADR, et
-//!   `bounded.rs` refuse un message de plus de 1 Mio.
+//!   `bounded.rs` refuse un message de plus de 1 Mio ; `declared.rs`
+//!   relève l'ordre où elle déclare les paramètres de ses outils.
 //! - `install.rs` installe, met à jour et retire une extension depuis un
 //!   dossier, une archive, un dépôt Git ou un exemple livré (SV-511).
 //! - `settings.rs` est la section de Réglages qui les liste et les active.
@@ -32,6 +33,7 @@ mod board;
 mod bounded;
 mod call;
 mod catalog;
+mod declared;
 mod generator;
 mod install;
 mod manifest;

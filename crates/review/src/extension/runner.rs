@@ -32,6 +32,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use super::board::{Board, Drawn, Outcome, Status, ToolSpec};
 use super::bounded::Bounded;
 use super::call::{Asked, pump};
+use super::declared::{self, Listening, Orders};
 use super::start::{Pipe, Start};
 
 /// Ce que la fenêtre demande à une extension.
@@ -145,7 +146,15 @@ async fn open<S: Start>(start: &mut S, board: Board, bounds: Bounds) -> Result<S
     board.write(|report| report.status = Status::Starting);
     let Pipe { read, write, keep } = start.start().map_err(|error| format!("lancer : {error}"))?;
     let over = Arc::new(AtomicBool::new(false));
-    let handshake = handshake(Bounded::new(read, bounds.reply, Arc::clone(&over)), write);
+    let heard = declared::heard();
+    // Sous la borne : la ligne gardée passe au plus d'une lecture les
+    // 1 Mio, et la borne fait alors tomber le transport.
+    let read = Bounded::new(
+        Listening::new(read, Arc::clone(&heard)),
+        bounds.reply,
+        Arc::clone(&over),
+    );
+    let handshake = handshake(read, write);
     let opened = tokio::time::timeout(bounds.start, handshake).await;
     let opened = opened.map_err(|_| "aucune réponse au lancement".to_owned())?;
     let (running, tools) = opened.map_err(|reason| {
@@ -155,9 +164,13 @@ async fn open<S: Start>(start: &mut S, board: Board, bounds: Bounds) -> Result<S
             reason
         }
     })?;
+    let mut orders = declared::take(&heard);
     board.write(|report| {
         report.status = Status::Ready;
-        report.tools = tools.into_iter().map(spec).collect();
+        report.tools = tools
+            .into_iter()
+            .map(|tool| spec(tool, &mut orders))
+            .collect();
         // Une demande de blocs perdue avec l'extension se refait.
         if report.drawn == Drawn::Asked {
             report.drawn = Drawn::Wanted;
@@ -193,9 +206,11 @@ async fn tools(peer: &Peer<RoleClient>) -> Result<Vec<Tool>, String> {
         .map_err(|error| format!("tools/list : {error}"))
 }
 
-/// L'outil `tool`, tel que la fenêtre le montre.
-fn spec(tool: Tool) -> ToolSpec {
+/// L'outil `tool`, tel que la fenêtre le montre ; l'ordre de ses
+/// paramètres pris dans `orders`.
+fn spec(tool: Tool, orders: &mut Orders) -> ToolSpec {
     ToolSpec {
+        order: orders.remove(tool.name.as_ref()).unwrap_or_default(),
         title: tool.title.clone().unwrap_or_else(|| tool.name.to_string()),
         name: tool.name.into(),
         description: tool.description.map(String::from).unwrap_or_default(),

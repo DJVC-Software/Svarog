@@ -1,0 +1,403 @@
+# Studio son : les effets audio créatifs d'une piste, réverbération,
+# écho, chœur, voix d'appareil, hauteur de voix (SV-548). Aucune
+# commande : Svarog lit ces données et les rend par ffmpeg.
+#
+# Les listes d'`aecho` et de `chorus` (`delays`, `decays`…) sont du
+# texte que le filtre lit tel quel : une liste entière vient donc d'un
+# choix. Les gains, eux, sont des expressions, et portent les dosages.
+name = "studio-son"
+title = "Studio son"
+version = "0.1.0"
+description = "Réverbération, écho, chœur, doublage, flanger, phaser, voix de téléphone ou de talkie-walkie, voix grave ou aiguë, trémolo et vibrato."
+provides = ["effect"]
+
+# La réverbération : trois `aecho` en chaîne sur les mêmes retards, dont
+# les sommes font une queue dense. Le son direct entre moins fort dans
+# chaque étage (`in_gain`), les réflexions gardent leur niveau, et le
+# `volume` final lui rend le sien : le son mouillé suit le mélange. Le
+# calcul se fait en flottant (`precision`), pour que le son direct baissé
+# ne perde aucun bit.
+[[effects]]
+id = "reverberation"
+title = "Réverbération"
+kind = "audio"
+
+[[effects.params]]
+name = "room"
+title = "Lieu"
+type = "choice"
+default = "salle"
+options = [
+  { id = "piece", title = "Petite pièce", value = "11|17|23|31|41|53" },
+  { id = "salle", title = "Salle", value = "37|53|71|89|113|149" },
+  { id = "cathedrale", title = "Cathédrale", value = "97|137|181|233|293|379" },
+]
+
+[[effects.params]]
+name = "mix"
+title = "Mélange"
+type = "number"
+min = 25
+max = 100
+default = 50
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "volume"
+options = { volume = "1", precision = "float" }
+
+[[effects.filters]]
+name = "aecho"
+options = { in_gain = "0.25/{mix}", out_gain = "1/(1+{mix}*0.8)", delays = "{room}", decays = "0.05|0.0425|0.0375|0.0325|0.0275|0.0225" }
+
+[[effects.filters]]
+name = "aecho"
+options = { in_gain = "0.25/{mix}", out_gain = "1/(1+{mix}*0.8)", delays = "{room}", decays = "0.05|0.0425|0.0375|0.0325|0.0275|0.0225" }
+
+[[effects.filters]]
+name = "aecho"
+options = { in_gain = "0.25/{mix}", out_gain = "1/(1+{mix}*0.8)", delays = "{room}", decays = "0.05|0.0425|0.0375|0.0325|0.0275|0.0225" }
+
+# 64 × mélange³ rend au son direct le niveau que les trois `in_gain`
+# lui ont pris, et (1 + 0,8 × mélange)³ ce que les `out_gain` ont ôté.
+[[effects.filters]]
+name = "volume"
+options = { volume = "64*{mix}*{mix}*{mix}*(1+{mix}*0.8)*(1+{mix}*0.8)*(1+{mix}*0.8)", precision = "float" }
+
+# L'écho : six répétitions au plus, au délai choisi. Chaque répétition
+# vaut 0,6 fois la précédente ; celles en trop sont à −100 dB.
+[[effects]]
+id = "echo"
+title = "Écho"
+kind = "audio"
+
+[[effects.params]]
+name = "delay"
+title = "Délai"
+type = "choice"
+default = "moyen"
+options = [
+  { id = "bref", title = "125 ms", value = "125|250|375|500|625|750" },
+  { id = "moyen", title = "250 ms", value = "250|500|750|1000|1250|1500" },
+  { id = "long", title = "375 ms", value = "375|750|1125|1500|1875|2250" },
+  { id = "lent", title = "500 ms", value = "500|1000|1500|2000|2500|3000" },
+  { id = "vallee", title = "750 ms", value = "750|1500|2250|3000|3750|4500" },
+]
+
+[[effects.params]]
+name = "repeats"
+title = "Répétitions"
+type = "choice"
+default = "trois"
+options = [
+  { id = "une", title = "1", value = "0.25|0.00001|0.00001|0.00001|0.00001|0.00001" },
+  { id = "deux", title = "2", value = "0.25|0.15|0.00001|0.00001|0.00001|0.00001" },
+  { id = "trois", title = "3", value = "0.25|0.15|0.09|0.00001|0.00001|0.00001" },
+  { id = "quatre", title = "4", value = "0.25|0.15|0.09|0.054|0.00001|0.00001" },
+  { id = "six", title = "6", value = "0.25|0.15|0.09|0.054|0.0324|0.0194" },
+]
+
+[[effects.params]]
+name = "level"
+title = "Niveau de l'écho"
+type = "number"
+min = 25
+max = 100
+default = 50
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "volume"
+options = { volume = "1", precision = "float" }
+
+[[effects.filters]]
+name = "aecho"
+options = { in_gain = "0.25/{level}", out_gain = "1", delays = "{delay}", decays = "{repeats}" }
+
+[[effects.filters]]
+name = "volume"
+options = { volume = "4*{level}", precision = "float" }
+
+# Le chœur : trois voix de plus, chacune un `chorus` d'une voix à son
+# retard et à sa vitesse, la profondeur et le mélange communs.
+[[effects]]
+id = "choeur"
+title = "Chœur"
+kind = "audio"
+
+[[effects.params]]
+name = "depth"
+title = "Profondeur"
+type = "number"
+min = 5
+max = 40
+default = 20
+scale = 10
+unit = "ms"
+
+[[effects.params]]
+name = "mix"
+title = "Mélange"
+type = "number"
+min = 20
+max = 90
+default = 50
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "chorus"
+options = { in_gain = "1", out_gain = "1/(1+{mix})", delays = "40", decays = "{mix}", speeds = "0.3", depths = "{depth}" }
+
+[[effects.filters]]
+name = "chorus"
+options = { in_gain = "1", out_gain = "1/(1+{mix})", delays = "55", decays = "{mix}", speeds = "0.45", depths = "{depth}" }
+
+[[effects.filters]]
+name = "chorus"
+options = { in_gain = "1", out_gain = "1/(1+{mix})", delays = "70", decays = "{mix}", speeds = "0.6", depths = "{depth}" }
+
+# Le doublage : une seule voix de plus, un peu en retard et à peine
+# désaccordée, comme une prise doublée.
+[[effects]]
+id = "doublage"
+title = "Doublage"
+kind = "audio"
+
+[[effects.params]]
+name = "delay"
+title = "Retard"
+type = "number"
+min = 15
+max = 60
+default = 30
+unit = "ms"
+
+[[effects.params]]
+name = "mix"
+title = "Mélange"
+type = "number"
+min = 20
+max = 100
+default = 70
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "chorus"
+options = { in_gain = "1", out_gain = "1/(1+{mix})", delays = "{delay}", decays = "{mix}", speeds = "0.25", depths = "1.5" }
+
+[[effects]]
+id = "flanger"
+title = "Flanger"
+kind = "audio"
+
+[[effects.params]]
+name = "speed"
+title = "Vitesse"
+type = "number"
+min = 1
+max = 100
+default = 5
+scale = 10
+unit = "Hz"
+
+[[effects.params]]
+name = "depth"
+title = "Profondeur"
+type = "number"
+min = 0
+max = 100
+default = 20
+scale = 10
+unit = "ms"
+
+[[effects.params]]
+name = "regen"
+title = "Réinjection"
+type = "number"
+min = -95
+max = 95
+default = 50
+unit = "%"
+
+[[effects.params]]
+name = "width"
+title = "Mélange"
+type = "number"
+min = 0
+max = 100
+default = 71
+unit = "%"
+
+[[effects.filters]]
+name = "flanger"
+options = { delay = "1", depth = "{depth}", regen = "{regen}", width = "{width}", speed = "{speed}" }
+
+[[effects]]
+id = "phaser"
+title = "Phaser"
+kind = "audio"
+
+[[effects.params]]
+name = "speed"
+title = "Vitesse"
+type = "number"
+min = 1
+max = 20
+default = 5
+scale = 10
+unit = "Hz"
+
+[[effects.params]]
+name = "decay"
+title = "Réinjection"
+type = "number"
+min = 0
+max = 95
+default = 40
+scale = 100
+unit = "%"
+
+[[effects.params]]
+name = "delay"
+title = "Retard"
+type = "number"
+min = 1
+max = 50
+default = 30
+scale = 10
+unit = "ms"
+
+[[effects.params]]
+name = "shape"
+title = "Balayage"
+type = "choice"
+default = "triangle"
+options = [
+  { id = "triangle", title = "Triangle", value = "t" },
+  { id = "sinus", title = "Sinus", value = "s" },
+]
+
+[[effects.filters]]
+name = "aphaser"
+options = { in_gain = "0.6", out_gain = "0.8", delay = "{delay}", decay = "{decay}", speed = "{speed}", type = "{shape}" }
+
+# La voix d'appareil : une bande passante étroite, deux passe-haut et
+# deux passe-bas pour des flancs raides, et le grain d'un convertisseur
+# pauvre (`acrusher`) pour le talkie-walkie et la radio lointaine.
+# L'appareil choisi (1, 2 ou 3) entre dans les expressions des coupures.
+[[effects]]
+id = "appareil"
+title = "Voix d'appareil"
+kind = "audio"
+
+[[effects.params]]
+name = "device"
+title = "Appareil"
+type = "choice"
+default = "telephone"
+options = [
+  { id = "telephone", title = "Téléphone", value = "1" },
+  { id = "radio", title = "Radio lointaine", value = "2" },
+  { id = "talkie", title = "Talkie-walkie", value = "3" },
+]
+
+[[effects.params]]
+name = "mix"
+title = "Dosage"
+type = "number"
+min = 0
+max = 100
+default = 100
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "highpass"
+options = { f = "if(eq({device},1),300,if(eq({device},2),500,400))", m = "{mix}" }
+
+[[effects.filters]]
+name = "highpass"
+options = { f = "if(eq({device},1),300,if(eq({device},2),500,400))", m = "{mix}" }
+
+[[effects.filters]]
+name = "lowpass"
+options = { f = "if(eq({device},1),3400,if(eq({device},2),2500,2800))", m = "{mix}" }
+
+[[effects.filters]]
+name = "lowpass"
+options = { f = "if(eq({device},1),3400,if(eq({device},2),2500,2800))", m = "{mix}" }
+
+[[effects.filters]]
+name = "acrusher"
+options = { bits = "6", mix = "{mix}*if(eq({device},3),1,if(eq({device},2),0.3,0))" }
+
+# La hauteur : `asetrate` joue le son 2^(n/12) fois plus vite, donc plus
+# haut (il arrive en 48 kHz), et `atempo` lui rend sa durée.
+[[effects]]
+id = "hauteur"
+title = "Hauteur de voix"
+kind = "audio"
+
+[[effects.params]]
+name = "pitch"
+title = "Hauteur"
+type = "number"
+min = -12
+max = 12
+default = -4
+unit = "demi-tons"
+
+[[effects.filters]]
+name = "asetrate"
+options = { sample_rate = "48000*pow(2,{pitch}/12)" }
+
+[[effects.filters]]
+name = "atempo"
+options = { tempo = "1/pow(2,{pitch}/12)" }
+
+[[effects]]
+id = "modulation"
+title = "Trémolo et vibrato"
+kind = "audio"
+
+[[effects.params]]
+name = "speed"
+title = "Vitesse"
+type = "number"
+min = 10
+max = 200
+default = 50
+scale = 10
+unit = "Hz"
+
+[[effects.params]]
+name = "tremolo"
+title = "Trémolo"
+type = "number"
+min = 0
+max = 100
+default = 40
+scale = 100
+unit = "%"
+
+[[effects.params]]
+name = "vibrato"
+title = "Vibrato"
+type = "number"
+min = 0
+max = 100
+default = 20
+scale = 100
+unit = "%"
+
+[[effects.filters]]
+name = "tremolo"
+options = { f = "{speed}", d = "{tremolo}" }
+
+[[effects.filters]]
+name = "vibrato"
+options = { f = "{speed}", d = "{vibrato}" }

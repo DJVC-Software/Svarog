@@ -72,7 +72,7 @@ impl Builder<'_> {
         label: AudioLabel,
     ) -> Result<AudioLabel, Error> {
         let affected = self.affected(&clip.effects, label);
-        let mut sounded = self.added_audio(clip, affected);
+        let mut sounded = self.added_audio(clip, affected, branch(part)?.duration())?;
         if !clip.volume.is_unity() {
             let gain = clip.volume.to_string();
             sounded = self.audio_node("volume", [("volume", gain)], sounded);

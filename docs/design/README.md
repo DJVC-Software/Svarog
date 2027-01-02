@@ -294,6 +294,10 @@ changent dans la même PR.
   gestes de la timeline y écrivent le contenu du bloc, chacun un pas de
   l'historique commun ; le bloc se pré-rend à nouveau, et le clip du projet
   bascule quand le fichier est prêt.
+- **Le formulaire d'un outil d'extension** (onglet Extensions, SV-408)
+  range ses champs dans l'ordre où l'extension les déclare, jamais par
+  nom, et chaque champ se nomme par son libellé ; un nombre s'y tape à la
+  virgule ou au point et s'affiche à la virgule (SV-549).
 - Le réglage montre sa valeur pendant le glissé, et **un seul appel part au
   relâchement**. Échap annule le geste en cours.
 - Une valeur neutre (100 %, 0 dB, 0°) s'affiche en `MUTED`, une valeur
